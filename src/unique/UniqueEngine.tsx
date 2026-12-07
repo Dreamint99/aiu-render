@@ -304,6 +304,44 @@ const SStages: React.FC<P> = (p) => {
     </AbsoluteFill>
   );
 };
+const SFlow: React.FC<P> = (p) => {
+  const { s } = p; const n = s.items.length; const w = (1680 - (n - 1) * 70) / n;
+  return (
+    <AbsoluteFill>
+      <Head h={s.head} n={s.n} />
+      <div style={{ position: "absolute", left: 120, top: 300, display: "flex", gap: 70, alignItems: "stretch" }}>
+        {s.items.map((it: any, i: number) => { const I = ICONS[it.icon] || Check; return (
+          <Rise key={i} d={v(p, 0.08 + (i / n) * 0.75)} style={{ width: w, position: "relative" }}>
+            <Card style={{ padding: "30px 24px", textAlign: "center", height: 430 }}>
+              <div style={{ width: 96, height: 96, borderRadius: 28, background: C.soft, display: "grid", placeItems: "center", margin: "0 auto" }}><I size={52} color={C.brand} /></div>
+              <div style={{ fontFamily: BN, fontSize: 24, fontWeight: 700, color: C.brand, marginTop: 14 }}>ধাপ {bnum(i + 1)}</div>
+              <div style={{ fontFamily: BN, fontSize: n > 4 ? 32 : 38, fontWeight: 800, color: C.ink, marginTop: 6, lineHeight: 1.25 }}>{it.t}</div>
+              {it.s && <div style={{ fontFamily: BN, fontSize: n > 4 ? 25 : 29, color: C.txt, marginTop: 10, lineHeight: 1.4 }}>{it.s}</div>}
+            </Card>
+            {i < n - 1 && <div style={{ position: "absolute", right: -58, top: 190, fontSize: 56, color: C.brand, fontFamily: BN, fontWeight: 800 }}>›</div>}
+          </Rise>); })}
+      </div>
+      {s.tip && <Tip d={v(p, 0.8)} kind={s.tipKind} icon={s.tipIcon} t={s.tip} style={{ position: "absolute", left: 120, right: 110, top: 800 }} />}
+    </AbsoluteFill>
+  );
+};
+const SCalc: React.FC<P> = (p) => {
+  const { s, spec } = p; const rows: any[] = s.rows; const n = rows.length;
+  return (
+    <AbsoluteFill>
+      <Head h={s.head} n={s.n} />
+      {s.img && <Rise d={6} style={{ position: "absolute", left: 120, top: 280, width: 640, height: 520 }}><Photo spec={spec} k={s.img} pos={s.pos} style={{ width: 640, height: 520, border: "8px solid #fff", boxShadow: "0 26px 60px rgba(80,50,20,.2)" }} /></Rise>}
+      <div style={{ position: "absolute", left: s.img ? 800 : 300, right: s.img ? 110 : 300, top: 280, display: "flex", flexDirection: "column", gap: 14 }}>
+        {rows.map((r, i) => (
+          <Rise key={i} d={v(p, 0.08 + (i / (n + 1)) * 0.7)} y={18}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 28px", borderRadius: 18, background: r.hl ? C.asoft : C.paper, border: `2px solid ${r.hl ? "#E2C27A" : C.line}` }}>
+            <span style={{ fontFamily: BN, fontSize: 32, color: C.txt, fontWeight: 600 }}>{r.l}</span><span style={{ fontFamily: BN, fontSize: 38, color: C.ink, fontWeight: 800 }}>{r.v}</span></div></Rise>))}
+        {s.result && <Rise d={v(p, 0.82)}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 30px", borderRadius: 20, background: C.brand }}>
+          <span style={{ fontFamily: BN, fontSize: 36, color: "#fff", fontWeight: 700 }}>{s.result.l}</span><span style={{ fontFamily: BN, fontSize: 50, color: "#fff", fontWeight: 800 }}>{s.result.v}</span></div></Rise>}
+      </div>
+      {s.tip && <Tip d={v(p, 0.88)} kind={s.tipKind} icon={s.tipIcon} t={s.tip} style={{ position: "absolute", left: 120, right: 110, top: 880 }} />}
+    </AbsoluteFill>
+  );
+};
 const SRecap: React.FC<P> = (p) => {
   const { s } = p; const n = s.items.length;
   return (
@@ -332,7 +370,7 @@ const SOutro: React.FC<P> = (p) => {
     </AbsoluteFill>
   );
 };
-const MAP: Record<string, React.FC<any>> = { hero: SHero, photoCard: SPhotoCard, checklist: SChecklist, step: SStep, squeeze: SSqueeze, layers: SLayers, myc: SMyc, compare: SCompare, stages: SStages, recap: SRecap, outro: SOutro };
+const MAP: Record<string, React.FC<any>> = { hero: SHero, photoCard: SPhotoCard, checklist: SChecklist, step: SStep, squeeze: SSqueeze, layers: SLayers, myc: SMyc, compare: SCompare, stages: SStages, recap: SRecap, outro: SOutro, flow: SFlow, calc: SCalc };
 
 /* ---------- chrome ---------- */
 const Bg: React.FC = () => <AbsoluteFill style={{ background: `radial-gradient(1200px 700px at 90% 0%, #F6DDB8 0%, transparent 60%), radial-gradient(900px 600px at 0% 100%, #EFD3BE 0%, transparent 65%), ${C.bg}` }} />;
