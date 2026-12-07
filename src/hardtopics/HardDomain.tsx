@@ -23,6 +23,25 @@ const Paper: React.FC<{ w: number; h: number; sm: number }> = ({ w, h, sm }) => 
   </g>
 );
 
+
+const MonGrid: React.FC<{ w: number; h: number; sm: number }> = ({ w, h, sm }) => (
+  <g>
+    <rect width={w} height={h} fill="#07111F" />
+    {Array.from({ length: Math.floor(w / sm) + 1 }).map((_, i) => <line key={"mv" + i} x1={i * sm} y1={0} x2={i * sm} y2={h} stroke={i % 5 === 0 ? "#1B4A57" : "#0F2A36"} strokeWidth={i % 5 === 0 ? 1.6 : 1} />)}
+    {Array.from({ length: Math.floor(h / sm) + 1 }).map((_, i) => <line key={"mh" + i} x1={0} y1={i * sm} x2={w} y2={i * sm} stroke={i % 5 === 0 ? "#1B4A57" : "#0F2A36"} strokeWidth={i % 5 === 0 ? 1.6 : 1} />)}
+  </g>
+);
+const Heart: React.FC<{ bpm: number; size?: number }> = ({ bpm, size = 120 }) => {
+  const f = useCurrentFrame(); const per = 1800 / bpm;                       // frames per beat at 30 fps
+  const ph = (f % per) / per; const k = 1 + 0.16 * Math.exp(-((ph - 0.08) ** 2) / 0.004) + 0.07 * Math.exp(-((ph - 0.3) ** 2) / 0.01);
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" style={{ transform: `scale(${k})`, filter: "drop-shadow(0 0 14px rgba(255,70,90,.55))" }}>
+      <path d="M50 88 C 8 58 6 28 28 20 C 40 16 48 24 50 32 C 52 24 60 16 72 20 C 94 28 92 58 50 88 Z" fill="#FF4560" />
+      <path d="M30 30 C 36 26 42 30 44 36" stroke="#fff" strokeOpacity={0.55} strokeWidth={4} fill="none" strokeLinecap="round" />
+    </svg>
+  );
+};
+
 const SEcgGrid: React.FC<P> = (p) => {
   const { s } = p; const f = useCurrentFrame(); const { fps } = useVideoConfig();
   const SM = 12, W = 1620, Hh = 360, pxS = 25 * SM, pxMv = 10 * SM;       // 25 mm/s, 10 mm/mV (teaching drawing)
@@ -35,11 +54,13 @@ const SEcgGrid: React.FC<P> = (p) => {
   return (
     <AbsoluteFill>
       <Head h={s.head} />
-      <Card style={{ position: "absolute", left: 150, top: 230, width: W, height: Hh, overflow: "hidden", borderRadius: 18 }}>
+      <div style={{ position: "absolute", left: 134, top: 214, width: W + 32, height: Hh + 32, borderRadius: 26, background: "linear-gradient(145deg,#1B2A44,#0A1424)", boxShadow: "0 24px 60px rgba(10,20,40,.35)" }} />
+      <div style={{ position: "absolute", left: 150, top: 230, width: W, height: Hh, overflow: "hidden", borderRadius: 14, boxShadow: "inset 0 0 40px rgba(0,0,0,.25)" }}>
         <svg viewBox={`0 0 ${W} ${Hh}`} width={W} height={Hh}>
           <defs><clipPath id="cl"><rect x={0} y={0} width={draw} height={Hh} /></clipPath></defs>
           <Paper w={W} h={Hh} sm={SM} />
-          <polyline clipPath="url(#cl)" points={trace(rr, W / pxS - 0.06, 0.004, ox, pxS, pxMv, y0)} fill="none" stroke="#111" strokeWidth={4} strokeLinejoin="round" />
+          <polyline clipPath="url(#cl)" points={trace(rr, W / pxS - 0.06, 0.004, ox, pxS, pxMv, y0)} fill="none" stroke="#0B1020" strokeWidth={4} strokeLinejoin="round" />
+          {draw < W - 8 && (() => { const tt = Math.max(0, (draw - ox) / pxS), k = Math.round(tt / rr), dt = tt - k * rr; return <g><circle cx={draw} cy={y0 - beat(dt) * pxMv} r={16} fill="#12C8A0" opacity={0.28} /><circle cx={draw} cy={y0 - beat(dt) * pxMv} r={7} fill="#12C8A0" /></g>; })()}
           {/* one small box + one big box highlight */}
           {parts.small !== undefined && <g opacity={sh("small")}><rect x={r2 + 120} y={y0 + 50} width={SM} height={SM} fill="#0050ED" opacity={0.85} /><text x={r2 + 144} y={y0 + 62} fontFamily={BN} fontSize={28} fontWeight={800} fill="#0050ED">১ ছোট ঘর</text></g>}
           {parts.big !== undefined && <g opacity={sh("big")}><rect x={r2 + 360} y={y0 - 12} width={SM * 5} height={SM * 5} fill="none" stroke="#12936A" strokeWidth={5} /><text x={r2 + 436} y={y0 + 44} fontFamily={BN} fontSize={28} fontWeight={800} fill="#12936A">১ বড় ঘর</text></g>}
@@ -51,7 +72,11 @@ const SEcgGrid: React.FC<P> = (p) => {
             <text x={r1 + 6} y={bigY - 8} fontFamily={BN} fontSize={28} fontWeight={800} fill="#D63C3C">R</text><text x={r2 + 6} y={bigY - 8} fontFamily={BN} fontSize={28} fontWeight={800} fill="#D63C3C">R</text>
           </g>}
         </svg>
-      </Card>
+      </div>
+      <div style={{ position: "absolute", left: 1500, top: 98, display: "flex", alignItems: "center", gap: 10 }}>
+        <Heart bpm={300 / rrBig} size={74} />
+        <div style={{ fontFamily: BN, fontSize: 30, fontWeight: 800, color: C.ink, lineHeight: 1.1 }}>≈ {bnum(Math.round(300 / rrBig))}<div style={{ fontSize: 20, color: C.mute, fontWeight: 600 }}>বার/মিনিট</div></div>
+      </div>
       <div style={{ position: "absolute", left: 150, top: 620, width: W, display: "flex", gap: 22 }}>
         {(s.cards || []).map((c: any, i: number) => (
           <Rise key={i} d={v(p, c.at)} y={22} style={{ flex: 1 }}>
@@ -76,13 +101,14 @@ const SEcgWave: React.FC<P> = (p) => {
   return (
     <AbsoluteFill>
       <Head h={s.head} />
-      <Card style={{ position: "absolute", left: 130, top: 250, width: W, height: Hh, overflow: "hidden", borderRadius: 18 }}>
+      <div style={{ position: "absolute", left: 130, top: 250, width: W, height: Hh, overflow: "hidden", borderRadius: 18, border: "10px solid #1B2A44", boxSizing: "border-box", boxShadow: "0 24px 60px rgba(10,20,40,.35)" }}>
         <svg viewBox={`0 0 ${W} ${Hh}`} width={W} height={Hh}>
-          <Paper w={W} h={Hh} sm={20} />
-          <polyline points={pts.join(" ")} fill="none" stroke="#111" strokeWidth={6} strokeLinejoin="round" strokeDasharray={len} strokeDashoffset={len * (1 - draw)} />
-          {L.map((l) => { const o = ent(f, fps, v(p, l.at), 16); return <g key={l.id} opacity={o}><circle cx={ox + l.x * pxS} cy={y0 - beat(l.x) * pxMv} r={11} fill={l.c} /><text x={ox + l.x * pxS - 16} y={l.y} fontFamily={BN} fontSize={48} fontWeight={800} fill={l.c}>{l.ch}</text></g>; })}
+          <defs><filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
+          <MonGrid w={W} h={Hh} sm={20} />
+          <polyline points={pts.join(" ")} fill="none" stroke="#2BE3B0" strokeWidth={6} strokeLinejoin="round" filter="url(#gl)" strokeDasharray={len} strokeDashoffset={len * (1 - draw)} />
+          {L.map((l) => { const o = ent(f, fps, v(p, l.at), 16); return <g key={l.id} opacity={o}><circle cx={ox + l.x * pxS} cy={y0 - beat(l.x) * pxMv} r={11} fill={l.c} /><rect x={ox + l.x * pxS - 22} y={l.y - 46} rx={10} width={l.ch.length * 34 + 28} height={62} fill={l.c} /><text x={ox + l.x * pxS - 8} y={l.y} fontFamily={BN} fontSize={46} fontWeight={800} fill="#fff">{l.ch}</text></g>; })}
         </svg>
-      </Card>
+      </div>
       <div style={{ position: "absolute", left: 1180, top: 250, width: 610, display: "flex", flexDirection: "column", gap: 22 }}>
         {(s.panel || []).map((r: any, i: number) => (
           <Rise key={i} d={v(p, r.at)} y={22}>
@@ -133,7 +159,10 @@ const SEcho: React.FC<P> = (p) => {
         <div style={{ opacity: showScr, transform: `translateY(${(1 - showScr) * 20}px)` }}>
           <div style={{ fontFamily: BN, fontSize: 26, color: C.mute, marginBottom: 8 }}>কৃত্রিম নমুনা ছবি (বানানো)</div>
           <svg viewBox="0 0 610 270" width={610} height={270} style={{ borderRadius: 18, background: "#05080f", display: "block" }}>
+            <defs><clipPath id="sec"><path d="M305 0 L112 230 Q305 330 498 230 Z" /></clipPath></defs>
+            <g clipPath="url(#sec)">
             {Array.from({ length: 110 }).map((_, ix) => Array.from({ length: 42 }).map((__, iy) => { const x = ix * 5.5, y = iy * 6.2; const edge = depth.reduce((a, d) => a + Math.exp(-(((y - d * 0.62) / 7) ** 2)) * 0.9, 0); const b = Math.min(1, 0.12 + speckle(ix, iy) * 0.28 + edge * (0.55 + 0.3 * speckle(ix + 3, iy))); return <rect key={ix + "-" + iy} x={x} y={y} width={5.5} height={6.2} fill={`rgb(${b * 255 | 0},${b * 255 | 0},${b * 255 | 0})`} />; }))}
+          </g>
           </svg>
         </div>
       </div>
