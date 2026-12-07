@@ -1643,7 +1643,23 @@ const SStory: React.FC<P> = (p) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
   const panels: any[] = (p.s.panels || []).slice(0, 4), n = panels.length || 1, kind = STORY_TAG[p.s.kind] ? p.s.kind : "fiction";
   const lAt = p.s.lessonAt ?? 0.8;
-  const at = (i: number) => v(p, panels[i].at ?? 0.08 + ((lAt - 0.16) * i) / Math.max(1, n - 1 || 1));
+  // panel i appears when the narration reaches it: the vo sentence sharing most words with the panel text (speech ≈ linear in characters).
+  // Falls back to even spacing when vo is missing. Explicit panels[i].at still wins.
+  const vo: string = p.s.vo || "";
+  const sents = vo.split(/(?<=[।?!])\s+/).reduce((a: { s: string; o: number }[], s) => { const o = a.length ? a[a.length - 1].o + a[a.length - 1].s.length + 1 : 0; a.push({ s, o }); return a; }, []);
+  const words = (t: string) => new Set(t.replace(/[।?!,—–\-:;"']/g, " ").split(/\s+/).filter((w) => w.length > 1));
+  const stem = (w: string) => w.slice(0, Math.min(w.length, 4));
+  const score = (pw: Set<string>, s: string) => { const sw = [...words(s)]; let c = 0; pw.forEach((x) => { if (sw.some((w) => stem(w) === stem(x))) c++; }); return c; };
+  const auto: number[] = []; let from = 0;
+  panels.forEach((pn, i) => {
+    // first later sentence that shares ≥60% as many panel words as the best one (so an early good match wins over a later bigger one)
+    const pw = words(pn.text || ""), sc = sents.map((se, k) => (k < from ? 0 : score(pw, se.s))), mx = Math.max(0, ...sc);
+    const best = mx > 0 && vo ? sc.findIndex((x) => x >= Math.max(1, mx * 0.6)) : -1;
+    if (best < 0) { auto.push(0.08 + ((lAt - 0.16) * i) / Math.max(1, n - 1)); return; }
+    from = best + 1; auto.push(Math.max(0.04, Math.min(lAt - 0.06, (sents[best].o / vo.length) * 0.97)));
+  });
+  for (let i = 1; i < auto.length; i++) auto[i] = Math.max(auto[i], auto[i - 1] + 0.05);
+  const at = (i: number) => v(p, panels[i].at ?? auto[i]);
   let cur = 0; panels.forEach((_, i) => { if (f >= at(i)) cur = i; });
   const lt = interpolate(f, [v(p, lAt), v(p, lAt) + 16], [0, 1], { ...clamp, easing: ease });
   const mood = interpolate(f, [0, 14], [0, 1], clamp);
