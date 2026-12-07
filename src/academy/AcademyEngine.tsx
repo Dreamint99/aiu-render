@@ -672,9 +672,174 @@ const SOutro: React.FC<P> = (p) => (
   </Box>
 );
 
-export const SCENES = ["title", "hook", "predict", "lab", "morph", "points", "formula", "area", "cube", "molecule", "molemap", "particles", "graph", "compare", "memory", "steps", "mistake", "quizQ", "quizA", "recap", "outro"];
+/* ================= v3 visuals (2026-12-07): trig triangle, vernier caliper, screw gauge, motion graph ================= */
+const fx = (n: number, d = 2) => String(parseFloat((Math.abs(n) < 1e-9 ? 0 : n).toFixed(d)));
+const Glow: React.FC<{ c: string; children: React.ReactNode }> = ({ c, children }) => <g style={{ filter: `drop-shadow(0 0 10px ${c})` }}>{children}</g>;
+
+// trigonometry: a right triangle whose angle θ sweeps; sin/cos/tan are computed live by the engine (never typed by the writer)
+const STriangle: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig();
+  const sd = p.s.sides as { opp: number; adj: number } | undefined;
+  const fixed = sd ? (Math.atan2(sd.opp, sd.adj) * 180) / Math.PI : (p.s.angle ?? 30);
+  const sw: [number, number] = sd ? [fixed, fixed] : (p.s.sweep || [fixed, fixed]);
+  const th = interpolate(f, [v(p, 0.3), v(p, 0.78)], sw, { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const r = (th * Math.PI) / 180, Hy = 600, ox = 40, oy = 650;
+  const ax = ox + Hy * Math.cos(r), ay = oy - Hy * Math.sin(r);
+  const draw = interpolate(f, [v(p, 0.02), v(p, 0.18)], [0, 1], { ...clamp, easing: ease });
+  const nm = { opp: "লম্ব", adj: "ভূমি", hyp: "অতিভুজ", ...(p.s.names || {}) };
+  const hyp = sd ? Math.hypot(sd.opp, sd.adj) : 0;
+  const lab = (k: "opp" | "adj" | "hyp") => sd ? fx(k === "opp" ? sd.opp : k === "adj" ? sd.adj : hyp) : nm[k];
+  const show: string[] = p.s.show || ["sin", "cos", "tan"];
+  const val: Record<string, number> = { sin: Math.sin(r), cos: Math.cos(r), tan: Math.tan(r), cosec: 1 / Math.sin(r), sec: 1 / Math.cos(r), cot: 1 / Math.tan(r) };
+  const ratio: Record<string, [string, string]> = { sin: ["opp", "hyp"], cos: ["adj", "hyp"], tan: ["opp", "adj"], cosec: ["hyp", "opp"], sec: ["hyp", "adj"], cot: ["adj", "opp"] };
+  const C = { opp: K.pink, adj: K.blue, hyp: K.yellow } as Record<string, string>;
+  const seg = (x1: number, y1: number, x2: number, y2: number, c: string, d: number) => { const L = Math.hypot(x2 - x1, y2 - y1); const t = interpolate(f, [v(p, d), v(p, d + 0.1)], [0, 1], clamp);
+    return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={9} strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - t)} />; };
+  return (
+    <Box style={{ flexDirection: "row", alignItems: "center", gap: 40 }}>
+      <svg width={780} height={720} viewBox="0 0 780 720" style={{ flex: "none", overflow: "visible" }}>
+        {p.s.unit && <path d={`M ${ox + Hy} ${oy} A ${Hy} ${Hy} 0 0 0 ${ox} ${oy - Hy}`} fill="none" stroke={K.faint} strokeWidth={3} strokeDasharray="10 12" opacity={draw} />}
+        <line x1={ox - 20} y1={oy} x2={ox + Hy + 60} y2={oy} stroke={K.faint} strokeWidth={3} opacity={draw} />
+        {seg(ox, oy, ax, oy, C.adj, 0.04)}{seg(ax, oy, ax, ay, C.opp, 0.1)}{seg(ox, oy, ax, ay, C.hyp, 0.16)}
+        <path d={`M ${ax - 34} ${oy} L ${ax - 34} ${oy - 34} L ${ax} ${oy - 34}`} fill="none" stroke={K.chalk} strokeWidth={3} opacity={draw} />
+        <path d={`M ${ox + 90} ${oy} A 90 90 0 0 0 ${ox + 90 * Math.cos(r)} ${oy - 90 * Math.sin(r)}`} fill="none" stroke={K.green} strokeWidth={5} opacity={draw} />
+        <text x={ox + 118 * Math.cos(r / 2)} y={oy - 118 * Math.sin(r / 2) + 14} fontFamily={MATH} fontStyle="italic" fontSize={44} fill={K.green} opacity={draw}>θ</text>
+        <Glow c={K.yellow}><circle cx={ax} cy={ay} r={12} fill={K.yellow} opacity={draw} /></Glow>
+        <text x={(ox + ax) / 2} y={oy + 54} textAnchor="middle" fontFamily={sd ? MATH : BN} fontSize={40} fill={C.adj} opacity={draw}>{lab("adj")}</text>
+        <text x={ax + 22} y={(oy + ay) / 2 + 12} fontFamily={sd ? MATH : BN} fontSize={40} fill={C.opp} opacity={draw}>{lab("opp")}</text>
+        <text x={(ox + ax) / 2 - 40 * Math.sin(r) - 20} y={(oy + ay) / 2 - 40 * Math.cos(r)} textAnchor="end" fontFamily={sd ? MATH : BN} fontSize={40} fill={C.hyp} opacity={draw}>{lab("hyp")}</text>
+      </svg>
+      <div style={{ flex: 1 }}>
+        <Head t={p.s.head} />
+        <Fade at={v(p, 0.2)}><div style={{ fontFamily: MATH, fontSize: 64, color: K.green, marginBottom: 16 }}>θ = {Math.round(th)}°</div></Fade>
+        {show.map((k, i) => { const [a, b] = ratio[k]; const at = v(p, 0.22 + i * 0.07); const big = Math.abs(val[k]) > 1e6;
+          return <Fade key={k} at={at}><div style={{ display: "flex", alignItems: "baseline", gap: 18, fontFamily: MATH, fontSize: 50, color: K.chalk, margin: "8px 0", transform: `scale(${0.92 + 0.08 * Math.min(1, pop(f, fps, at))})`, transformOrigin: "left" }}>
+            <span style={{ width: 150 }}>{k} θ</span><span>=</span>
+            <span style={{ color: C[a], fontFamily: sd ? MATH : BN, fontSize: 40 }}>{lab(a as any)}</span><span style={{ color: K.dim }}>/</span><span style={{ color: C[b], fontFamily: sd ? MATH : BN, fontSize: 40 }}>{lab(b as any)}</span>
+            <span>=</span><span style={{ color: K.yellow, fontWeight: 700, minWidth: 130 }}>{big ? "∞" : fx(val[k], 3)}</span></div></Fade>; })}
+        {p.s.note && <Fade at={v(p, 0.82)}><div style={{ marginTop: 22 }}><Txt t={p.s.note} size={38} /></div></Fade>}
+      </div>
+    </Box>
+  );
+};
+
+// vernier caliper: jaw slides onto the object, the matching vernier line glows, the reading is built from MSR + VSD × VC
+const SCaliper: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig();
+  const R = Number(p.s.reading ?? 2.37), vcMm = 0.1;              // cm, vernier constant 0.01 cm (10 VSD = 9 MSD)
+  const total = Math.round(R * 100) / 10, msr = Math.floor(total + 1e-9), vsd = Math.round((total - msr) / vcMm);
+  const PX = 26, w0 = Math.max(0, msr - 22), X = (mm: number) => 60 + (mm - w0) * PX;
+  const jawMm = interpolate(f, [v(p, 0.12), v(p, 0.32)], [total + 14, total], { ...clamp, easing: ease });
+  const zoom = interpolate(f, [v(p, 0.42), v(p, 0.52), v(p, 0.74), v(p, 0.82)], [1, 2.1, 2.1, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const cx = X(msr + vsd), glow = interpolate(f, [v(p, 0.5), v(p, 0.56)], [0, 1], clamp);
+  const ticks = []; for (let mm = w0; mm <= w0 + 58; mm++) ticks.push(mm);
+  return (
+    <Box>
+      <Head t={p.s.head || "স্লাইড ক্যালিপার্সে পাঠ নেওয়া"} />
+      <div style={{ height: 430, overflow: "hidden", position: "relative", borderRadius: 18, background: "rgba(0,0,0,.14)" }}>
+        <svg width={1640} height={430} viewBox="0 0 1640 430" style={{ transform: `scale(${zoom})`, transformOrigin: `${cx}px 170px` }}>
+          <rect x={0} y={70} width={1640} height={110} fill="rgba(244,241,232,.08)" stroke={K.chalk} strokeWidth={3} />
+          {ticks.map((mm) => <g key={mm}><line x1={X(mm)} y1={180} x2={X(mm)} y2={mm % 10 === 0 ? 120 : mm % 5 === 0 ? 140 : 152} stroke={glow && mm === msr + vsd ? K.yellow : K.chalk} strokeWidth={glow && mm === msr + vsd ? 5 : 2.5} />
+            {mm % 10 === 0 && <text x={X(mm)} y={108} textAnchor="middle" fontFamily={MATH} fontSize={30} fill={K.chalk}>{mm / 10}</text>}</g>)}
+          {w0 === 0 && <rect x={X(0) - 70} y={180} width={70} height={190} fill="rgba(244,241,232,.10)" stroke={K.chalk} strokeWidth={3} />}
+          <rect x={X(0) + 2} y={190} width={(total) * PX - 4} height={130} rx={10} fill={K.blue} fillOpacity={0.35} stroke={K.blue} strokeWidth={3} opacity={interpolate(f, [v(p, 0.05), v(p, 0.12)], [0, 1], clamp)} />
+          <text x={X(total / 2)} y={268} textAnchor="middle" fontFamily={BN} fontSize={34} fill={K.chalk}>{p.s.object || "বস্তু"}</text>
+          <g transform={`translate(${X(jawMm)} 0)`}>
+            <rect x={0} y={180} width={260} height={70} fill="rgba(255,229,138,.12)" stroke={K.yellow} strokeWidth={3} />
+            <rect x={0} y={250} width={64} height={120} fill="rgba(255,229,138,.12)" stroke={K.yellow} strokeWidth={3} />
+            {Array.from({ length: 11 }, (_, k) => <g key={k}><line x1={k * 0.9 * PX} y1={180} x2={k * 0.9 * PX} y2={k % 5 === 0 ? 226 : 212} stroke={glow && k === vsd ? K.yellow : K.chalk} strokeWidth={glow && k === vsd ? 5 : 2.5} />
+              {k % 5 === 0 && <text x={k * 0.9 * PX} y={248} textAnchor="middle" fontFamily={MATH} fontSize={22} fill={K.yellow}>{k}</text>}</g>)}
+          </g>
+          {glow > 0 && <Glow c={K.yellow}><circle cx={cx} cy={180} r={16 * glow} fill="none" stroke={K.yellow} strokeWidth={4} /></Glow>}
+        </svg>
+      </div>
+      <div style={{ display: "flex", gap: 34, marginTop: 26, alignItems: "baseline", flexWrap: "wrap" }}>
+        <Write at={v(p, 0.6)} dur={20}><Mx t={`পাঠ = [b:${fx(msr / 10, 1)}] + [y:${vsd}] × [g:0.01]`} size={56} /></Write>
+        <Write at={v(p, 0.78)} dur={18}><div style={{ border: `3px solid ${K.yellow}`, borderRadius: 12, padding: "2px 20px", transform: `scale(${0.9 + 0.1 * Math.min(1, pop(f, fps, v(p, 0.8)))})` }}><Mx t={`= ${fx(R, 2)} cm`} size={60} /></div></Write>
+      </div>
+      <Fade at={v(p, 0.64)}><div style={{ fontFamily: BN, fontSize: 32, color: K.dim, marginTop: 10 }}>প্রধান স্কেল পাঠ {bn(fx(msr / 10, 1))} cm · ভার্নিয়ারের {bn(vsd)} নম্বর দাগ মিলেছে · ভার্নিয়ার ধ্রুবক ০.০১ cm</div></Fade>
+    </Box>
+  );
+};
+
+// screw gauge: thimble turns, linear scale + circular scale → LSR + CSR × LC
+const SScrew: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig();
+  const pitch = Number(p.s.pitch ?? 1), N = Number(p.s.divisions ?? 100), lc = pitch / N;
+  const R = Number(p.s.reading ?? 5.37), lsr = Math.floor(R / pitch + 1e-9) * pitch, csr = Math.round((R - lsr) / lc);
+  const cur = interpolate(f, [v(p, 0.1), v(p, 0.42)], [R + 3 * pitch + 0.37, R], { ...clamp, easing: ease });
+  const PX = 70, X = (mm: number) => 120 + mm * PX * Math.min(1, 9 / Math.max(9, R + 2));
+  const turn = ((cur % pitch) / pitch) * N;                       // circular-scale division at the index line
+  const zoom = interpolate(f, [v(p, 0.46), v(p, 0.55), v(p, 0.76), v(p, 0.84)], [1, 1.7, 1.7, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const ticks = []; for (let mm = 0; mm <= Math.floor(cur) + 0; mm++) ticks.push(mm);
+  return (
+    <Box>
+      <Head t={p.s.head || "স্ক্রু গজে পাঠ নেওয়া"} />
+      <div style={{ height: 430, overflow: "hidden", borderRadius: 18, background: "rgba(0,0,0,.14)" }}>
+        <svg width={1640} height={430} viewBox="0 0 1640 430" style={{ transform: `scale(${zoom})`, transformOrigin: `${X(cur)}px 215px` }}>
+          <rect x={40} y={120} width={X(cur) - 40} height={70} fill="rgba(244,241,232,.08)" stroke={K.chalk} strokeWidth={3} />
+          <line x1={60} y1={155} x2={X(cur)} y2={155} stroke={K.green} strokeWidth={3} />
+          {ticks.map((mm) => <g key={mm}><line x1={X(mm)} y1={155} x2={X(mm)} y2={128} stroke={K.chalk} strokeWidth={3} /><text x={X(mm)} y={114} textAnchor="middle" fontFamily={MATH} fontSize={26} fill={K.chalk}>{mm}</text></g>)}
+          <g transform={`translate(${X(cur)} 0)`}>
+            <rect x={0} y={60} width={300} height={190} rx={14} fill="rgba(255,229,138,.10)" stroke={K.yellow} strokeWidth={3} />
+            {Array.from({ length: 13 }, (_, i) => { const d = Math.round(turn) - 6 + i, y = 155 - (d - turn) * 15, n = ((d % N) + N) % N;
+              return y > 66 && y < 244 ? <g key={i}><line x1={0} y1={y} x2={n % 5 === 0 ? 40 : 24} y2={y} stroke={K.yellow} strokeWidth={2.5} />{n % 5 === 0 && <text x={50} y={y + 9} fontFamily={MATH} fontSize={24} fill={K.yellow}>{n}</text>}</g> : null; })}
+          </g>
+          <rect x={20} y={120} width={30} height={70} fill="rgba(154,208,255,.3)" stroke={K.blue} strokeWidth={3} />
+          <text x={36} y={230} textAnchor="middle" fontFamily={BN} fontSize={28} fill={K.blue}>{p.s.object || "তার"}</text>
+        </svg>
+      </div>
+      <div style={{ display: "flex", gap: 34, marginTop: 26, alignItems: "baseline", flexWrap: "wrap" }}>
+        <Write at={v(p, 0.58)} dur={20}><Mx t={`পাঠ = [b:${fx(lsr, 2)}] + [y:${csr}] × [g:${fx(lc, 3)}]`} size={56} /></Write>
+        <Write at={v(p, 0.76)} dur={18}><div style={{ border: `3px solid ${K.yellow}`, borderRadius: 12, padding: "2px 20px", transform: `scale(${0.9 + 0.1 * Math.min(1, pop(f, fps, v(p, 0.78)))})` }}><Mx t={`= ${fx(lsr + csr * lc, 2)} mm`} size={60} /></div></Write>
+      </div>
+      <Fade at={v(p, 0.62)}><div style={{ fontFamily: BN, fontSize: 32, color: K.dim, marginTop: 10 }}>পিচ {bn(fx(pitch, 2))} mm · বৃত্তাকার স্কেলে {bn(N)} ভাগ · লঘিষ্ঠ গণন {bn(fx(lc, 3))} mm</div></Fade>
+    </Box>
+  );
+};
+
+// motion graph: v–t (or s–t) polyline, a dot runs along it, the area under it fills (= distance), live readout
+const SVt: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const pts: [number, number][] = p.s.points || [[0, 0], [4, 8], [8, 8]], X = p.s.x || { label: "সময় t (s)", max: 10 }, Y = p.s.y || { label: "বেগ v (m/s)", max: 10 };
+  const W = 980, H = 640, sx = (x: number) => 100 + (x / X.max) * (W - 150), sy = (y: number) => H - 80 - (y / Y.max) * (H - 140);
+  const T = pts[pts.length - 1][0], t = interpolate(f, [v(p, 0.2), v(p, 0.72)], [pts[0][0], T], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const at = (tt: number) => { for (let i = 1; i < pts.length; i++) if (tt <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return y0 + ((y1 - y0) * (tt - x0)) / (x1 - x0 || 1); } return pts[pts.length - 1][1]; };
+  let area = 0; const poly: string[] = [`${sx(pts[0][0])},${sy(0)}`];
+  for (let i = 0; i < pts.length; i++) { const [x, y] = pts[i]; if (x > t) break; poly.push(`${sx(x)},${sy(y)}`); if (i) area += ((pts[i - 1][1] + y) / 2) * (x - pts[i - 1][0]); }
+  const lastX = Math.max(...pts.filter(([x]) => x <= t).map(([x]) => x)); const vt = at(t); area += ((at(lastX) + vt) / 2) * (t - lastX);
+  poly.push(`${sx(t)},${sy(vt)}`, `${sx(t)},${sy(0)}`);
+  const draw = interpolate(f, [v(p, 0.03), v(p, 0.16)], [0, 1], clamp), dist = p.s.area !== false;
+  const gx = Array.from({ length: Math.floor(X.max) + 1 }, (_, i) => i), gy = Array.from({ length: Math.floor(Y.max) + 1 }, (_, i) => i);
+  return (
+    <Box style={{ flexDirection: "row", gap: 40, alignItems: "center" }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: W, height: H, flex: "none", overflow: "visible" }}>
+        {gx.map((i) => <line key={"x" + i} x1={sx(i)} y1={sy(0)} x2={sx(i)} y2={sy(Y.max)} stroke={K.faint} strokeWidth={1} opacity={draw} />)}
+        {gy.map((i) => <line key={"y" + i} x1={sx(0)} y1={sy(i)} x2={sx(X.max)} y2={sy(i)} stroke={K.faint} strokeWidth={1} opacity={draw} />)}
+        {dist && <polygon points={poly.join(" ")} fill={K.blue} fillOpacity={0.28} />}
+        <line x1={sx(0)} y1={sy(0)} x2={sx(X.max) + 20} y2={sy(0)} {...S} /><line x1={sx(0)} y1={sy(0)} x2={sx(0)} y2={sy(Y.max) - 20} {...S} />
+        <text x={sx(X.max)} y={H - 20} textAnchor="end" fontFamily={BN} fontSize={30} fill={K.chalk}>{X.label}</text>
+        <text x={sx(0) + 14} y={sy(Y.max) - 30} fontFamily={BN} fontSize={30} fill={K.chalk}>{Y.label}</text>
+        <polyline points={pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" ")} fill="none" stroke={K.pink} strokeWidth={6} strokeLinejoin="round" opacity={draw} />
+        <line x1={sx(t)} y1={sy(0)} x2={sx(t)} y2={sy(vt)} stroke={K.yellow} strokeWidth={2} strokeDasharray="8 8" />
+        <Glow c={K.yellow}><circle cx={sx(t)} cy={sy(vt)} r={14} fill={K.yellow} /></Glow>
+      </svg>
+      <div style={{ flex: 1 }}>
+        <Head t={p.s.head} />
+        <div style={{ fontFamily: MATH, fontSize: 48, color: K.chalk, lineHeight: 1.55 }}>
+          <div>t = <span style={{ color: K.yellow }}>{fx(t, 1)}</span> s</div>
+          <div>{p.s.yname || "v"} = <span style={{ color: K.pink }}>{fx(vt, 1)}</span> {p.s.yunit || "m/s"}</div>
+          {dist && <div><span style={{ fontFamily: BN, fontSize: 38 }}>{p.s.areaName || "ক্ষেত্রফল = অতিক্রান্ত দূরত্ব"}</span><br /><span style={{ color: K.blue }}>{fx(area, 1)}</span> {p.s.areaUnit || "m"}</div>}
+        </div>
+        {p.s.note && <Fade at={v(p, 0.78)}><div style={{ marginTop: 18 }}><Txt t={p.s.note} size={36} /></div></Fade>}
+      </div>
+    </Box>
+  );
+};
+
+export const SCENES = ["title", "hook", "predict", "lab", "morph", "points", "formula", "area", "cube", "molecule", "molemap", "particles", "graph", "compare", "memory", "steps", "mistake", "triangle", "caliper", "screw", "vt", "quizQ", "quizA", "recap", "outro"];
 const MAP: Record<string, React.FC<any>> = { title: STitle, hook: SHook, predict: SPredict, lab: SLab, morph: SMorph, points: SPoints, formula: SFormula, area: SArea, cube: SCube, molecule: SMolecule, molemap: SMoleMap,
-  particles: SParticles, graph: SGraph, compare: SCompare, memory: SMemory, steps: SSteps, mistake: SMistake, quizQ: SQuiz, quizA: (p: P) => <SQuiz {...p} answer />, recap: SRecap, outro: SOutro };
+  particles: SParticles, graph: SGraph, compare: SCompare, memory: SMemory, triangle: STriangle, caliper: SCaliper, screw: SScrew, vt: SVt, steps: SSteps, mistake: SMistake, quizQ: SQuiz, quizA: (p: P) => <SQuiz {...p} answer />, recap: SRecap, outro: SOutro };
 
 /* ---------- frame chrome ---------- */
 const Chrome: React.FC<{ spec: Spec; starts: number[] }> = ({ spec, starts }) => {
