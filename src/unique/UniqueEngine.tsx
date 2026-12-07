@@ -342,6 +342,73 @@ const SCalc: React.FC<P> = (p) => {
     </AbsoluteFill>
   );
 };
+/* ---------- mark: a drawn SAMPLE document, camera zooms into numbered fields ---------- */
+const SHEETW = 760, SHEETH = 900;
+const FIELDS: Record<string, { x: number; y: number; w: number; h: number; l: string; v: string }> = {
+  jela: { x: 40, y: 110, w: 330, h: 62, l: "জেলা", v: "নমুনা জেলা" },
+  upozela: { x: 390, y: 110, w: 330, h: 62, l: "উপজেলা", v: "নমুনা উপজেলা" },
+  mouza: { x: 40, y: 186, w: 330, h: 62, l: "মৌজা", v: "নমুনাপুর" },
+  jl: { x: 390, y: 186, w: 330, h: 62, l: "জে.এল. নং", v: "১২৩" },
+  khatian: { x: 40, y: 262, w: 330, h: 62, l: "খতিয়ান নং", v: "৪৫৬" },
+  dhara: { x: 390, y: 262, w: 330, h: 62, l: "জরিপ (ধারা)", v: "আর.এস. (RS)" },
+  owner: { x: 40, y: 344, w: 680, h: 96, l: "মালিকের নাম ও পিতা/স্বামী", v: "নমুনা মালিক — পিতা: নমুনা পিতা" },
+  dag: { x: 40, y: 506, w: 150, h: 60, l: "", v: "৭৮৯" },
+  class: { x: 190, y: 506, w: 220, h: 60, l: "", v: "ধানী" },
+  area: { x: 410, y: 506, w: 170, h: 60, l: "", v: "৫০" },
+  share: { x: 580, y: 506, w: 140, h: 60, l: "", v: "পূর্ণ" },
+  remark: { x: 40, y: 700, w: 680, h: 110, l: "মন্তব্য / নামজারির নোট", v: "নামজারি মামলা নং ০১/২০২৫ (নমুনা)" },
+};
+const Sheet: React.FC<{ active: string | null }> = ({ active }) => (
+  <div style={{ position: "absolute", left: 0, top: 0, width: SHEETW, height: SHEETH, background: "#FFFBEF", border: "3px solid #CBB98F", boxShadow: "0 20px 50px rgba(80,50,20,.25)", fontFamily: BN }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 22, textAlign: "center", fontSize: 40, fontWeight: 800, color: "#3B2A1A" }}>খতিয়ান — নমুনা (কাল্পনিক)</div>
+    <div style={{ position: "absolute", left: 40, right: 40, top: 78, height: 3, background: "#CBB98F" }} />
+    {Object.entries(FIELDS).filter(([k]) => !["dag", "class", "area", "share"].includes(k)).map(([k, f]) => (
+      <div key={k} style={{ position: "absolute", left: f.x, top: f.y, width: f.w, height: f.h, border: "2px solid #D9C9A3", borderRadius: 8, padding: "6px 12px", background: "#FFFEF8" }}>
+        <div style={{ fontSize: 18, color: "#8B7550", lineHeight: 1.1 }}>{f.l}</div><div style={{ fontSize: k === "owner" || k === "remark" ? 28 : 30, fontWeight: 700, color: "#2B1D14", lineHeight: 1.25 }}>{f.v}</div>
+      </div>))}
+    <div style={{ position: "absolute", left: 40, top: 454, width: 680, height: 44, display: "flex", background: "#EADFC2", border: "2px solid #D9C9A3", borderRadius: 8, fontSize: 22, fontWeight: 700, color: "#4A372A" }}>
+      {[["দাগ নং", 150], ["জমির শ্রেণি", 220], ["পরিমাণ (শতাংশ)", 170], ["অংশ", 140]].map(([t, w]: any) => <div key={t} style={{ width: w, padding: "6px 12px" }}>{t}</div>)}
+    </div>
+    {[506, 580].map((y, ri) => <div key={y} style={{ position: "absolute", left: 40, top: y, width: 680, height: 60, display: "flex", border: "2px solid #D9C9A3", borderRadius: 8, background: "#FFFEF8", fontSize: 30, fontWeight: 700, color: "#2B1D14" }}>
+      {(ri === 0 ? ["৭৮৯", "ধানী", "৫০", "পূর্ণ"] : ["৭৯০", "ভিটা", "১২", "পূর্ণ"]).map((t, i) => <div key={i} style={{ width: [150, 220, 170, 140][i], padding: "10px 12px" }}>{t}</div>)}
+    </div>)}
+    <div style={{ position: "absolute", right: 40, bottom: 28, fontSize: 20, color: "#9A8760" }}>সব নাম ও নম্বর কাল্পনিক — শেখার জন্য</div>
+    {active && FIELDS[active] && <div style={{ position: "absolute", left: FIELDS[active].x - 8, top: FIELDS[active].y - 8, width: FIELDS[active].w + 16, height: FIELDS[active].h + 16, border: `6px solid ${C.brand}`, borderRadius: 16, boxShadow: `0 0 0 9999px rgba(40,25,10,.18)`, pointerEvents: "none" }} />}
+  </div>
+);
+const SMark: React.FC<P> = (p) => {
+  const { s } = p; const f = useCurrentFrame(); const { fps, durationInFrames } = useVideoConfig();
+  const marks: any[] = s.marks; const sents = String(s.vo).split("।").map((x) => x.trim()).filter(Boolean);
+  const tot = sents.join("").length || 1; let acc = 0; const starts = sents.map((t) => { const a = acc / tot; acc += t.length; return a; });
+  const lead = s.lead ?? 1; const speech = p.vo || 1;
+  const startF = marks.map((_, i) => LEAD + speech * (starts[Math.min(s.at ? s.at[i] : i + lead, starts.length - 1)] ?? 0.1) - 4);
+  let idx = -1; startF.forEach((sf, i) => { if (f >= sf) idx = i; });
+  const VW = 800, VH = 690, B = 0.75, Z = s.zoom ?? 1.55;
+  const target = (i: number) => { if (i < 0) return { z: B, tx: (VW - SHEETW * B) / 2, ty: (VH - SHEETH * B) / 2 }; const fd = FIELDS[marks[i].f]; const cx = fd.x + fd.w / 2, cy = fd.y + fd.h / 2; return { z: Z, tx: Math.min(0, Math.max(VW - SHEETW * Z, VW / 2 - cx * Z)), ty: Math.min(0, Math.max(VH - SHEETH * Z, VH * 0.45 - cy * Z)) }; };
+  const a = target(idx - 1), b = target(idx); const k = idx < 0 ? 1 : interpolate(f, [startF[idx], startF[idx] + 22], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const z = a.z + (b.z - a.z) * k, tx = a.tx + (b.tx - a.tx) * k, ty = a.ty + (b.ty - a.ty) * k;
+  const pulse = 1 + 0.02 * Math.sin(f / 5);
+  return (
+    <AbsoluteFill>
+      <Head h={s.head} />
+      <div style={{ position: "absolute", left: 100, top: 270, width: VW, height: VH, overflow: "hidden", borderRadius: 26, background: "#EADFC8", border: `1px solid ${C.line}` }}>
+        <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${z * pulse})` }}><Sheet active={idx >= 0 ? marks[idx].f : null} />
+          {idx >= 0 && <div style={{ position: "absolute", left: FIELDS[marks[idx].f].x - 30, top: FIELDS[marks[idx].f].y - 30, width: 46, height: 46, borderRadius: 23, background: C.brand, color: "#fff", display: "grid", placeItems: "center", fontFamily: BN, fontSize: 30, fontWeight: 800, border: "3px solid #fff" }}>{bnum(idx + 1)}</div>}
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 960, right: 100, top: 270, display: "flex", flexDirection: "column", gap: 8 }}>
+        {marks.map((m, i) => { const on = i === idx, seen = i <= idx; return (
+          <div key={i} style={{ opacity: seen ? 1 : 0.22, transform: `translateX(${seen ? 0 : 30}px)`, transition: "none" }}>
+            <Card style={{ padding: "8px 22px", display: "flex", gap: 18, alignItems: "center", background: on ? C.asoft : C.paper, border: `2px solid ${on ? "#E2C27A" : C.line}`, boxShadow: "none" }}>
+              <div style={{ width: 46, height: 46, borderRadius: 23, background: on ? C.brand : C.mute, color: "#fff", display: "grid", placeItems: "center", fontFamily: BN, fontSize: 28, fontWeight: 800, flex: "none" }}>{bnum(i + 1)}</div>
+              <div><div style={{ fontFamily: BN, fontSize: 31, fontWeight: 800, color: C.ink, lineHeight: 1.2 }}>{m.t}</div><div style={{ fontFamily: BN, fontSize: 24, color: C.txt, lineHeight: 1.25 }}>{m.s}</div></div>
+            </Card></div>); })}
+      </div>
+      {s.tip && idx >= marks.length - 1 && <Tip d={0} kind={s.tipKind} icon={s.tipIcon} t={s.tip} style={{ position: "absolute", left: 100, right: 100, top: 1010 - 30 }} />}
+    </AbsoluteFill>
+  );
+};
+
 const SRecap: React.FC<P> = (p) => {
   const { s } = p; const n = s.items.length;
   return (
@@ -370,7 +437,7 @@ const SOutro: React.FC<P> = (p) => {
     </AbsoluteFill>
   );
 };
-const MAP: Record<string, React.FC<any>> = { hero: SHero, photoCard: SPhotoCard, checklist: SChecklist, step: SStep, squeeze: SSqueeze, layers: SLayers, myc: SMyc, compare: SCompare, stages: SStages, recap: SRecap, outro: SOutro, flow: SFlow, calc: SCalc };
+const MAP: Record<string, React.FC<any>> = { hero: SHero, photoCard: SPhotoCard, checklist: SChecklist, step: SStep, squeeze: SSqueeze, layers: SLayers, myc: SMyc, compare: SCompare, stages: SStages, recap: SRecap, outro: SOutro, flow: SFlow, calc: SCalc, mark: SMark };
 
 /* ---------- chrome ---------- */
 const Bg: React.FC = () => <AbsoluteFill style={{ background: `radial-gradient(1200px 700px at 90% 0%, #F6DDB8 0%, transparent 60%), radial-gradient(900px 600px at 0% 100%, #EFD3BE 0%, transparent 65%), ${C.bg}` }} />;
