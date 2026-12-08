@@ -1713,7 +1713,11 @@ export const SCENES = ["title", "hook", "predict", "lab", "morph", "points", "fo
 const SPyq: React.FC<P> = (p) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
   const o: string[] = p.s.o || []; const a = p.s.a ?? 0;
-  const elim: number[] = (p.s.elim && p.s.elim.length ? p.s.elim : o.map((_, i) => i).filter((i) => i !== a)).filter((i: number) => i !== a);
+  // writers sometimes save elim as option TEXTS (or "ক — …" notes): map to indexes; if any can't be mapped, use all wrong options in order
+  const wrong = o.map((_, i) => i).filter((i) => i !== a);
+  const raw: any[] = Array.isArray(p.s.elim) ? p.s.elim : [];
+  const mapped = raw.map((x) => (typeof x === "number" ? x : o.indexOf(String(x))));
+  const elim: number[] = mapped.length === wrong.length && mapped.every((i) => i >= 0 && i !== a) && new Set(mapped).size === mapped.length ? mapped : wrong;
   const t0 = 0.34, t1 = 0.72;
   const outAt = (i: number) => { const k = elim.indexOf(i); return k < 0 ? Infinity : v(p, t0 + ((t1 - t0) * k) / Math.max(1, elim.length)); };
   const circ = interpolate(f, [v(p, t1), v(p, t1) + 16], [0, 1], { ...clamp, easing: ease });
