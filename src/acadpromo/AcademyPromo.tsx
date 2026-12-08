@@ -5,7 +5,7 @@
 // Spec src/acadpromo/spec.json → scripts/acadpromo_make.py (VO + timing) → public/acadpromo/{main,reel}/props.json → acadpromo_cloud.py
 import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender, random } from "remotion";
-import { BookOpen, Users, Home, BookMarked, Check, Moon, Camera, Highlighter, StickyNote, Bookmark, Flame, CalendarClock, Gauge, ListChecks, RotateCcw, Smartphone, BadgeCheck, Sparkles, Lock } from "lucide-react";
+import { BookOpen, Users, Home, BookMarked, Check, Moon, Camera, Highlighter, StickyNote, Bookmark, Flame, CalendarClock, Gauge, ListChecks, RotateCcw, Smartphone, BadgeCheck, Sparkles, Lock, GraduationCap, School, Stethoscope, Wrench, FlaskConical, Briefcase, Timer, TriangleAlert, History } from "lucide-react";
 
 const K = { board: "#1F3A2E", board2: "#0E1F17", chalk: "#F4F1E8", dim: "rgba(244,241,232,.65)", faint: "rgba(244,241,232,.16)", yel: "#FFE58A", gold: "#FFC845", pink: "#FF9EB5", blue: "#9AD0FF", green: "#A8E6A1", red: "#FF6B5B", orange: "#FF5A1F", wood: "#7A5530", wood2: "#4A3219", ink: "#10241A", brand: "#0050ED" };
 const BN = "Anek", TIRO = "Tiro", CH = "Atma", MATH = "STIX";
@@ -498,6 +498,168 @@ const SCta: React.FC<SP> = ({ s, v }) => {
   </AbsoluteFill>;
 };
 
+/* ================= promo 2 (all levels): ladder · stat · brand2 · adm · levels · cta2 ================= */
+const STEPS = ["৬ষ্ঠ শ্রেণি", "৮ম শ্রেণি", "এসএসসি", "এইচএসসি", "ভর্তি পরীক্ষা", "বিশ্ববিদ্যালয়"];
+const SLadder: React.FC<SP> = ({ s, v }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig();
+  const sw = v ? 150 : 255, sh = v ? 160 : 118, x0 = v ? 90 : 260, y0 = v ? 1470 : 900;
+  const show = [at(s, 0, "ষষ্ঠ", 0), at(s, 0, "শ্রেণি", 14) + 8, at(s, 0, "এসএসসি", 39), at(s, 0, "এইচএসসি", 65), at(s, 0, "ভর্তি", 113), at(s, 0, "পরীক্ষা", 125) + 14];
+  const pts = STEPS.map((_, i) => [x0 + i * sw, y0 - (i + 1) * sh]);
+  const path = "M" + x0 + " " + y0 + STEPS.map((_, i) => ` L${x0 + i * sw} ${y0 - (i + 1) * sh} L${x0 + (i + 1) * sw} ${y0 - (i + 1) * sh}`).join("");
+  let reached = -1; show.forEach((d, i) => { if (f >= d) reached = i; });
+  // the learner dot climbs to the step just reached
+  const climb = (fr: number) => { let r = -1; show.forEach((d, i) => { if (fr >= d) r = i; }); if (r < 0) return [x0 + 20, y0]; const d = show[r]; const p = interpolate(fr, [d, d + 10], [0, 1], { ...clamp, easing: ease }); const a = r ? [pts[r - 1][0] + sw * 0.5, pts[r - 1][1]] : [x0 + 20, y0]; const b = [pts[r][0] + sw * 0.5, pts[r][1]]; return [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p - Math.sin(p * Math.PI) * 60]; };
+  const [dx, dy] = climb(f);
+  const b1 = at(s, 1, undefined, 0); const zoom = f >= b1 ? interpolate(f, [b1, b1 + 40], [1, v ? 0.92 : 0.9], { ...clamp, easing: ease }) : 1;
+  const tags: [string, number, number, string][] = [["কোচিং", at(s, 1, "কোচিং", 135), 2, K.pink], ["প্রাইভেট", at(s, 1, "প্রাইভেট", 159), 3, K.orange], ["খরচ ↑", at(s, 1, "খরচ", 193), 4, K.red]];
+  return <AbsoluteFill>
+    <AbsoluteFill style={{ background: "#000", opacity: interpolate(f, [0, 14], [1, 0], clamp) }} />
+    <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: v ? "50% 60%" : "50% 55%" }}>
+      <svg width="100%" height="100%" style={{ position: "absolute", overflow: "visible" }}>
+        <Draw d={path} at={Math.max(2, show[0] - 4)} dur={Math.max(60, show[5] - show[0])} color={K.chalk} w={7} len={5000} />
+        <Draw d={`M${x0 - 60} ${y0} L${x0 + 6 * sw + 60} ${y0}`} at={2} dur={14} color={K.dim} w={4} />
+      </svg>
+      {STEPS.map((t, i) => { const d = show[i]; if (f < d) return null; const k = sp(f, fps, d, 12); const [x, y] = pts[i]; const top = i === 5;
+        return <div key={t} style={{ position: "absolute", left: x, top: y - (v ? 86 : 70), width: sw, textAlign: "center", transform: `translateY(${(1 - k) * 30}px)`, opacity: k }}>
+          <div style={{ fontFamily: BN, fontWeight: 800, fontSize: v ? 30 : 36, lineHeight: 1.15, color: top ? K.yel : i === reached ? "#fff" : K.chalk, textShadow: top ? `0 0 24px ${K.gold}` : undefined }}>{t}</div></div>; })}
+      {f >= show[0] && <div style={{ position: "absolute", left: dx - 20, top: dy - 20, width: 40, height: 40, borderRadius: "50%", background: K.yel, boxShadow: `0 0 40px ${K.yel}` }}><div style={{ position: "absolute", top: 46, left: -14, fontFamily: BN, fontWeight: 700, fontSize: 30, color: K.yel, whiteSpace: "nowrap" }}>তুমি</div></div>}
+      {tags.map(([t, d, i, c]) => d < 1e8 && <Slam key={t} d={d} rot={-8 + i * 3} style={{ position: "absolute", left: pts[i][0] + (v ? -10 : 20), top: pts[i][1] + (v ? 30 : 24) }}>
+        <div style={{ padding: "6px 20px 10px", border: `5px solid ${c}`, borderRadius: 14, color: c, background: "rgba(10,20,14,.75)", fontFamily: BN, fontWeight: 800, fontSize: v ? 38 : 42, whiteSpace: "nowrap" }}>{t}</div></Slam>)}
+    </AbsoluteFill>
+    {b1 < 1e8 && <div style={{ position: "absolute", left: 0, right: 0, top: v ? 200 : 70, textAlign: "center" }}><Chalk t={<>সিঁড়িটা <span style={{ color: K.yel }}>অনেক লম্বা</span></>} d={at(s, 1, "সিঁড়িটা", 20)} dur={22} size={v ? 90 : 84} font={BN} /></div>}
+  </AbsoluteFill>;
+};
+
+const SStat: React.FC<SP> = ({ s, v }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig();
+  const nAt = at(s, 0, "বাষট্টি", 88), failAt = at(s, 1, "আটত্রিশ", 55);
+  const val = interpolate(f, [nAt - 6, nAt + 40], [0, 62.25], { ...clamp, easing: ease });
+  const D = v ? 56 : 54, G = v ? 14 : 14; const gw = 10 * D + 9 * G;
+  return <AbsoluteFill>
+    <div style={{ position: "absolute", left: v ? 0 : 120, right: v ? 0 : undefined, top: v ? 210 : 250, textAlign: v ? "center" : "left" }}>
+      <Chip d={4} c={K.blue} size={v ? 40 : 36}>এসএসসি ২০২৬ · সব শিক্ষা বোর্ড</Chip>
+      <Pop d={at(s, 0, "পাসের", 54)}><div style={{ fontFamily: BN, fontWeight: 700, fontSize: v ? 56 : 54, color: K.dim, marginTop: 24 }}>পাসের হার</div></Pop>
+      {f >= nAt - 6 && <div style={{ fontFamily: BN, fontWeight: 800, fontSize: v ? 210 : 230, lineHeight: 1, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{bn(val.toFixed(2))}<span style={{ fontSize: "0.5em", color: K.yel }}>%</span></div>}
+      <Pop d={failAt + 6}><div style={{ fontFamily: BN, fontWeight: 800, fontSize: v ? 64 : 62, color: K.red, marginTop: 14 }}>১০০ জনে ~৩৮ জন পারেনি</div></Pop>
+    </div>
+    <div style={{ position: "absolute", left: v ? (1080 - gw) / 2 : 1060, top: v ? 760 : 190, display: "grid", gridTemplateColumns: `repeat(10, ${D}px)`, gap: G }}>
+      {Array.from({ length: 100 }).map((_, i) => { const d = 10 + i * 0.9; const k = sp(f, fps, d, 14); const fail = i >= 62; const fk = fail ? sp(f, fps, failAt + (i - 62) * 0.8, 12) : 0;
+        return <div key={i} style={{ width: D, height: D, borderRadius: "50%", transform: `scale(${k * (1 - 0.2 * fk)})`, background: fail ? `rgba(255,107,91,${0.15 + 0.75 * fk})` : `rgba(168,230,161,${f >= nAt ? 0.9 : 0.35})`, border: `3px solid ${fail && fk > 0.2 ? K.red : "rgba(244,241,232,.35)"}`, boxShadow: fail && fk > 0.5 ? `0 0 16px ${K.red}88` : undefined }} />; })}
+    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: v ? 250 : 12, textAlign: "center", fontFamily: BN, fontSize: v ? 22 : 20, color: "rgba(244,241,232,.5)" }}>সূত্র: শিক্ষা বোর্ডগুলোর এসএসসি ২০২৬ ফল (সব বোর্ড মিলিয়ে)</div>
+  </AbsoluteFill>;
+};
+
+const SBrand2: React.FC<SP> = ({ s, v }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const k = sp(f, fps, at(s, 0, "এআই", 16) - 4, 14, 0.8); const end = s.len;
+  const lv: [string, number, string][] = [["৬ষ্ঠ–৮ম", at(s, 0, "ষষ্ঠ", 79), K.blue], ["এসএসসি", at(s, 0, "শ্রেণি", 90) + 4, K.green], ["এইচএসসি", at(s, 0, "থেকে", 99) + 4, K.pink], ["ভর্তি প্রস্তুতি", at(s, 0, "ভর্তি", 111), K.yel]];
+  const one = at(s, 0, "এক", 188);
+  return <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
+    <AbsoluteFill style={{ opacity: 0.35 * k, background: `repeating-conic-gradient(from ${f * 0.4}deg at 50% ${v ? 40 : 42}%, rgba(255,229,138,.16) 0deg 6deg, transparent 6deg 18deg)`, maskImage: "radial-gradient(circle at 50% 45%, #000 0%, transparent 65%)", WebkitMaskImage: "radial-gradient(circle at 50% 45%, #000 0%, transparent 65%)" }} />
+    <div style={{ textAlign: "center", transform: `scale(${0.85 + 0.15 * k}) translateY(${v ? -160 : -40}px)`, opacity: Math.min(1, k * 1.6) }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 26 }}>
+        <Img src={staticFile("brand/logo-dark.png")} style={{ height: v ? 120 : 130 }} />
+        <div style={{ width: 4, height: v ? 90 : 100, background: K.dim }} />
+        <div style={{ fontFamily: TIRO, fontSize: v ? 104 : 112, color: K.chalk }}>একাডেমি</div>
+      </div>
+      <div style={{ marginTop: v ? 50 : 34, display: "flex", gap: v ? 16 : 22, justifyContent: "center", flexWrap: "wrap", maxWidth: v ? 900 : 1600 }}>
+        {lv.map(([t, d, c]) => <Chip key={t} d={d} c={c} size={v ? 54 : 52}>{t}</Chip>)}
+      </div>
+      <Slam d={one - 2} rot={-2} style={{ marginTop: v ? 60 : 44, display: "inline-block" }}>
+        <div style={{ fontFamily: BN, fontWeight: 800, fontSize: v ? 96 : 100, color: "#fff", textShadow: `0 0 40px ${K.gold}66` }}>পুরো পথ, <span style={{ color: K.yel }}>এক জায়গায়</span></div></Slam>
+    </div>
+    <AbsoluteFill style={{ background: "#000", opacity: interpolate(f, [end - 6, end], [0, 0.6], clamp) }} />
+  </AbsoluteFill>;
+};
+
+const NAVY = "#0B1E3F";
+const SAdm: React.FC<SP> = ({ s, v }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig();
+  const cuts: [number, string][] = ([[at(s, 0, undefined, 0), "admpredict"], [at(s, 0, "মেডিকেল", 74), "admcross"], [at(s, 0, "বিজ্ঞান", 162), "admsteps"], [at(s, 1, undefined, 0), "admquiz"], [at(s, 1, "ফাঁদ", 62) - 4, "admtrap"], [at(s, 1, "সময়", 108) - 4, "admsteps"]] as [number, string][]).filter((c) => c[0] < 1e8);
+  let ci = 0; cuts.forEach((c, i) => { if (f >= c[0] - 2) ci = i; });
+  const tint = interpolate(f, [0, 16], [0, 1], clamp);
+  const W = v ? 960 : 1060;
+  const tracks: [string, number, React.FC<any>][] = [["মেডিকেল", at(s, 0, "মেডিকেল", 74), Stethoscope], ["ইঞ্জিনিয়ারিং", at(s, 0, "ইঞ্জিনিয়ারিং", 98), Wrench], ["বিশ্ববিদ্যালয় · বিজ্ঞান", at(s, 0, "বিজ্ঞান", 162), FlaskConical], ["বিশ্ববিদ্যালয় · মানবিক", at(s, 0, "মানবিক", 183), BookOpen], ["বিশ্ববিদ্যালয় · ব্যবসায় শিক্ষা", at(s, 0, "ব্যবসায়", 208), Briefcase]];
+  const feats: [string, number, React.FC<any>, string][] = [["আগের প্রশ্নের ধরন", at(s, 1, "প্রশ্নের", 24), History, K.blue], ["ফাঁদ চেনা", at(s, 1, "ফাঁদ", 62), TriangleAlert, K.red], ["সময় বাঁচানো", at(s, 1, "সময়", 108), Timer, K.green]];
+  const kk = sp(f, fps, 2, 16);
+  return <AbsoluteFill>
+    <AbsoluteFill style={{ background: `radial-gradient(110% 80% at 40% 30%, #17345F 0%, ${NAVY} 50%, #050E20 100%)`, opacity: tint * 0.92 }} />
+    <div style={{ position: "absolute", left: v ? 60 : 90, top: v ? 290 : 140, perspective: 2400, transform: `scale(${0.85 + 0.15 * kk})`, opacity: kk }}>
+      <div style={{ transform: `rotateY(${(v ? 0 : 8) + 3 * Math.sin(f / 60)}deg) rotateX(${3 + 2 * Math.cos(f / 70)}deg)` }}>
+        <div style={{ width: W, height: W * 9 / 16, padding: 14, borderRadius: 18, background: "linear-gradient(135deg,#2B4C86,#0B1E3F)", boxShadow: "0 50px 110px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.25)", boxSizing: "content-box" }}>
+          <div style={{ width: W, height: W * 9 / 16, borderRadius: 8, overflow: "hidden", position: "relative", background: "#000" }}>
+            {cuts.map((c, i) => i === ci ? <Sequence key={i} from={c[0]} layout="none"><Clip src={c[1]} len={200} z={[1, 1.05]} /><AbsoluteFill style={{ background: "#fff", opacity: interpolate(f - c[0], [0, 5], [0.45, 0], clamp) }} /></Sequence> : null)}
+          </div>
+        </div>
+      </div>
+      <div style={{ position: "absolute", top: -34, left: 24 }}><Chip d={6} c={K.yel} size={30}>নমুনা ক্লাস</Chip></div>
+    </div>
+    <div style={{ position: "absolute", left: v ? 60 : 1240, right: v ? 60 : 60, top: v ? 900 : 150 }}>
+      <Pop d={at(s, 0, "ভর্তি", 30)}><div style={{ fontFamily: BN, fontWeight: 800, fontSize: v ? 96 : 90, color: "#fff", lineHeight: 1.05 }}>ভর্তি প্রস্তুতি</div></Pop>
+      <Pop d={at(s, 0, "আসছে", 14) + 20}><div style={{ display: "inline-block", marginTop: 10, padding: "4px 18px 8px", borderRadius: 12, border: `3px dashed ${K.yel}`, fontFamily: BN, fontWeight: 700, fontSize: 30, color: K.yel }}>তৈরি হচ্ছে · শীঘ্রই</div></Pop>
+      <div style={{ display: "flex", flexDirection: v ? "row" : "column", flexWrap: "wrap", gap: v ? 12 : 14, marginTop: 26 }}>
+        {tracks.map(([t, d, I]) => <Chip key={t} d={d} c="#BFD6FF" size={v ? 34 : 34} I={I}>{t}</Chip>)}
+      </div>
+    </div>
+    <div style={{ position: "absolute", left: v ? 0 : 90, right: v ? 0 : undefined, top: v ? 1330 : 800, display: "flex", gap: 16, justifyContent: v ? "center" : "flex-start", flexWrap: "wrap", padding: v ? "0 40px" : 0 }}>
+      {feats.map(([t, d, I, c]) => <Chip key={t} d={d} c={c} size={v ? 36 : 38} I={I} dark>{t}</Chip>)}
+    </div>
+  </AbsoluteFill>;
+};
+
+const SLevels: React.FC<SP> = ({ s, v }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig();
+  const cards: { t: string; sub: string; st: string; now?: boolean; d: number; I: React.FC<any>; c: string }[] = [
+    { t: "৬ষ্ঠ–৮ম শ্রেণি", sub: "এনসিটিবির নতুন পাঠ্যবই ধরে", st: "শীঘ্রই", d: at(s, 0, "ষষ্ঠ", 0), I: School, c: K.blue },
+    { t: "নবম-দশম · এসএসসি", sub: "চকবোর্ড ক্লাস, বই, অনুশীলন", st: "এখন চালু", now: true, d: 4, I: BadgeCheck, c: K.green },
+    { t: "একাদশ-দ্বাদশ · এইচএসসি", sub: "বিজ্ঞান · মানবিক · ব্যবসায়", st: "শীঘ্রই", d: at(s, 0, "একাদশ-দ্বাদশের", 76), I: BookOpen, c: K.pink },
+    { t: "ভর্তি প্রস্তুতি", sub: "মেডিকেল, ইঞ্জিনিয়ারিং, বিশ্ববিদ্যালয়", st: "তৈরি হচ্ছে", d: 12, I: GraduationCap, c: K.yel },
+  ];
+  const cw = v ? 440 : 400, ch = v ? 380 : 400;
+  const pos = v ? cards.map((_, i) => [80 + (i % 2) * (cw + 40), 420 + Math.floor(i / 2) * (ch + 40)]) : cards.map((_, i) => [110 + i * (cw + 30), 300]);
+  const b1 = at(s, 1, undefined, 0);
+  return <AbsoluteFill>
+    <div style={{ position: "absolute", left: 0, right: 0, top: v ? 210 : 80, textAlign: "center" }}><Chalk t={<>ধাপে <span style={{ color: K.yel }}>ধাপে</span></>} d={4} dur={18} size={v ? 100 : 96} font={BN} /></div>
+    <svg width="100%" height="100%" style={{ position: "absolute" }}>{!v && <Draw d={`M${110 + cw / 2} ${300 + ch + 40} L${110 + 3 * (cw + 30) + cw / 2} ${300 + ch + 40}`} at={8} dur={40} color={K.faint} w={4} dash="14 16" />}</svg>
+    {cards.map((c, i) => { if (f < c.d) return null; const k = sp(f, fps, c.d, 12); const [x, y] = pos[i];
+      return <div key={c.t} style={{ position: "absolute", left: x, top: y, width: cw, height: ch, boxSizing: "border-box", padding: v ? "30px 30px" : "34px 30px", borderRadius: 28, background: c.now ? "rgba(168,230,161,.14)" : "rgba(8,22,15,.8)", border: `4px ${c.now ? "solid" : "dashed"} ${c.c}`, boxShadow: c.now ? `0 0 50px ${K.green}55` : "0 20px 50px rgba(0,0,0,.4)", transform: `translateY(${(1 - k) * 80}px) scale(${0.8 + 0.2 * k})`, opacity: Math.min(1, k * 1.5) }}>
+        <c.I size={v ? 70 : 74} color={c.c} strokeWidth={2.2} />
+        <div style={{ fontFamily: BN, fontWeight: 800, fontSize: v ? 44 : 44, color: "#fff", lineHeight: 1.15, marginTop: 14 }}>{c.t}</div>
+        <div style={{ fontFamily: BN, fontWeight: 500, fontSize: v ? 28 : 28, color: K.dim, marginTop: 10, lineHeight: 1.3 }}>{c.sub}</div>
+        <div style={{ position: "absolute", left: 30, bottom: 28, display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 18px 8px", borderRadius: 12, background: c.now ? K.green : "transparent", border: c.now ? undefined : `2px dashed ${c.c}`, fontFamily: BN, fontWeight: 700, fontSize: 28, color: c.now ? K.ink : c.c }}>{c.now && <Check size={26} strokeWidth={4} />}{c.st}</div>
+      </div>; })}
+    {b1 < 1e8 && <div style={{ position: "absolute", left: 0, right: 0, top: v ? 1300 : 790, textAlign: "center" }}>
+      <Slam d={at(s, 1, "যাচাই", 0) + 2} rot={-3} style={{ display: "inline-block" }}><div style={{ padding: "12px 40px 18px", border: `6px solid ${K.green}`, borderRadius: 20, color: K.green, fontFamily: BN, fontWeight: 800, fontSize: v ? 58 : 60, background: "rgba(10,25,18,.8)" }}>যাচাই করে তবেই চালু ✓</div></Slam>
+      <Pop d={at(s, 1, "তারিখের", 93)}><div style={{ fontFamily: BN, fontWeight: 600, fontSize: v ? 40 : 40, color: K.dim, marginTop: 18 }}>তাই কোনো তারিখের প্রতিশ্রুতি নয়</div></Pop>
+    </div>}
+  </AbsoluteFill>;
+};
+
+const SCta2: React.FC<SP> = ({ s, v }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const b1 = at(s, 1, undefined, 0); const two = f >= b1 - 4;
+  const url = "aiuniversitybd.com/academy"; const ty = Math.floor(interpolate(f, [at(s, 1, "এআই", 62), at(s, 1, "একাডেমি", 137)], [0, url.length], clamp));
+  const k1 = sp(f, fps, 0, 16);
+  return <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
+    {!two && <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: v ? 980 : 1060, borderRadius: 30, overflow: "hidden", transform: `scale(${0.9 + 0.1 * k1}) translateY(${v ? -200 : -110}px)`, opacity: k1, boxShadow: "0 60px 120px rgba(0,0,0,.6)", border: "6px solid rgba(255,255,255,.85)" }}>
+        <Img src={S("shots/hero.png")} style={{ width: "100%", display: "block", transform: `scale(${1.05 + f * 0.0008})` }} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: v ? 400 : 30, textAlign: "center" }}>
+        <div><Chalk t={<><Smartphone size={v ? 52 : 54} style={{ verticalAlign: "-8%" }} /> একটা ফোন আর ইন্টারনেট থাকলেই</>} d={6} dur={22} size={v ? 56 : 58} font={BN} /></div>
+        <Chalk t={<>পুরো পথটা, <span style={{ color: K.yel }}>এক জায়গায়</span></>} d={at(s, 0, "পুরো", 71)} dur={22} size={v ? 86 : 94} font={BN} /></div>
+    </AbsoluteFill>}
+    {two && <div style={{ textAlign: "center", transform: `translateY(${v ? -140 : -40}px)` }}>
+      <Pop d={b1}><div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}><Img src={staticFile("brand/logo-dark.png")} style={{ height: 110 }} /><div style={{ width: 4, height: 84, background: K.dim }} /><div style={{ fontFamily: TIRO, fontSize: v ? 86 : 90, color: K.chalk }}>একাডেমি</div></div></Pop>
+      <Pop d={b1 + 8}><div style={{ fontFamily: TIRO, fontSize: v ? 78 : 92, color: "#fff", marginTop: 16, lineHeight: 1.2 }}>৬ষ্ঠ শ্রেণি থেকে{v ? <br /> : " "}ভর্তি পরীক্ষা পর্যন্ত</div></Pop>
+      <Slam d={at(s, 1, "ভর্তি", 32)} style={{ marginTop: 30, display: "inline-block" }}>
+        <div style={{ padding: "18px 60px 26px", borderRadius: 999, background: `linear-gradient(180deg, #FFE58A, ${K.gold})`, color: K.ink, fontFamily: BN, fontWeight: 800, fontSize: v ? 72 : 70, boxShadow: `0 0 ${50 + 25 * Math.sin(f / 6)}px ${K.gold}aa`, transform: `scale(${1 + 0.03 * Math.sin(f / 6)})` }}>আজই ভর্তি হও</div></Slam>
+      <div style={{ marginTop: 34, height: 80 }}>{ty > 0 && <span style={{ display: "inline-block", padding: "10px 34px 14px", borderRadius: 18, background: "rgba(255,255,255,.95)", fontFamily: BN, fontWeight: 700, fontSize: v ? 52 : 54, color: K.ink }}>{url.slice(0, ty)}<span style={{ opacity: f % 20 < 10 ? 1 : 0 }}>|</span></span>}</div>
+      <Pop d={at(s, 1, "একাডেমি", 137) + 6}><div style={{ fontFamily: BN, fontWeight: 600, fontSize: v ? 34 : 32, color: K.dim, lineHeight: 1.5, maxWidth: v ? 900 : 1500, margin: "26px auto 0" }}>এসএসসি অংশ সম্পূর্ণ ফ্রি · এনসিটিবি পাঠ্যবই ধরে{v ? <br /> : " · "}অ্যান্ড্রয়েড অ্যাপও আছে</div></Pop>
+    </div>}
+    {two && <div style={{ position: "absolute", left: 0, right: 0, bottom: v ? 300 : 26, textAlign: "center", fontFamily: BN, fontSize: v ? 22 : 20, color: "rgba(244,241,232,.5)", padding: "0 40px" }}>ভিডিওর শিক্ষক ও কণ্ঠ এআই-তৈরি · ভর্তি প্রস্তুতির দৃশ্য তৈরি হতে থাকা নমুনা ক্লাস থেকে · AI University সরকারি বা শিক্ষা বোর্ডের প্রতিষ্ঠান নয়</div>}
+  </AbsoluteFill>;
+};
+
 /* ---------------- captions (phrase by phrase, words pop) ---------------- */
 const Caption: React.FC<{ s: Scene; v: boolean }> = ({ s, v }) => {
   const f = useCurrentFrame();
@@ -518,11 +680,12 @@ const Caption: React.FC<{ s: Scene; v: boolean }> = ({ s, v }) => {
 };
 
 /* ---------------- assembly ---------------- */
-const MAP: Record<string, React.FC<SP>> = { hook: SHook, chaos: SChaos, brand: SBrand, board: SBoard, book: SBook, practice: SPractice, guru: SGuru, dash: SDash, app: SApp, coming: SComing, cta: SCta };
+const MAP: Record<string, React.FC<SP>> = { hook: SHook, chaos: SChaos, brand: SBrand, board: SBoard, book: SBook, practice: SPractice, guru: SGuru, dash: SDash, app: SApp, coming: SComing, cta: SCta, ladder: SLadder, stat: SStat, brand2: SBrand2, adm: SAdm, levels: SLevels, cta2: SCta2 };
 const SFX: Record<string, [string, number, number][]> = { // [file, frame offset (from scene start or "beat:word" via negative), volume]
   hook: [["tick", 0, 0.5], ["chalk", 6, 0.35]], chaos: [["whoosh", 0, 0.35]], brand: [["boom", 0, 0.55]], board: [["whoosh", 0, 0.3], ["chalk", 4, 0.2]],
   book: [["page", 10, 0.5], ["page", 26, 0.45], ["page", 42, 0.4], ["page", 58, 0.35]], practice: [["whoosh", 0, 0.3]], guru: [["whoosh", 0, 0.3]],
   dash: [["whoosh", 0, 0.3]], app: [["pop", 4, 0.4]], coming: [["chalk", 4, 0.3]], cta: [["whoosh", 0, 0.3]],
+  ladder: [["chalk", 6, 0.35]], stat: [["whoosh", 0, 0.3], ["tick", 8, 0.35]], brand2: [["boom", 0, 0.55]], adm: [["whoosh", 0, 0.35]], levels: [["chalk", 4, 0.3]], cta2: [["whoosh", 0, 0.3]],
 };
 export const AcademyPromo: React.FC<{ spec: Spec }> = ({ spec }) => {
   const { width, height } = useVideoConfig(); const v = height > width; const total = spec.total;
@@ -541,6 +704,12 @@ export const AcademyPromo: React.FC<{ spec: Spec }> = ({ spec }) => {
     if (s.type === "dash") { add(0, "রুটিন", 10, "pop", 0.4); add(1, "মিটার", 90, "pop", 0.4); }
     if (s.type === "coming") [["বাকি", 1], ["বোর্ড", 1], ["ষষ্ঠ", 2], ["এইচএসসি", 2], ["ভর্তি", 2]].forEach(([w, bi]) => add(bi as number, w as string, 20, "tap", 0.45));
     if (s.type === "cta") add(1, "ভর্তি", 20, "bell", 0.55);
+    if (s.type === "ladder") { [["ষষ্ঠ", 0], ["এসএসসি", 39], ["এইচএসসি", 65], ["ভর্তি", 113]].forEach(([w, fb]) => add(0, w as string, fb as number, "tap", 0.5)); [["কোচিং", 135], ["প্রাইভেট", 159], ["খরচ", 193]].forEach(([w, fb]) => add(1, w as string, fb as number, "boom", 0.28)); }
+    if (s.type === "stat") { add(0, "বাষট্টি", 88, "pop", 0.5); add(1, "আটত্রিশ", 55, "boom", 0.35); }
+    if (s.type === "brand2") { ["ষষ্ঠ", "ভর্তি"].forEach((w) => add(0, w, 90, "pop", 0.4)); add(0, "এক", 188, "boom", 0.4); }
+    if (s.type === "adm") { ["মেডিকেল", "ইঞ্জিনিয়ারিং", "বিজ্ঞান", "মানবিক", "ব্যবসায়"].forEach((w) => add(0, w, 80, "pop", 0.3)); ["ফাঁদ", "সময়"].forEach((w) => add(1, w, 80, "tap", 0.45)); }
+    if (s.type === "levels") { add(0, "ষষ্ঠ", 0, "pop", 0.4); add(0, "একাদশ-দ্বাদশের", 76, "pop", 0.4); add(1, "যাচাই", 0, "tap", 0.6); }
+    if (s.type === "cta2") add(1, "ভর্তি", 32, "bell", 0.55);
   });
   return <VCtx.Provider value={v}>
     <AbsoluteFill style={{ background: K.board2 }}>
