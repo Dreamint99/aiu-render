@@ -5,7 +5,7 @@
 // Scenes: title · counsel · timeline · positions · bellymap · steps · kicks · myth · danger · quizQ · quizA · recap · outro
 // Optional per scene: clip ("03-kick-feel" → pregnancy/_clips/03-kick-feel-h.mp4 when listed in spec.clips) as a veiled background.
 import React from "react";
-import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender } from "remotion";
+import { AbsoluteFill, Audio, Img, Loop, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender } from "remotion";
 
 export const K = {
   cream: "#FFF7F0", paper: "#FFFDFA", ink: "#3B2540", dim: "rgba(59,37,64,.66)", faint: "rgba(59,37,64,.12)", line: "rgba(59,37,64,.14)",
@@ -82,7 +82,7 @@ const Background: React.FC<{ spec: Spec; clip?: string; veil?: number; tone?: "w
     <AbsoluteFill style={{ background: K.cream }}>
       {has ? (
         <>
-          <OffthreadVideo src={staticFile(`pregnancy/_clips/${clip}-h.mp4`)} muted style={{ position: "absolute", width: 1920, height: 1080, objectFit: "cover", filter: "blur(2px) saturate(1.05)" }} />
+          <Loop durationInFrames={236}><OffthreadVideo src={staticFile(`pregnancy/_clips/${clip}-h.mp4`)} muted style={{ position: "absolute", width: 1920, height: 1080, objectFit: "cover", filter: "blur(2px) saturate(1.05)" }} /></Loop>
           <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(255,247,240,${veil * 0.85}) 0%, rgba(255,247,240,${veil}) 55%, rgba(255,247,240,${Math.min(1, veil + 0.2)}) 100%)` }} />
         </>
       ) : (
@@ -528,7 +528,25 @@ const SOutro: React.FC<P> = (p) => (
   </AbsoluteFill>
 );
 
-const MAP: Record<string, React.FC<any>> = { quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, title: STitle, counsel: SCounsel, timeline: STimeline, positions: SPositions, bellymap: SBellyMap, steps: SSteps, kicks: SKicks, myth: SMyth, danger: SDanger, recap: SRecap, outro: SOutro };
+
+// full-screen Grok clip with a lower-third title (falls back to the illustrated belly when the clip is not there yet)
+const SFilm: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const has = p.s.clip && (p.spec.clips || []).includes(p.s.clip);
+  return (
+    <AbsoluteFill style={{ background: K.cream }}>
+      {has ? <Loop durationInFrames={236}><OffthreadVideo src={staticFile(`pregnancy/_clips/${p.s.clip}-h.mp4`)} muted style={{ position: "absolute", width: 1920, height: 1080, objectFit: "cover", transform: `scale(${1 + f * 0.00012})` }} /></Loop>
+        : <><Background spec={p.spec} /><div style={{ position: "absolute", right: 200, top: 150 }}><Belly rot={p.s.rot || 0} w={520} kick={Math.max(0, Math.sin(f / 9)) * (f % 90 < 20 ? 1 : 0)} /></div></>}
+      <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(59,37,64,.62) 0%, rgba(59,37,64,.25) 45%, transparent 70%)", opacity: has ? 1 : 0 }} />
+      <div style={{ position: "absolute", left: 130, bottom: 190, maxWidth: 980 }}>
+        {p.s.kicker && <Fade at={8}><div style={{ fontFamily: BN, fontSize: 32, fontWeight: 600, color: has ? K.goldL : K.teal, marginBottom: 10 }}>{p.s.kicker}</div></Fade>}
+        <Fade at={16} y={26}><div style={{ fontFamily: SERIF, fontSize: 80, lineHeight: 1.25, color: has ? "#fff" : K.plum, textShadow: has ? "0 4px 30px rgba(0,0,0,.35)" : undefined }}><Rich t={p.s.head || ""} /></div></Fade>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const MAP: Record<string, React.FC<any>> = { quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, title: STitle, film: SFilm, counsel: SCounsel, timeline: STimeline, positions: SPositions, bellymap: SBellyMap, steps: SSteps, kicks: SKicks, myth: SMyth, danger: SDanger, recap: SRecap, outro: SOutro };
 
 /* ---------- chrome, sources, subtitles, audio ---------- */
 const Chrome: React.FC<{ spec: Spec; total: number; src?: string }> = ({ spec, total, src }) => {
