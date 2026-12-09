@@ -7,6 +7,7 @@
 // Scenes: title · hadith · trap · zones · letter · pair · ayah · recap · quizQ · quizA · outro
 import React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender } from "remotion";
+import BD from "./bdmap.json";
 
 export const K = {
   night: "#041B18", deep: "#06261F", em: "#0B3B32", em2: "#12584A", jade: "#2FA085", mint: "#9FE3CF",
@@ -50,10 +51,10 @@ const Fade: React.FC<{ at: number; children: React.ReactNode; style?: React.CSSP
   const f = useCurrentFrame(); const o = interpolate(f, [a, a + d], [0, 1], { ...clamp, easing: ease });
   return <div style={{ opacity: o, transform: `translateY(${(1 - o) * y}px)`, ...style }}>{children}</div>;
 };
-const Rich: React.FC<{ t: string; style?: React.CSSProperties }> = ({ t, style }) => (
+const Rich: React.FC<{ t: string; style?: React.CSSProperties; hi?: string }> = ({ t, style, hi }) => (
   <span style={style}>{String(t || "").split(/(\[[a-z]:[^\]]+\])/).filter(Boolean).map((x, i) => {
     const m = x.match(/^\[([a-z]):([^\]]+)\]$/);
-    return m ? <span key={i} style={{ color: COL[m[1]] || K.gold2, fontWeight: 700 }}>{m[2]}</span> : <span key={i}>{x}</span>;
+    return m ? <span key={i} style={{ color: hi || COL[m[1]] || K.gold2, fontWeight: 700 }}>{m[2]}</span> : <span key={i}>{x}</span>;
   })}</span>
 );
 const Kicker: React.FC<{ t: string; at?: number }> = ({ t, at: a = 4 }) => (
@@ -437,8 +438,8 @@ const SAyah: React.FC<P> = (p) => {
       <Background tone="dawn" />
       <Arch w={1500} h={720} x={210} y={170} draw={interpolate(f, [0, 36], [0, 1], { ...clamp, easing: ease })}>
         <div style={{ marginTop: 150 }}><Kicker t={p.s.kicker || "কোরআন থেকে"} /></div>
-        <Fade at={12}><Arabic parts={parts} size={100} glow={f >= qa ? 1 : 0.4} style={{ marginTop: 6, lineHeight: 2 }} /></Fade>
-        <Fade at={22}><div style={{ fontFamily: SERIF, fontSize: 40, color: K.parch, textAlign: "center", marginTop: 6 }}>“{p.s.bn}”</div></Fade>
+        <Fade at={12}><Arabic parts={parts} size={p.s.size || 100} glow={f >= qa ? 1 : 0.4} style={{ marginTop: 6, lineHeight: 2, whiteSpace: "normal", maxWidth: p.s.size ? 1050 : 1300, textAlign: "center" }} /></Fade>
+        <Fade at={22}><div style={{ fontFamily: SERIF, fontSize: p.s.size ? 36 : 40, color: K.parch, textAlign: "center", marginTop: 6, maxWidth: 1080, lineHeight: 1.4 }}>“{p.s.bn}”</div></Fade>
         <Fade at={28}><div style={{ fontFamily: BN, fontSize: 26, color: K.gold, marginTop: 10 }}>{p.s.ref}</div></Fade>
         {p.s.legend && <Fade at={at(p, Math.min(1, p.s.seq.length - 1), 0)}><div style={{ fontFamily: BN, fontSize: 30, color: K.dim, marginTop: 16 }}><Rich t={p.s.legend} /></div></Fade>}
       </Arch>
@@ -449,6 +450,7 @@ const SAyah: React.FC<P> = (p) => {
 
 const SRecap: React.FC<P> = (p) => {
   const items: { ar: string; name: string; where: string }[] = p.s.items || [];
+  if (items.length && (items[0] as any).t) return <SPoints {...p} />;
   return (
     <AbsoluteFill>
       <Background />
@@ -472,6 +474,30 @@ const SRecap: React.FC<P> = (p) => {
   );
 };
 
+// text points (notes / recap / story), one card per narration segment (segment 0 = heading)
+const SPoints: React.FC<P> = (p) => {
+  const items: { t: string }[] = p.s.items || [];
+  return (
+    <AbsoluteFill>
+      <Background />
+      <div style={{ position: "absolute", left: 220, right: 220, top: 150 }}>
+        <Kicker t={p.s.kicker || "আজ যা শিখলাম"} />
+        <Head t={p.s.head} size={54} style={{ marginTop: 8 }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 44 }}>
+          {items.map((it, i) => (
+            <Fade key={i} at={p.s.seq.length > 1 ? at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6 : 14 + i * 10} y={14}>
+              <div style={{ display: "flex", gap: 22, alignItems: "center", padding: "18px 30px", borderRadius: 20, background: "rgba(4,27,24,.78)", border: `1.5px solid ${K.gold}66` }}>
+                <Star8 s={34} c={K.gold2} fill="rgba(242,217,160,.15)" />
+                <div style={{ fontFamily: BN, fontSize: 36, color: K.parch, lineHeight: 1.4 }}><Rich t={it.t} /></div>
+              </div>
+            </Fade>
+          ))}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const SQuiz: React.FC<P & { answer?: boolean }> = (p) => {
   const f = useCurrentFrame();
   const opts: string[] = p.s.opts || []; const ok = p.s.ok ?? 0;
@@ -488,7 +514,7 @@ const SQuiz: React.FC<P & { answer?: boolean }> = (p) => {
             return (
               <Fade key={i} at={14 + i * 6}>
                 <div style={{ width: 230, height: 250, borderRadius: 28, display: "flex", alignItems: "center", justifyContent: "center", background: good ? K.parch : "rgba(4,27,24,.75)", border: `3px solid ${good ? K.gold2 : K.gold + "66"}`, opacity: bad ? 0.35 : 1, transform: good ? `scale(${1 + 0.05 * Math.sin(f / 6)})` : "none", boxShadow: good ? `0 0 60px rgba(242,217,160,.5)` : "none" }}>
-                  <Glyph t={o} size={150} color={good ? K.em : K.parch} />
+                  {/[\u0600-\u06FF]/.test(o) ? <Glyph t={o} size={150} color={good ? K.em : K.parch} /> : <div style={{ fontFamily: BN, fontSize: o.length > 6 ? 40 : 70, fontWeight: 800, color: good ? K.em : K.parch, textAlign: "center", padding: 10, lineHeight: 1.3 }}>{o}</div>}
                 </div>
               </Fade>
             );
@@ -508,21 +534,261 @@ const SOutro: React.FC<P> = (p) => {
       <Background tone="dawn" />
       <Arch w={1100} h={800} x={410} y={170} draw={interpolate(f, [0, 36], [0, 1], { ...clamp, easing: ease })}>
         <div style={{ marginTop: 150 }}><Kicker t="দোয়া" /></div>
-        <Fade at={10}><Arabic parts={p.s.ar} size={96} color={K.gold2} glow={1} /></Fade>
-        <Fade at={20}><div style={{ fontFamily: SERIF, fontSize: 40, color: K.parch, marginTop: 4 }}>“{p.s.bn}”</div></Fade>
+        <Fade at={10}><Arabic parts={p.s.ar} size={p.s.arSize || 96} color={K.gold2} glow={1} style={{ whiteSpace: "normal", maxWidth: 860, textAlign: "center", lineHeight: 1.9 }} /></Fade>
+        <Fade at={20}><div style={{ fontFamily: SERIF, fontSize: 40, color: K.parch, marginTop: 4, maxWidth: 860, textAlign: "center", lineHeight: 1.4 }}>“{p.s.bn}”</div></Fade>
         <Fade at={26}><div style={{ fontFamily: BN, fontSize: 24, color: K.gold }}>{p.s.ref}</div></Fade>
-        <Fade at={at(p, Math.min(1, p.s.seq.length - 1), 0)}>
+        <Fade at={at(p, p.s.nextAt ?? Math.min(1, p.s.seq.length - 1), 0)}>
           <div style={{ marginTop: 40, padding: "16px 36px", borderRadius: 40, border: `2px solid ${K.gold}`, fontFamily: BN, fontSize: 32, color: K.parch, textAlign: "center" }}>
             পরের পাঠ: <span style={{ color: K.gold2, fontWeight: 700 }}>{p.spec.next}</span>
           </div>
         </Fade>
-        <Fade at={at(p, Math.min(1, p.s.seq.length - 1), 0) + 20}><Img src={staticFile("islamic/_brand/aiu-logo-light.svg")} style={{ height: 46, marginTop: 34 }} /></Fade>
+        <Fade at={at(p, p.s.nextAt ?? Math.min(1, p.s.seq.length - 1), 0) + 20}><Img src={staticFile("islamic/_brand/aiu-logo-light.svg")} style={{ height: 46, marginTop: 34 }} /></Fade>
       </Arch>
+      <AppCard spec={p.spec} at={p.s.appAt ? at(p, p.s.appAt, 0) : 30} />
     </AbsoluteFill>
   );
 };
 
-const MAP: Record<string, React.FC<any>> = { title: STitle, hadith: SHadith, trap: STrap, zones: SZones, letter: SLetter, pair: SPair, ayah: SAyah, recap: SRecap, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, outro: SOutro };
+/* ---------- salah: a faceless, modest figure (thobe + cap) that moves between poses ----------
+   side view, facing the qibla (to the right), ground y = 0. Points: hd (head centre), nk (neck), hp (hip), kn (knee), ft (heel),
+   tp (toe), el (elbow), hn (hand). Poses tween joint by joint. Hanafi practice for men. */
+type Pose = Record<"hd" | "nk" | "hp" | "kn" | "ft" | "tp" | "el" | "hn", [number, number]>;
+export const POSES: Record<string, Pose> = {
+  stand:  { hd: [4, -300], nk: [0, -268], hp: [0, -160], kn: [2, -84], ft: [-6, -4], tp: [30, 0], el: [6, -208], hn: [8, -160] },
+  takbir: { hd: [4, -300], nk: [0, -268], hp: [0, -160], kn: [2, -84], ft: [-6, -4], tp: [30, 0], el: [22, -262], hn: [18, -300] },
+  qiyam:  { hd: [4, -300], nk: [0, -268], hp: [0, -160], kn: [2, -84], ft: [-6, -4], tp: [30, 0], el: [24, -208], hn: [26, -170] },
+  ruku:   { hd: [138, -160], nk: [106, -164], hp: [0, -160], kn: [6, -84], ft: [-6, -4], tp: [30, 0], el: [70, -128], hn: [16, -92] },
+  sujud:  { hd: [176, -22], nk: [150, -46], hp: [52, -92], kn: [70, -4], ft: [-14, -20], tp: [2, 0], el: [118, -40], hn: [150, -2] },
+  jalsa:  { hd: [24, -196], nk: [18, -166], hp: [0, -52], kn: [86, -6], ft: [-24, -6], tp: [8, 0], el: [34, -108], hn: [74, -62] },
+  salamR: { hd: [24, -196], nk: [18, -166], hp: [0, -52], kn: [86, -6], ft: [-24, -6], tp: [8, 0], el: [34, -108], hn: [74, -62] },
+  salamL: { hd: [24, -196], nk: [18, -166], hp: [0, -52], kn: [86, -6], ft: [-24, -6], tp: [8, 0], el: [34, -108], hn: [74, -62] },
+};
+const mix = (a: Pose, b: Pose, t: number): Pose => Object.fromEntries(Object.keys(a).map((k) => [k, [a[k as keyof Pose][0] + (b[k as keyof Pose][0] - a[k as keyof Pose][0]) * t, a[k as keyof Pose][1] + (b[k as keyof Pose][1] - a[k as keyof Pose][1]) * t]])) as Pose;
+const SEVEN = (q: Pose): [number, number][] => [[q.hd[0] + 14, q.hd[1] + 22], [q.hn[0], q.hn[1]], [q.kn[0], q.kn[1]], [q.tp[0], q.tp[1]]];
+export const Figure: React.FC<{ pose: Pose; s?: number; glow7?: number; turn?: "R" | "L" | null; ghost?: boolean }> = ({ pose: q, s = 1, glow7 = 0, turn = null, ghost }) => {
+  const f = useCurrentFrame(); const t = (f % 40) / 40;
+  const c = ghost ? "rgba(247,240,222,.35)" : K.parch, c2 = ghost ? "rgba(239,227,196,.25)" : "#E2D3AE";
+  const L = (pts: [number, number][], w: number, col = c) => <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={col} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
+  // thobe: a soft shape from neck → hip → knee (back leg hidden behind)
+  const robe = `M${q.nk[0] - 18},${q.nk[1] + 6} L${q.nk[0] + 18},${q.nk[1] + 6} L${(q.hp[0] + q.kn[0]) / 2 + 34},${(q.hp[1] + q.kn[1]) / 2 + 6} L${q.kn[0] + 26},${q.kn[1] + 10} L${q.kn[0] - 26},${q.kn[1] + 10} L${q.hp[0] - 30},${q.hp[1]} Z`;
+  return (
+    <g transform={`scale(${s})`}>
+      {L([q.hp, q.kn, q.ft, q.tp], 30, c2)}
+      <path d={robe} fill={c} opacity={0.96} strokeLinejoin="round" stroke={c} strokeWidth={14} />
+      {L([q.hp, q.nk], 54)}
+      {L([q.nk, q.el, q.hn], 24, c2)}
+      <circle cx={q.hd[0]} cy={q.hd[1]} r={27} fill={c} />
+      {/* cap (tupi) — no face is ever drawn */}
+      <path d={`M${q.hd[0] - 26},${q.hd[1] - 6} A27 27 0 0 1 ${q.hd[0] + 26},${q.hd[1] - 6} Z`} fill={ghost ? "rgba(217,180,106,.4)" : K.gold} transform={`rotate(${Math.atan2(q.hd[1] - q.nk[1], q.hd[0] - q.nk[0]) * 57.3 + 90} ${q.hd[0]} ${q.hd[1]})`} />
+      {turn && <g opacity={0.9}><path d={turn === "R" ? `M${q.hd[0] + 36},${q.hd[1] - 4} l34,0 m-12,-12 l12,12 l-12,12` : `M${q.hd[0] - 36},${q.hd[1] - 4} l-34,0 m12,-12 l-12,12 l12,12`} stroke={K.gold2} strokeWidth={5} fill="none" strokeLinecap="round" /></g>}
+      {glow7 > 0 && SEVEN(q).map((p, i) => (
+        <g key={i} opacity={glow7}>
+          <circle cx={p[0]} cy={p[1]} r={10 + 26 * t} fill="none" stroke={K.gold2} strokeWidth={4} opacity={1 - t} />
+          <circle cx={p[0]} cy={p[1]} r={10} fill={K.gold2} stroke={K.night} strokeWidth={3} />
+        </g>
+      ))}
+    </g>
+  );
+};
+const Mat: React.FC<{ w?: number }> = ({ w = 520 }) => (
+  <g>
+    <rect x={-w * 0.32} y={2} width={w} height={22} rx={6} fill={K.em2} stroke={K.gold} strokeWidth={2} />
+    <path d={`M${w * 0.6},2 l0,-6`} stroke={K.gold} strokeWidth={2} />
+    {Array.from({ length: 9 }, (_, i) => <polygon key={i} points={starPts(-w * 0.32 + 30 + i * (w - 60) / 8, 13, 7, 3.5)} fill={K.gold} opacity={0.7} />)}
+  </g>
+);
+// steps: [{pose, name, ar?, bn?, n?, seven?}] — step k follows narration segment k
+const SSalah: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const steps: any[] = p.s.steps || [];
+  let k = 0; steps.forEach((_, i) => { if (f >= at(p, Math.min(i, p.s.seq.length - 1), 0) - 4) k = i; });
+  const st0 = at(p, Math.min(k, p.s.seq.length - 1), 0) - 4;
+  const prev = POSES[(steps[Math.max(0, k - 1)] || {}).pose || "stand"] || POSES.stand, cur = POSES[steps[k]?.pose || "stand"] || POSES.stand;
+  const tw = interpolate(f, [st0, st0 + 24], [k === 0 ? 1 : 0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const q = mix(prev, cur, tw); const s = steps[k] || {};
+  return (
+    <AbsoluteFill>
+      <Background />
+      <div style={{ position: "absolute", left: 120, top: 120 }}><Kicker t={p.s.kicker || "নামাজ"} /><Head t={p.s.head} size={50} style={{ marginTop: 6 }} /></div>
+      <div style={{ position: "absolute", left: 150, top: 300, width: 760, height: 620 }}>
+        <Arch w={640} h={600} x={60} y={0} draw={interpolate(f, [0, 30], [0, 1], { ...clamp, easing: ease })} fill="rgba(4,27,24,.55)" />
+        <svg width={760} height={620} viewBox="-260 -470 760 620" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+          <Mat />
+          <Figure pose={q} glow7={s.seven ? interpolate(f, [st0 + 26, st0 + 40], [0, 1], clamp) : 0} turn={s.pose === "salamR" ? "R" : s.pose === "salamL" ? "L" : null} />
+          <text x={410} y={-420} fontFamily={BN} fontSize={22} fill={K.gold} textAnchor="end">কিবলা →</text>
+        </svg>
+      </div>
+      <div style={{ position: "absolute", right: 120, top: 300, width: 760 }}>
+        <div style={{ display: "flex", gap: 10, marginBottom: 18, flexWrap: "wrap" }}>
+          {steps.map((x, i) => <div key={i} style={{ padding: "4px 14px", borderRadius: 16, fontFamily: BN, fontSize: 22, background: i === k ? K.gold : "rgba(4,27,24,.6)", color: i === k ? K.night : K.dim, border: `1px solid ${K.gold}55`, fontWeight: i === k ? 700 : 400 }}>{bn(i + 1)}. {x.short || x.name}</div>)}
+        </div>
+        <Card key={k} style={{ padding: "26px 34px 30px", opacity: interpolate(f, [st0, st0 + 12], [0, 1], clamp) }}>
+          <div style={{ fontFamily: BN, fontSize: 44, fontWeight: 800, color: K.em }}>{s.name}</div>
+          {s.ar && <Arabic parts={s.ar} size={54} color={K.ink} style={{ whiteSpace: "normal", lineHeight: 1.9, marginTop: 6 }} />}
+          {s.bn && <div style={{ fontFamily: SERIF, fontSize: 32, color: K.ink, lineHeight: 1.45 }}>“{s.bn}”</div>}
+          {s.n && <div style={{ display: "inline-block", marginTop: 12, padding: "4px 18px", borderRadius: 18, background: K.em, color: K.gold2, fontFamily: BN, fontSize: 26, fontWeight: 700 }}>{s.n}</div>}
+          {s.note && <div style={{ fontFamily: BN, fontSize: 28, color: K.em2, marginTop: 12, lineHeight: 1.4 }}><Rich t={s.note} hi="#8A5A12" /></div>}
+        </Card>
+      </div>
+      <Listen p={p} />
+    </AbsoluteFill>
+  );
+};
+// one rakat at a glance: small figures in a row
+const SStrip: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const items: { pose: string; name: string }[] = p.s.items || [];
+  return (
+    <AbsoluteFill>
+      <Background />
+      <div style={{ position: "absolute", left: 120, right: 120, top: 150 }}>
+        <Kicker t={p.s.kicker || "এক নজরে"} /><Head t={p.s.head} size={54} style={{ marginTop: 8 }} />
+      </div>
+      <div style={{ position: "absolute", left: 80, right: 80, top: 420, display: "flex", justifyContent: "space-between" }}>
+        {items.map((it, i) => {
+          const a = 20 + i * ((LEAD + p.vo - 60) / Math.max(1, items.length));
+          const on = interpolate(f, [a, a + 14], [0, 1], clamp);
+          return (
+            <div key={i} style={{ width: 240, opacity: 0.25 + 0.75 * on, display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <svg width={240} height={280} viewBox="-150 -340 360 400"><Mat w={300} /><Figure pose={POSES[it.pose]} s={1} /></svg>
+              <div style={{ fontFamily: BN, fontSize: 30, fontWeight: 700, color: on > 0.5 ? K.gold2 : K.dim, marginTop: 4 }}>{bn(i + 1)}. {it.name}</div>
+              {i < items.length - 1 && <div style={{ position: "absolute" }} />}
+            </div>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* ---------- history: map of Bengal (Natural Earth outline), pins appear one per segment ---------- */
+const geo = (lat: number, lon: number): [number, number] => [44 + (lon - 88.4) * 127.95, 30 + (26.48 - lat) * 137.9];
+const SMap: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const pins: { lat: number; lon: number; name: string; sub?: string; c?: string; from?: [number, number] }[] = p.s.pins || [];
+  return (
+    <AbsoluteFill>
+      <Background tone="dawn" />
+      <div style={{ position: "absolute", left: 120, top: 130, width: 700 }}><Kicker t={p.s.kicker || "মানচিত্রে"} /><Head t={p.s.head} size={52} style={{ marginTop: 8 }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 26 }}>
+          {pins.map((q, i) => {
+            const a = at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6;
+            return (
+              <Fade key={i} at={a} y={10}>
+                <div style={{ display: "flex", gap: 16, alignItems: "center", padding: "12px 20px", borderRadius: 16, background: "rgba(4,27,24,.7)", border: `1.5px solid ${COL[q.c || "g"]}88` }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 20, background: COL[q.c || "g"], color: K.night, fontFamily: BN, fontWeight: 800, fontSize: 24, display: "flex", alignItems: "center", justifyContent: "center" }}>{bn(i + 1)}</div>
+                  <div><div style={{ fontFamily: BN, fontSize: 32, fontWeight: 700, color: K.parch }}>{q.name}</div>{q.sub && <div style={{ fontFamily: BN, fontSize: 24, color: K.dim }}>{q.sub}</div>}</div>
+                </div>
+              </Fade>
+            );
+          })}
+        </div>
+      </div>
+      <svg width={900} height={1000} viewBox="-160 -40 860 960" style={{ position: "absolute", right: 90, top: 60 }}>
+        <path d={(BD as any).d} fill="rgba(18,88,74,.55)" stroke={K.gold} strokeWidth={2.5} opacity={interpolate(f, [0, 24], [0, 1], clamp)} />
+        <text x={330} y={900} fontFamily={BN} fontSize={26} fill={K.sky} opacity={0.75}>বঙ্গোপসাগর</text>
+        {pins.map((q, i) => {
+          const a = at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6;
+          const o = interpolate(f, [a, a + 14], [0, 1], clamp); const [x, y] = geo(q.lat, q.lon); const t = ((f - a) % 45) / 45;
+          const col = COL[q.c || "g"];
+          return (
+            <g key={i} opacity={o}>
+              {q.from && (() => { const [fx, fy] = q.from; const len = Math.hypot(x - fx, y - fy); const dr = interpolate(f, [a, a + 30], [0, 1], clamp);
+                return <path d={`M${fx},${fy} Q${(fx + x) / 2 + 60},${(fy + y) / 2} ${x},${y}`} fill="none" stroke={col} strokeWidth={4} strokeDasharray={`${len * 1.2}`} strokeDashoffset={len * 1.2 * (1 - dr)} />; })()}
+              <circle cx={x} cy={y} r={10 + 30 * t} fill="none" stroke={col} strokeWidth={3} opacity={1 - t} />
+              <circle cx={x} cy={y} r={11} fill={col} stroke={K.night} strokeWidth={3} />
+              <text x={x + (q.lon < 89 ? 18 : -18)} y={y - 16} textAnchor={q.lon < 89 ? "start" : "end"} fontFamily={BN} fontSize={28} fontWeight={700} fill={K.parch} stroke={K.night} strokeWidth={6} paintOrder="stroke">{bn(i + 1)}. {q.name.split(" —")[0]}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <div style={{ position: "absolute", right: 100, bottom: 120, fontFamily: BN, fontSize: 18, color: K.dim }}>মানচিত্র: আজকের বাংলাদেশের সীমানা (Natural Earth) — প্রতীকী</div>
+    </AbsoluteFill>
+  );
+};
+const STimeline: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const rows: { y: string; t: string; sub?: string }[] = p.s.rows || [];
+  const k = rows.reduce((n, _, i) => (f >= at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6 ? i : n), -1);
+  return (
+    <AbsoluteFill>
+      <Background />
+      <div style={{ position: "absolute", left: 120, top: 130 }}><Kicker t={p.s.kicker || "সময়রেখা"} /><Head t={p.s.head} size={52} style={{ marginTop: 8 }} /></div>
+      <div style={{ position: "absolute", left: 200, right: 200, top: rows.length > 5 ? 270 : 330 }}>
+        <div style={{ position: "absolute", left: 170, top: 10, bottom: 10, width: 4, background: `linear-gradient(${K.gold}, ${K.goldD})`, borderRadius: 2 }} />
+        {rows.map((r, i) => {
+          const a = at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6;
+          return (
+            <Fade key={i} at={a} y={12}>
+              <div style={{ display: "flex", alignItems: "center", gap: 34, marginBottom: rows.length > 5 ? 8 : 18, opacity: i === k ? 1 : 0.62 }}>
+                <div style={{ width: 150, whiteSpace: "nowrap", textAlign: "right", fontFamily: BN, fontSize: rows.length > 5 ? 27 : 30, fontWeight: 800, color: i === k ? K.gold2 : K.gold }}>{r.y}</div>
+                <div style={{ width: 26, height: 26, borderRadius: 13, background: i === k ? K.gold2 : K.em2, border: `3px solid ${K.gold}`, marginLeft: -9, flex: "none" }} />
+                <div style={{ padding: rows.length > 5 ? "6px 22px" : "10px 22px", borderRadius: 16, background: i === k ? "rgba(247,240,222,.95)" : "rgba(4,27,24,.7)", flex: 1 }}>
+                  <div style={{ fontFamily: BN, fontSize: 30, fontWeight: 700, color: i === k ? K.em : K.parch }}><Rich t={r.t} hi={i === k ? "#8A5A12" : undefined} /></div>
+                  {r.sub && <div style={{ fontFamily: BN, fontSize: 22, color: i === k ? K.em2 : K.dim }}>{r.sub}</div>}
+                </div>
+              </div>
+            </Fade>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+// a mosque drawn in gold line (the Sixty Dome Mosque style: low hall, rows of domes, round corner towers) + fact cards
+const Mosque: React.FC<{ draw: number }> = ({ draw }) => {
+  const cols = 11, rows = 3, W = 880;
+  return (
+    <svg width={W + 80} height={420} viewBox={`-40 -60 ${W + 80} 420`}>
+      <g stroke={K.gold} strokeWidth={2.5} fill="rgba(18,88,74,.5)" strokeDasharray={4000} strokeDashoffset={4000 * (1 - draw)}>
+        <rect x={0} y={150} width={W} height={170} />
+        {Array.from({ length: cols }, (_, i) => <path key={i} d={`M${40 + i * 80 - 24},320 L${40 + i * 80 - 24},230 Q${40 + i * 80},196 ${40 + i * 80 + 24},230 L${40 + i * 80 + 24},320`} fill="rgba(4,27,24,.8)" />)}
+        {Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, i) => <path key={`${r}-${i}`} d={`M${40 + i * 80 - 34 + r * 6},${150 - r * 34} A34 30 0 0 1 ${40 + i * 80 + 34 + r * 6},${150 - r * 34}`} fill="rgba(18,88,74,.7)" opacity={1 - r * 0.25} />))}
+        {[0, W].map((x) => <g key={x}><rect x={x - 26} y={60} width={52} height={260} rx={26} /><path d={`M${x - 26},62 A26 26 0 0 1 ${x + 26},62`} /></g>)}
+      </g>
+    </svg>
+  );
+};
+const SPlace: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const facts: string[] = p.s.facts || [];
+  return (
+    <AbsoluteFill>
+      <Background tone="dawn" />
+      <div style={{ position: "absolute", left: 120, top: 130 }}><Kicker t={p.s.kicker || "অজানা তথ্য"} /><Head t={p.s.head} size={52} style={{ marginTop: 8 }} /></div>
+      <div style={{ position: "absolute", left: 120, top: 330 }}><Mosque draw={interpolate(f, [6, 90], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })} /></div>
+      <div style={{ position: "absolute", right: 110, top: 300, width: 720, display: "flex", flexDirection: "column", gap: 18 }}>
+        {facts.map((t, i) => (
+          <Fade key={i} at={at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6} y={12}>
+            <div style={{ display: "flex", gap: 16, alignItems: "flex-start", padding: "14px 22px", borderRadius: 18, background: "rgba(4,27,24,.78)", border: `1.5px solid ${K.gold}66` }}>
+              <Star8 s={30} c={K.gold2} fill="rgba(242,217,160,.15)" />
+              <div style={{ fontFamily: BN, fontSize: 31, color: K.parch, lineHeight: 1.4 }}><Rich t={t} /></div>
+            </div>
+          </Fade>
+        ))}
+        {p.s.caption && <div style={{ fontFamily: BN, fontSize: 20, color: K.dim }}>{p.s.caption}</div>}
+      </div>
+    </AbsoluteFill>
+  );
+};
+// the I'm Muslim app (our own app) — shown on outros
+const AppCard: React.FC<{ spec: Spec; at: number }> = ({ spec, at: a }) => {
+  const app = (spec as any).app; if (!app) return null;
+  return (
+    <div style={{ position: "absolute", left: 46, bottom: 150, width: 330 }}>
+      <Fade at={a} y={20}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "center", textAlign: "center", padding: "24px 22px", borderRadius: 26, background: "rgba(4,27,24,.94)", border: `2px solid ${K.gold}`, boxShadow: "0 18px 50px rgba(0,0,0,.35)" }}>
+          <Img src={staticFile("islamic/_brand/immuslim-icon.png")} style={{ width: 110, height: 110, borderRadius: 26 }} />
+          <div style={{ fontFamily: BN, fontSize: 34, fontWeight: 800, color: K.parch }}>{app.name || "আই'ম মুসলিম"}</div>
+          <div style={{ fontFamily: BN, fontSize: 24, color: K.gold2, lineHeight: 1.4 }}>{app.sub || "নামাজের সময় · কোরআন · কিবলা · দোয়া"}</div>
+          {app.note && <div style={{ fontFamily: BN, fontSize: 22, color: K.mint, lineHeight: 1.4 }}>{app.note}</div>}
+        </div>
+      </Fade>
+    </div>
+  );
+};
+
+const MAP: Record<string, React.FC<any>> = { title: STitle, hadith: SHadith, trap: STrap, zones: SZones, letter: SLetter, pair: SPair, ayah: SAyah, recap: SRecap, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, outro: SOutro, salah: SSalah, strip: SStrip, map: SMap, timeline: STimeline, place: SPlace };
 
 /* ---------- chrome, subtitles, audio ---------- */
 const Chrome: React.FC<{ spec: Spec; total: number; credit?: string }> = ({ spec, total, credit }) => {
