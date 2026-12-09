@@ -23,7 +23,7 @@ const bnIN = (n: number) => { const s = String(Math.round(n)); if (s.length <= 3
 const S = (p: string) => staticFile(`adpromo/${p}`);
 
 export type Beat = { t: string; cap?: string; nocap?: boolean; file: string; frames: number; a: number; b: number; i: number; w: [string, number][] };
-export type Scene = { type: string; beats: Beat[]; len: number };
+export type Scene = { type: string; beats: Beat[]; len: number; bg?: { clip: string; from?: number; dim?: number; to?: number } };
 export type Spec = { id: string; scenes: Scene[]; total: number; music?: string; url?: string };
 export const promoLen = (s: Spec) => s.total || 300;
 type SP = { s: Scene; id: string };
@@ -646,6 +646,7 @@ export const AdPromo: React.FC<{ spec: Spec }> = ({ spec }) => {
     <World navy={navy} />
     {spec.scenes.map((s, i) => { const C = MAP[s.type]; if (!C) return null;
       return <Sequence key={i} from={starts[i]} durationInFrames={s.len}>
+        {s.bg && <Cine bg={s.bg} len={s.len} navy={navy} first={i === 0} />}
         <SceneIn len={s.len} first={i === 0}><C s={s} id={spec.id} url={spec.url || "aiuniversitybd.com"} /></SceneIn>
         <Caption s={s} />
         {s.beats.map((b, j) => <Sequence key={j} from={b.a}><Audio src={staticFile(b.file)} /></Sequence>)}
@@ -658,6 +659,17 @@ export const AdPromo: React.FC<{ spec: Spec }> = ({ spec }) => {
       <Img src={staticFile("brand/logo-dark.png")} style={{ height: 54 }} />
       <div style={{ padding: "4px 20px 8px", borderRadius: 999, background: "rgba(255,255,255,.1)", border: `2px solid ${K.gold}`, fontFamily: BN, fontWeight: 700, fontSize: 32, color: K.gold }}>{spec.id === "ssc" ? "মিশন এসএসসি · অফার ৳৯৯৯/বছর" : "ভর্তি প্রস্তুতি · অফার ৳৯৯৯/বছর"}</div>
     </div> : <div style={{ position: "absolute", top: 24, right: 30, display: "flex", alignItems: "center", gap: 10, opacity: 0.9 }}><Img src={staticFile("brand/logo-dark.png")} style={{ height: 40 }} /></div>}
+  </AbsoluteFill>;
+};
+/* Grok cinematic clip behind a scene (no text/logos in the clips — checked by eye), slowed to fill the scene, tinted for readable overlays */
+const Cine: React.FC<{ bg: NonNullable<Scene["bg"]>; len: number; navy: boolean; first: boolean }> = ({ bg, len, navy, first }) => {
+  const f = useCurrentFrame(); const from = bg.from || 0; const avail = (bg.to || 8) - from; const rate = Math.min(1, avail / (len / 30 + 0.3));
+  const inn = first ? 1 : interpolate(f, [0, 12], [0, 1], clamp); const out = interpolate(f, [len - 8, len], [0, 1], clamp);
+  const dim = bg.dim ?? 0.55; const tint = navy ? "4,11,24" : "10,24,18";
+  return <AbsoluteFill style={{ opacity: inn * (1 - out), overflow: "hidden" }}>
+    <AbsoluteFill style={{ transform: `scale(${1.04 + 0.08 * (f / len)})` }}><OffthreadVideo src={S(`cine/${bg.clip}.mp4`)} startFrom={Math.round(from * 30)} playbackRate={rate} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} /></AbsoluteFill>
+    <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(${tint},${dim + 0.15}) 0%, rgba(${tint},${dim}) 30%, rgba(${tint},${dim}) 62%, rgba(${tint},${Math.min(0.92, dim + 0.3)}) 100%)` }} />
+    <AbsoluteFill style={{ background: "radial-gradient(120% 90% at 50% 45%, transparent 50%, rgba(0,0,0,.5) 100%)" }} />
   </AbsoluteFill>;
 };
 const SceneIn: React.FC<{ len: number; first: boolean; children: React.ReactNode }> = ({ len, first, children }) => {
