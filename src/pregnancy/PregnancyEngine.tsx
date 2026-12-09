@@ -605,12 +605,12 @@ const SSizes: React.FC<P> = (p) => {
         <div style={{ display: "flex", gap: 34, alignItems: "flex-end", flex: 1, paddingBottom: 10 }}>
           {it.map((x, i) => {
             const a0 = at(p, i + 1, 0) - 6, k = interpolate(f, [a0, a0 + 24], [0, 1], { ...clamp, easing: ease });
-            const h = 380 * (x.cm / max) * k, sc = 0.18 + 0.5 * (x.cm / max);
+            const h = 260 * (x.cm / max) * k;
             return (
               <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", opacity: a0 < f + 30 ? 1 : 0.25 }}>
                 <div style={{ fontFamily: SERIF, fontSize: 50, color: K.plum, opacity: k }}>{bn(x.cm)} সেমি</div>
-                <svg width={200} height={200 * sc + 20} viewBox={`0 0 600 ${600 * sc + 60}`} style={{ opacity: k }}>
-                  <g transform={`translate(${300 - 300 * sc} 0) scale(${sc})`}><g transform="translate(0 -95)"><Fetus rot={0} /></g></g>
+                <svg width={230} height={230} viewBox="0 0 400 400" style={{ opacity: k, marginBottom: -10 }}>
+                  <g transform={`translate(200 210) scale(${(0.25 + 0.75 * (x.cm / max)) * k}) translate(-300 -395)`}><Fetus rot={180} /></g>
                 </svg>
                 <div style={{ width: "70%", height: h, borderRadius: "16px 16px 0 0", background: `linear-gradient(180deg, ${K.peach}, ${K.rose})`, marginTop: 6 }} />
                 <div style={{ fontFamily: BN, fontSize: 34, fontWeight: 700, color: K.teal, marginTop: 10 }}>{bn(x.w)} সপ্তাহ</div>
