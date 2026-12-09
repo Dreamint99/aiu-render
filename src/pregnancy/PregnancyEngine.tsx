@@ -546,7 +546,141 @@ const SFilm: React.FC<P> = (p) => {
   );
 };
 
-const MAP: Record<string, React.FC<any>> = { quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, title: STitle, film: SFilm, counsel: SCounsel, timeline: STimeline, positions: SPositions, bellymap: SBellyMap, steps: SSteps, kicks: SKicks, myth: SMyth, danger: SDanger, recap: SRecap, outro: SOutro };
+// Grok clip that PLAYS, then PAUSES (still frame cut at freezeAt by pregnancy_make.py) while numbered marks point at things.
+// marks: [{x,y (px in 1920×1080), t: label, seg: voice segment index, side?: "l"|"r", r?: ring radius}]
+const SFilmMark: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const has = p.s.clip && (p.spec.clips || []).includes(p.s.clip);
+  const fz = Math.round((p.s.freezeAt ?? 3) * 30), frozen = f >= fz;
+  const marks: { x: number; y: number; t: string; seg?: number; side?: string; r?: number; c?: string }[] = p.s.marks || [];
+  const zoom = frozen ? interpolate(f, [fz, fz + 40], [1, p.s.zoom || 1.06], { ...clamp, easing: ease }) : 1;
+  const ox = p.s.zx ?? 960, oy = p.s.zy ?? 540;
+  return (
+    <AbsoluteFill style={{ background: K.ink }}>
+      {has ? (
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${zoom})`, transformOrigin: `${ox}px ${oy}px` }}>
+          {!frozen ? <OffthreadVideo src={staticFile(`pregnancy/_clips/${p.s.clip}-h.mp4`)} muted style={{ width: 1920, height: 1080, objectFit: "cover" }} />
+            : <Img src={staticFile(`pregnancy/_clips/${p.s.clip}-f${p.s.freezeAt ?? 3}.jpg`)} style={{ width: 1920, height: 1080, objectFit: "cover" }} />}
+          <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+            {marks.map((m, i) => {
+              const a0 = Math.max(fz + 6, at(p, m.seg ?? i + 1, 0) - 4), k = interpolate(f, [a0, a0 + 14], [0, 1], { ...clamp, easing: ease });
+              if (k <= 0) return null;
+              const c = m.c ? COL[m.c] : [K.gold, K.teal, K.rose, K.green, K.peach][i % 5], r = m.r || 70, t = (f % 45) / 45;
+              return (
+                <g key={i} opacity={k}>
+                  <circle cx={m.x} cy={m.y} r={r + 26 * t} fill="none" stroke={c} strokeWidth={4} opacity={0.8 * (1 - t)} />
+                  <circle cx={m.x} cy={m.y} r={r * k} fill="none" stroke="#fff" strokeWidth={6} />
+                  <circle cx={m.x} cy={m.y} r={r * k} fill="none" stroke={c} strokeWidth={3} strokeDasharray="10 8" />
+                  <circle cx={m.x + r * 0.72} cy={m.y - r * 0.72} r={26} fill={c} stroke="#fff" strokeWidth={4} />
+                  <text x={m.x + r * 0.72} y={m.y - r * 0.72 + 10} textAnchor="middle" fontFamily={BN} fontWeight={800} fontSize={30} fill="#fff">{bn(i + 1)}</text>
+                </g>
+              );
+            })}
+          </svg>
+          {marks.map((m, i) => {
+            const a0 = Math.max(fz + 6, at(p, m.seg ?? i + 1, 0) - 4), k = interpolate(f, [a0 + 4, a0 + 18], [0, 1], { ...clamp, easing: ease });
+            if (k <= 0) return null;
+            const c = m.c ? COL[m.c] : [K.gold, K.teal, K.rose, K.green, K.peach][i % 5], r = m.r || 70;
+            const left = (m.side || (m.x > 1100 ? "l" : "r")) === "l";
+            return <div key={i} style={{ position: "absolute", top: m.y + r * 0.5, left: left ? undefined : m.x + r * 0.4, right: left ? 1920 - m.x + r * 0.4 : undefined, opacity: k, transform: `translateY(${(1 - k) * 14}px)`, background: "rgba(255,253,250,.95)", borderLeft: `8px solid ${c}`, borderRadius: 16, padding: "8px 18px", fontFamily: BN, fontSize: 32, fontWeight: 700, color: K.ink, boxShadow: "0 12px 30px rgba(0,0,0,.25)", whiteSpace: "nowrap" }}><Rich t={m.t} /></div>;
+          })}
+        </div>
+      ) : <Background spec={p.spec} />}
+      {frozen && <div style={{ position: "absolute", left: 60, bottom: 130, fontFamily: BN, fontSize: 24, color: "#fff", background: "rgba(59,37,64,.7)", padding: "6px 16px", borderRadius: 14, opacity: interpolate(f, [fz, fz + 10], [0, 1], clamp) }}>❚❚ থামিয়ে দেখি</div>}
+      {p.s.head && <div style={{ position: "absolute", left: 60, top: 120, maxWidth: 900 }}><Fade at={8}><div style={{ fontFamily: BN, fontSize: 46, fontWeight: 700, color: "#fff", background: "rgba(59,37,64,.72)", padding: "12px 26px", borderRadius: 20, lineHeight: 1.3 }}><Rich t={p.s.head} /></div></Fade></div>}
+    </AbsoluteFill>
+  );
+};
+
+// growth: bars for weeks with a fetus drawn at each size (lengths from NHS week-by-week)
+const SSizes: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const it: { w: number; cm: number; t?: string }[] = p.s.items || [];
+  const max = Math.max(...it.map((x) => x.cm), 1);
+  return (
+    <AbsoluteFill>
+      <Background spec={p.spec} clip={p.s.clip} />
+      <Box>
+        <Head t={p.s.head} kicker={p.s.kicker} />
+        <div style={{ display: "flex", gap: 34, alignItems: "flex-end", flex: 1, paddingBottom: 10 }}>
+          {it.map((x, i) => {
+            const a0 = at(p, i + 1, 0) - 6, k = interpolate(f, [a0, a0 + 24], [0, 1], { ...clamp, easing: ease });
+            const h = 380 * (x.cm / max) * k, sc = 0.18 + 0.5 * (x.cm / max);
+            return (
+              <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", opacity: a0 < f + 30 ? 1 : 0.25 }}>
+                <div style={{ fontFamily: SERIF, fontSize: 50, color: K.plum, opacity: k }}>{bn(x.cm)} সেমি</div>
+                <svg width={200} height={200 * sc + 20} viewBox={`0 0 600 ${600 * sc + 60}`} style={{ opacity: k }}>
+                  <g transform={`translate(${300 - 300 * sc} 0) scale(${sc})`}><g transform="translate(0 -95)"><Fetus rot={0} /></g></g>
+                </svg>
+                <div style={{ width: "70%", height: h, borderRadius: "16px 16px 0 0", background: `linear-gradient(180deg, ${K.peach}, ${K.rose})`, marginTop: 6 }} />
+                <div style={{ fontFamily: BN, fontSize: 34, fontWeight: 700, color: K.teal, marginTop: 10 }}>{bn(x.w)} সপ্তাহ</div>
+                {x.t && <div style={{ fontFamily: BN, fontSize: 26, color: K.dim, textAlign: "center", lineHeight: 1.3 }}>{x.t}</div>}
+              </div>
+            );
+          })}
+        </div>
+      </Box>
+    </AbsoluteFill>
+  );
+};
+
+// checklist: groups [{h, items[]}], ticks appear item by item across the scene's speech
+const SChecklist: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig();
+  const gs: { h: string; items: string[] }[] = p.s.groups || [];
+  const all = gs.reduce((n, g) => n + g.items.length, 0); let idx = 0;
+  return (
+    <AbsoluteFill>
+      <Background spec={p.spec} clip={p.s.clip} />
+      <Box>
+        <Head t={p.s.head} kicker={p.s.kicker} />
+        <div style={{ display: "flex", gap: 40, flex: 1 }}>
+          {gs.map((g, gi) => (
+            <Card key={gi} tint={gi % 2 ? K.teal : K.rose} style={{ flex: 1, padding: "24px 30px" }}>
+              <div style={{ fontFamily: BN, fontSize: 36, fontWeight: 700, color: gi % 2 ? K.teal : K.rose2, marginBottom: 12 }}>{g.h}</div>
+              {g.items.map((x, i) => {
+                const a0 = v(p, 0.05 + (0.85 * idx++) / Math.max(1, all)), k = pop(f, fps, a0);
+                return (
+                  <div key={i} style={{ display: "flex", gap: 16, alignItems: "center", margin: "10px 0", opacity: f > a0 - 10 ? 1 : 0.35 }}>
+                    <div style={{ flex: "none", width: 42, height: 42, borderRadius: 10, border: `3px solid ${K.teal}`, display: "grid", placeItems: "center", background: f >= a0 ? K.teal : "#fff" }}>
+                      <svg width={26} height={26} viewBox="0 0 26 26" style={{ transform: `scale(${f >= a0 ? k : 0})` }}><path d="M4 14 L11 20 L22 6" stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" /></svg>
+                    </div>
+                    <div style={{ fontFamily: BN, fontSize: 33, color: K.ink, lineHeight: 1.35 }}><Rich t={x} /></div>
+                  </div>
+                );
+              })}
+            </Card>
+          ))}
+        </div>
+      </Box>
+    </AbsoluteFill>
+  );
+};
+
+// do / don't side by side, rows revealed one per segment (seg 1..n)
+const SCompare: React.FC<P> = (p) => {
+  const rows: [string, string][] = p.s.rows || [];
+  return (
+    <AbsoluteFill>
+      <Background spec={p.spec} clip={p.s.clip} />
+      <Box>
+        <Head t={p.s.head} kicker={p.s.kicker} />
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px 30px" }}>
+          <div style={{ fontFamily: BN, fontSize: 34, fontWeight: 800, color: K.green }}>✓ {p.s.good || "যা করবেন"}</div>
+          <div style={{ fontFamily: BN, fontSize: 34, fontWeight: 800, color: K.red }}>✗ {p.s.bad || "যা করবেন না"}</div>
+          {rows.map((r, i) => (
+            <React.Fragment key={i}>
+              <Fade at={at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6}><div style={{ background: K.greenL, borderRadius: 18, padding: "16px 22px", fontFamily: BN, fontSize: 32, color: K.ink, lineHeight: 1.4, minHeight: 70 }}><Rich t={r[0]} /></div></Fade>
+              <Fade at={at(p, Math.min(i + 1, p.s.seq.length - 1), 0.3) - 6}><div style={{ background: K.redL, borderRadius: 18, padding: "16px 22px", fontFamily: BN, fontSize: 32, color: K.ink, lineHeight: 1.4, minHeight: 70 }}><Rich t={r[1]} /></div></Fade>
+            </React.Fragment>
+          ))}
+        </div>
+      </Box>
+    </AbsoluteFill>
+  );
+};
+
+const MAP: Record<string, React.FC<any>> = { quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, title: STitle, film: SFilm, filmmark: SFilmMark, sizes: SSizes, checklist: SChecklist, compare: SCompare, counsel: SCounsel, timeline: STimeline, positions: SPositions, bellymap: SBellyMap, steps: SSteps, kicks: SKicks, myth: SMyth, danger: SDanger, recap: SRecap, outro: SOutro };
 
 /* ---------- chrome, sources, subtitles, audio ---------- */
 const Chrome: React.FC<{ spec: Spec; total: number; src?: string }> = ({ spec, total, src }) => {
