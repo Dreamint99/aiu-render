@@ -65,7 +65,7 @@ jobs:
         with: { path: parts, pattern: "c-${{ inputs.id }}-*", merge-multiple: true }
       - name: join + loudness
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          for i in 1 2 3 4 5; do (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null) && break; echo apt retry $i; sleep 20; done; command -v ffmpeg
           ls parts | grep -E '^c[0-9]+\.mp4$' | sort -V | sed 's#^#file parts/#' > list.txt
           ffmpeg -v error -f concat -safe 0 -i list.txt -c copy joined.mp4
           ffmpeg -v error -i joined.mp4 -map 0:v -map 0:a -c:v copy -af loudnorm=I=-14:TP=-1:LRA=11 -c:a aac -b:a 192k -movflags +faststart "${{ inputs.id }}.mp4"
