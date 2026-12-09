@@ -852,9 +852,47 @@ const SOutro: React.FC<P> = (p) => (
   </AbsoluteFill>
 );
 
+
+// trail — the full blood route as a chain of stops (wraps into rows); ox:true = oxygenated (bright red) else dark red
+const STrail: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const it: { t: string; ox?: boolean; seg?: number; x?: number }[] = p.s.items || [];
+  const per = p.s.per || 5;
+  const rows: typeof it[] = []; for (let i = 0; i < it.length; i += per) rows.push(it.slice(i, i + per));
+  return (
+    <AbsoluteFill>
+      <Background spec={p.spec} />
+      <div style={{ position: "absolute", left: 110, right: 110, top: 175 }}>
+        <Head t={p.s.head || ""} kicker={p.s.kicker} size={52} />
+        {rows.map((row, r) => (
+          <div key={r} style={{ display: "flex", alignItems: "center", marginTop: r ? 34 : 10, flexDirection: r % 2 ? "row-reverse" : "row" }}>
+            {row.map((x, j) => {
+              const i = r * per + j, a0 = when(p, x, 16 + i * 22), c = x.ox ? OXY : DEO;
+              return (
+                <React.Fragment key={i}>
+                  {j > 0 && <div style={{ width: 54, display: "grid", placeItems: "center", opacity: interpolate(f, [a0 - 6, a0 + 4], [0, 1], clamp) }}>{r % 2 ? <L.ArrowLeft size={40} color={K.dim} /> : <L.ArrowRight size={40} color={K.dim} />}</div>}
+                  <Pop at={a0} style={{ flex: 1 }}>
+                    <div style={{ background: x.ox ? "linear-gradient(180deg,#FF5C60,#E2353C)" : "linear-gradient(180deg,#7A1528,#560E1C)", border: `3px solid ${x.ox ? "#FFB3B5" : "#B42A40"}`, borderRadius: 22, boxShadow: x.ox ? "0 0 26px rgba(255,77,82,.35)" : "none", padding: "22px 14px", textAlign: "center", minHeight: 128, display: "grid", placeItems: "center" }}>
+                      <div><div style={{ fontFamily: BN, fontSize: 22, color: "rgba(255,255,255,.75)", marginBottom: 4 }}>{bn(i + 1)}</div><div style={{ fontFamily: BN, fontSize: 34, fontWeight: 700, color: K.ink, lineHeight: 1.2 }}><Rich t={x.t} /></div></div>
+                    </div>
+                  </Pop>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        ))}
+        <Fade at={v(p, 0.2)} style={{ marginTop: 34 }}><div style={{ display: "flex", gap: 30, fontFamily: BN, fontSize: 28, color: K.dim }}>
+          <span><span style={{ display: "inline-block", width: 22, height: 22, borderRadius: 6, background: "#7A1528", verticalAlign: "middle", marginRight: 10 }} />অক্সিজেন কম — গাঢ় লাল</span>
+          <span><span style={{ display: "inline-block", width: 22, height: 22, borderRadius: 6, background: OXY, verticalAlign: "middle", marginRight: 10 }} />অক্সিজেনযুক্ত — উজ্জ্বল লাল</span>
+        </div></Fade>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const MAP: Record<string, React.FC<any>> = {
   title: STitle, film: SFilm, filmmark: SFilmMark, art: SArt, heart: SArt, wall: SArt, loops: SArt, cycle: SArt, vessels: SArt, bp: SArt, plaque: SArt,
-  stat: SStat, steps: SSteps, list: SList, card: SCard, myth: SMyth, trap: STrap, danger: SDanger, table: STable,
+  stat: SStat, steps: SSteps, list: SList, card: SCard, myth: SMyth, trap: STrap, danger: SDanger, table: STable, trail: STrail,
   recap: SRecap, outro: SOutro, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />,
 };
 export const SCENE_TYPES = Object.keys(MAP);
