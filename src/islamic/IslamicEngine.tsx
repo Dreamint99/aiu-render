@@ -6,7 +6,7 @@
 // Scene speech = seq of {c}; scripts/islamic_make.py voices them and writes f + src; qari clips get f from ffprobe.
 // Scenes: title · hadith · trap · zones · letter · pair · ayah · recap · quizQ · quizA · outro
 import React from "react";
-import { AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender } from "remotion";
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender } from "remotion";
 import BD from "./bdmap.json";
 
 export const K = {
@@ -1029,7 +1029,35 @@ const SDrill: React.FC<P> = (p) => {
   );
 };
 
-const MAP: Record<string, React.FC<any>> = { drill: SDrill, title: STitle, hadith: SHadith, trap: STrap, zones: SZones, letter: SLetter, pair: SPair, ayah: SAyah, recap: SRecap, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, outro: SOutro, salah: SSalah, strip: SStrip, map: SMap, timeline: STimeline, place: SPlace, wbw: SWbw, harakat: SHarakat, wudu: SWudu, table: STable, vs: SVs };
+// film: short establishing shots (Grok-made, checked by eye: no faces, no text, no Kaaba/shrines). items [{src, label?}] share `hold`.
+const SFilm: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const items: { src: string; label?: string }[] = p.s.items || [];
+  const total = (p.s.hold || 120) + p.vo, each = Math.max(30, Math.floor(total / Math.max(1, items.length)));
+  return (
+    <AbsoluteFill style={{ background: K.night }}>
+      {items.map((it, i) => {
+        const a = i * each, o = interpolate(f, [a, a + 14, a + each - 6, a + each + 8], [0, 1, 1, i === items.length - 1 ? 1 : 0], clamp);
+        if (f < a - 2 || f > a + each + 10) return null;
+        const k = interpolate(f, [a, a + each], [1.0, 1.07], clamp);
+        const src = staticFile(`islamic/_film/${it.src}`);
+        return (
+          <AbsoluteFill key={i} style={{ opacity: o }}>
+            {/\.mp4$/.test(it.src)
+              ? <Sequence from={a} layout="none"><OffthreadVideo src={src} muted playbackRate={0.8} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${k})` }} /></Sequence>
+              : <Img src={src} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${k})` }} />}
+            <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(4,27,24,.35) 0%, transparent 30%, transparent 62%, rgba(4,27,24,.85) 100%)" }} />
+            {it.label && <div style={{ position: "absolute", left: 0, right: 0, bottom: 150, textAlign: "center", fontFamily: SERIF, fontSize: 72, color: K.parch, textShadow: "0 4px 30px rgba(0,0,0,.7)", opacity: interpolate(f, [a + 8, a + 22], [0, 1], clamp) }}>{it.label}</div>}
+          </AbsoluteFill>
+        );
+      })}
+      {p.s.head && <div style={{ position: "absolute", left: 0, right: 0, top: 140, textAlign: "center", fontFamily: SERIF, fontSize: 60, color: K.parch, textShadow: "0 4px 30px rgba(0,0,0,.7)" }}>{p.s.head}</div>}
+      <div style={{ position: "absolute", right: 48, bottom: 104, fontFamily: BN, fontSize: 22, color: "rgba(246,236,210,.75)" }}>প্রতীকী দৃশ্য</div>
+    </AbsoluteFill>
+  );
+};
+
+const MAP: Record<string, React.FC<any>> = { film: SFilm, drill: SDrill, title: STitle, hadith: SHadith, trap: STrap, zones: SZones, letter: SLetter, pair: SPair, ayah: SAyah, recap: SRecap, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, outro: SOutro, salah: SSalah, strip: SStrip, map: SMap, timeline: STimeline, place: SPlace, wbw: SWbw, harakat: SHarakat, wudu: SWudu, table: STable, vs: SVs };
 
 /* ---------- chrome, subtitles, audio ---------- */
 const Chrome: React.FC<{ spec: Spec; total: number; credit?: string }> = ({ spec, total, credit }) => {
