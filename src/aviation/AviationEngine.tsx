@@ -473,20 +473,85 @@ const Altitude: React.FC<{ p: P; marks?: { ft: number; t: string; seg?: number; 
   return (
     <svg width="100%" height="100%" viewBox="0 0 1000 620">
       <defs><linearGradient id="altg" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stopColor="#4C8CFF" /><stop offset="100%" stopColor="#0A1636" /></linearGradient></defs>
-      <rect x={120} y={50} width={300} height={520} rx={20} fill="url(#altg)" opacity={0.6} />
-      {[0, 10000, 20000, 30000, 40000].map((x) => <g key={x}><line x1={110} y1={Y(x)} x2={430} y2={Y(x)} stroke={K.line} /><text x={100} y={Y(x) + 8} textAnchor="end" fontFamily={MONO} fontSize={22} fill={K.dim}>{x.toLocaleString("en")} ft</text></g>)}
-      <path d={`M 160 ${Y(0)} L 250 ${Y(29032)} L 340 ${Y(0)} Z`} fill="#5B6B83" stroke="#C8D2E0" strokeWidth={2} />
-      <path d={`M 228 ${Y(24000)} L 250 ${Y(29032)} L 272 ${Y(24000)} Z`} fill="#fff" />
-      {marks.map((m, i) => { const a = ramp(f, when(p, m, 12 + i * 20)); return <g key={i} opacity={a}><line x1={430} y1={Y(m.ft)} x2={500} y2={Y(m.ft)} stroke={m.c ? COL[m.c] : PAL[i]} strokeWidth={3} /><Tag x={510} y={Y(m.ft) + 10} t={m.t} c={m.c ? COL[m.c] : PAL[i]} a={1} anchor="start" size={24} /></g>; })}
-      <g transform={`translate(330 ${Y(ft) - 18}) scale(0.11)`}><Airliner w={900} /></g>
-      <g transform="translate(720 100)">
-        <rect width={240} height={170} rx={20} fill="rgba(7,18,38,.8)" stroke={K.cyan} strokeWidth={2} />
-        <text x={120} y={48} textAnchor="middle" fontFamily={BN} fontSize={24} fill={K.dim}>উচ্চতা</text>
-        <text x={120} y={104} textAnchor="middle" fontFamily={MONO} fontSize={44} fill="#fff">{Math.round(ft / 100) * 100}</text>
-        <text x={120} y={146} textAnchor="middle" fontFamily={MONO} fontSize={22} fill={K.cyan}>ft</text>
+      <rect x={230} y={50} width={250} height={520} rx={20} fill="url(#altg)" opacity={0.6} />
+      {[0, 10000, 20000, 30000, 40000].map((x) => <g key={x}><line x1={220} y1={Y(x)} x2={490} y2={Y(x)} stroke={K.line} /><text x={210} y={Y(x) + 8} textAnchor="end" fontFamily={MONO} fontSize={22} fill={K.dim}>{x.toLocaleString("en")} ft</text></g>)}
+      <path d={`M 260 ${Y(0)} L 340 ${Y(29032)} L 420 ${Y(0)} Z`} fill="#5B6B83" stroke="#C8D2E0" strokeWidth={2} />
+      <path d={`M 320 ${Y(24000)} L 340 ${Y(29032)} L 360 ${Y(24000)} Z`} fill="#fff" />
+      {marks.map((m, i) => { const a = ramp(f, when(p, m, 12 + i * 20)); return <g key={i} opacity={a}><line x1={490} y1={Y(m.ft)} x2={530} y2={Y(m.ft)} stroke={m.c ? COL[m.c] : PAL[i]} strokeWidth={3} /><Tag x={540} y={Y(m.ft) + 10 + (i % 2 ? -18 : 18)} t={m.t} c={m.c ? COL[m.c] : PAL[i]} a={1} anchor="start" size={22} /></g>; })}
+      <g transform={`translate(395 ${Y(ft) - 16}) scale(0.1)`}><Airliner w={900} /></g>
+      <g transform="translate(800 90)">
+        <rect width={200} height={170} rx={20} fill="rgba(7,18,38,.8)" stroke={K.cyan} strokeWidth={2} />
+        <text x={100} y={48} textAnchor="middle" fontFamily={BN} fontSize={24} fill={K.dim}>উচ্চতা</text>
+        <text x={100} y={104} textAnchor="middle" fontFamily={MONO} fontSize={44} fill="#fff">{Math.round(ft / 100) * 100}</text>
+        <text x={100} y={146} textAnchor="middle" fontFamily={MONO} fontSize={22} fill={K.cyan}>ft</text>
       </g>
-      <g transform="translate(720 300)"><rect width={240} height={120} rx={20} fill="rgba(7,18,38,.8)" stroke={K.amber} strokeWidth={2} /><text x={120} y={42} textAnchor="middle" fontFamily={BN} fontSize={22} fill={K.dim}>বাইরের তাপমাত্রা (ISA)</text><text x={120} y={96} textAnchor="middle" fontFamily={MONO} fontSize={40} fill={K.amberL}>{T.toFixed(0)}°C</text></g>
-      <g transform="translate(720 450)"><rect width={240} height={120} rx={20} fill="rgba(7,18,38,.8)" stroke={K.plum} strokeWidth={2} /><text x={120} y={42} textAnchor="middle" fontFamily={BN} fontSize={22} fill={K.dim}>বাতাসের চাপ</text><text x={120} y={96} textAnchor="middle" fontFamily={MONO} fontSize={40} fill="#E5D9FF">{Math.round(Pa)} hPa</text></g>
+      <g transform="translate(800 290)"><rect width={200} height={120} rx={20} fill="rgba(7,18,38,.8)" stroke={K.amber} strokeWidth={2} /><text x={100} y={42} textAnchor="middle" fontFamily={BN} fontSize={19} fill={K.dim}>বাইরে (ISA)</text><text x={100} y={96} textAnchor="middle" fontFamily={MONO} fontSize={40} fill={K.amberL}>{T.toFixed(0)}°C</text></g>
+      <g transform="translate(800 440)"><rect width={200} height={120} rx={20} fill="rgba(7,18,38,.8)" stroke={K.plum} strokeWidth={2} /><text x={100} y={42} textAnchor="middle" fontFamily={BN} fontSize={22} fill={K.dim}>বাতাসের চাপ</text><text x={100} y={96} textAnchor="middle" fontFamily={MONO} fontSize={40} fill="#E5D9FF">{Math.round(Pa)} hPa</text></g>
+    </svg>
+  );
+};
+
+
+/* ---------- bypass ratio (L02): N cool bypass parcels for every 1 hot core parcel ---------- */
+const Ratio: React.FC<{ p: P; n?: number; seg?: number }> = ({ p, n = 10, seg }) => {
+  const f = useCurrentFrame(); const a0 = seg !== undefined ? at(p, seg) : 20;
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1000 560">
+      {Array.from({ length: n }, (_, i) => { const k = ramp(f, a0 + i * 5, 12); return <g key={i} opacity={k} transform={`translate(${60 + (i % 5) * 120} ${70 + Math.floor(i / 5) * 130})`}>
+        <rect width={100} height={100} rx={22} fill={K.cyan} opacity={0.85} /><path d="M 22 50 L 78 50 M 60 32 L 78 50 L 60 68" stroke={K.navy} strokeWidth={8} fill="none" strokeLinecap="round" /></g>; })}
+      {(() => { const k = ramp(f, a0 + n * 5 + 10, 14); return <g opacity={k} transform="translate(780 135)"><rect width={100} height={100} rx={22} fill={K.amber} /><path d="M 50 22 C 30 50 40 78 50 78 C 66 78 70 52 50 22 Z" fill="#fff" opacity={0.9} /></g>; })()}
+      <Tag x={330} y={380} t={`বাইপাস · ঠান্ডা · ${bn(n)} ভাগ`} c={K.cyan} a={ramp(f, a0 + 20)} size={30} />
+      <Tag x={830} y={300} t="কোর · আগুন · ১ ভাগ" c={K.amber} a={ramp(f, a0 + n * 5 + 16)} size={26} />
+      {Array.from({ length: 16 }, (_, i) => { const x = ((f * 7 + i * 70) % 1000); return <circle key={i} cx={x} cy={470 + (i % 2) * 30} r={6} fill={i % 11 === 0 ? K.amber : K.cyanL} opacity={0.7} />; })}
+    </svg>
+  );
+};
+/* ---------- flight levels / RVSM (L03): stacked levels 1,000 ft apart ---------- */
+const Levels: React.FC<{ p: P; seg?: number }> = ({ p, seg }) => {
+  const f = useCurrentFrame(); const a0 = seg !== undefined ? at(p, seg) : 20;
+  const L = [370, 360, 350, 340];
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1000 600">
+      {L.map((fl, i) => { const y = 90 + i * 135, k = ramp(f, 10 + i * 8);
+        return <g key={fl} opacity={k}><line x1={40} y1={y} x2={960} y2={y} stroke={fl === 350 ? K.amber : K.line} strokeWidth={fl === 350 ? 3 : 2} strokeDasharray="14 10" />
+          <text x={40} y={y - 14} fontFamily={MONO} fontSize={28} fill={fl === 350 ? K.amber : K.dim}>FL{fl}</text>
+          {(i === 1 || i === 2) && <g transform={`translate(${(i === 2 ? 120 + f * 1.2 : 760 - f * 1.2) % 1000} ${y - 38}) scale(${i === 2 ? 0.13 : -0.13} 0.13)`}><Airliner w={900} /></g>}</g>; })}
+      {(() => { const k = ramp(f, a0, 18); return <g opacity={k}><line x1={520} y1={225} x2={520} y2={360} stroke={K.green} strokeWidth={5} /><path d="M 506 240 L 520 222 L 534 240 M 506 345 L 520 363 L 534 345" stroke={K.green} strokeWidth={5} fill="none" />
+        <Tag x={700} y={305} t="১,০০০ ফুট ≈ ৩০৫ মিটার" c={K.green} a={1} size={28} /></g>; })()}
+    </svg>
+  );
+};
+/* ---------- jet stream (L03): river of wind west → east over the curve of the Earth ---------- */
+const Jet: React.FC<{ p: P; seg?: number }> = ({ p, seg }) => {
+  const f = useCurrentFrame(); const a0 = seg !== undefined ? at(p, seg) : 30;
+  const yOf = (x: number) => 330 - 60 * Math.sin((x / 1000) * Math.PI * 2) * 0.6;
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1000 600">
+      <defs><linearGradient id="earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2C6BD8" /><stop offset="100%" stopColor="#0A1E46" /></linearGradient></defs>
+      <path d="M -50 600 Q 500 400 1050 600 Z" fill="url(#earth)" /><path d="M -50 600 Q 500 400 1050 600" stroke={K.cyanL} strokeWidth={3} fill="none" opacity={0.5} />
+      <path d={`M 0 ${yOf(0)} ` + Array.from({ length: 51 }, (_, i) => `L ${i * 20} ${yOf(i * 20)}`).join(" ")} stroke={K.cyan} strokeWidth={90} fill="none" opacity={0.12} strokeLinecap="round" />
+      {Array.from({ length: 36 }, (_, i) => { const x = (f * (5 + (i % 4)) + i * 83) % 1040 - 20; return <line key={i} x1={x} y1={yOf(x) + ((i % 5) - 2) * 14} x2={x + 46} y2={yOf(x + 46) + ((i % 5) - 2) * 14} stroke={K.cyanL} strokeWidth={4} strokeLinecap="round" opacity={0.75} />; })}
+      <text x={40} y={110} fontFamily={BN} fontSize={30} fill={K.dim}>পশ্চিম</text><text x={960} y={110} textAnchor="end" fontFamily={BN} fontSize={30} fill={K.dim}>পূর্ব</text>
+      <Arrow x1={380} y1={100} x2={640} y2={100} c={K.cyan} w={8} a={ramp(f, 10)} />
+      {(() => { const k = ramp(f, a0, 16), x1 = 150 + ((f - a0) * 3.2) % 700, x2 = 850 - ((f - a0) * 1.2) % 700; return <g opacity={k}>
+        <g transform={`translate(${x1} ${yOf(x1) - 30}) scale(0.12)`}><Airliner w={900} /></g><Tag x={x1 + 50} y={yOf(x1) - 50} t="পূর্বে: বাড়তি গতি" c={K.green} a={1} size={24} />
+        <g transform={`translate(${x2 + 110} ${yOf(x2) + 40}) scale(-0.12 0.12)`}><Airliner w={900} /></g><Tag x={x2 + 50} y={yOf(x2) + 110} t="পশ্চিমে: উল্টো স্রোত" c={K.red} a={1} size={24} />
+      </g>; })()}
+    </svg>
+  );
+};
+/* ---------- contrail (L03): gap behind the engine, then ice crystals ---------- */
+const Contrail: React.FC<{ p: P; seg?: number; gapSeg?: number }> = ({ p, seg, gapSeg }) => {
+  const f = useCurrentFrame(); const g = gapSeg !== undefined ? ramp(f, at(p, gapSeg)) : 0;
+  const px = 760;
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1000 560">
+      <g transform={`translate(${px - 430} 180) scale(0.5)`}><Airliner w={900} /></g>
+      {Array.from({ length: 70 }, (_, i) => { const d = (i * 11 + f * 6) % 760, x = px - 210 - d, y = 288 + Math.sin(i * 1.7) * (4 + d * 0.03); if (d < 70) return null;
+        return <circle key={i} cx={x} cy={y} r={3 + d * 0.012} fill="#fff" opacity={Math.max(0, 0.9 - d / 900)} />; })}
+      {g > 0 && <g opacity={g}><rect x={px - 290} y={262} width={80} height={52} rx={10} fill="none" stroke={K.amber} strokeWidth={3} strokeDasharray="8 6" /><Tag x={px - 250} y={380} t="ফাঁকা — বাষ্প এখনো জমেনি" c={K.amber} a={1} size={24} />
+        <Tag x={px - 620} y={230} t="বরফের কণা" c={K.cyan} a={1} size={26} /></g>}
+      {Array.from({ length: 22 }, (_, i) => <text key={i} x={(i * 97 + f * 0.6) % 1000} y={460 + (i % 3) * 30} fontSize={22} fill={K.cyanL} opacity={0.35}>❄</text>)}
     </svg>
   );
 };
@@ -502,6 +567,10 @@ const ART: Record<string, (p: P, a: any) => React.ReactNode> = {
   tryfan: (p, a) => <TryFan p={p} tiltSeg={a.tiltSeg} />,
   turbofan: (p, a) => <Turbofan p={p} legend={a.legend || p.s.legend || []} bypassSeg={a.bypassSeg} />,
   altitude: (p, a) => <Altitude p={p} marks={a.marks} climbSeg={a.climbSeg} />,
+  ratio: (p, a) => <Ratio p={p} n={a.n} seg={a.ratioSeg} />,
+  levels: (p, a) => <Levels p={p} seg={a.gapSeg} />,
+  jet: (p, a) => <Jet p={p} seg={a.planeSeg} />,
+  contrail: (p, a) => <Contrail p={p} gapSeg={a.gapSeg} />,
 };
 
 /* =================================== SCENES =================================== */
@@ -510,7 +579,7 @@ const STitle: React.FC<P> = (p) => {
   const has = hasClip(p.spec, p.s.clip);
   return (
     <AbsoluteFill>
-      {has ? <><Loop durationInFrames={236}><OffthreadVideo src={clipSrc(p.s.clip!)} muted style={{ position: "absolute", width: 1920, height: 1080, objectFit: "cover", transform: `scale(${1.02 + f * 0.0001})` }} /></Loop>
+      {has ? <><ClipFull clip={p.s.clip!} f={f} />
         <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(7,18,38,.92) 0%, rgba(7,18,38,.6) 42%, rgba(7,18,38,.05) 72%)" }} /></> : <Sky />}
       <div style={{ position: "absolute", left: 120, top: 290, maxWidth: 900 }}>
         <Fade at={6}><div style={{ fontFamily: BN, fontSize: 32, fontWeight: 600, color: K.amber }}>{p.s.kicker || `${p.spec.module} · ${p.spec.lessonNo}`}</div></Fade>
@@ -671,14 +740,14 @@ const Elephant: React.FC<{ c?: string }> = ({ c = "#9AA8BC" }) => (
 const SWow: React.FC<P> = (p) => {
   const f = useCurrentFrame();
   const n: number = p.s.n || 0, a0 = when(p, p.s.at, 10);
-  const k = interpolate(f, [a0, a0 + 45], [0, 1], { ...clamp, easing: ease }), cur = Math.round(n * k);
+  const k = interpolate(f, [a0, a0 + 45], [0, 1], { ...clamp, easing: ease }), dec = p.s.dec || 0, cur = dec ? (n * k).toFixed(dec) : Math.round(n * k);
   const el = p.s.elephants || 0, eA = when(p, p.s.elAt, v(p, 0.5));
   return (
     <AbsoluteFill>
       {hasClip(p.spec, p.s.clip) ? <><ClipFull clip={p.s.clip!} f={f} /><AbsoluteFill style={{ background: "rgba(7,18,38,.62)" }} /></> : p.s.sky ? <Sky /> : <Background spec={p.spec} />}
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
         {p.s.kicker && <Fade at={4}><div style={{ fontFamily: BN, fontSize: 34, color: K.cyan, fontWeight: 600 }}><Rich t={p.s.kicker} /></div></Fade>}
-        <Pop at={a0}><div style={{ fontFamily: SERIF, fontSize: 230, lineHeight: 1.05, color: "#fff", textShadow: `0 0 60px ${K.amber}66` }}>{bn(cur.toLocaleString("en"))}<span style={{ fontSize: 110, color: K.amber, marginLeft: 20 }}>{p.s.unit}</span></div></Pop>
+        <Pop at={a0}><div style={{ fontFamily: SERIF, fontSize: 230, lineHeight: 1.05, color: "#fff", textShadow: `0 0 60px ${K.amber}66` }}>{bn(typeof cur === "number" ? cur.toLocaleString("en") : cur)}{p.s.pre ? "" : ""}<span style={{ fontSize: 110, color: K.amber, marginLeft: 20 }}>{p.s.unit}</span></div></Pop>
         {p.s.t && <Fade at={a0 + 20}><div style={{ fontFamily: BN, fontSize: 42, color: K.ink, maxWidth: 1300, lineHeight: 1.4, marginTop: 10 }}><Rich t={p.s.t} /></div></Fade>}
         {el > 0 && <div style={{ display: "flex", gap: 10, marginTop: 34, flexWrap: "wrap", justifyContent: "center", maxWidth: 1300 }}>{Array.from({ length: el }, (_, i) => <Pop key={i} at={eA + i * 3}><Elephant /></Pop>)}</div>}
         {el > 0 && <Fade at={eA + el * 3}><div style={{ fontFamily: BN, fontSize: 32, color: K.dim, marginTop: 14 }}>{p.s.elT || `প্রায় ${bn(el)}টি হাতির সমান`}</div></Fade>}
