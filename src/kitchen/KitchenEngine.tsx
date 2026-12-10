@@ -174,10 +174,10 @@ const Timer: React.FC<{ p: number; label: string; s?: number }> = ({ p, label, s
 const Title: React.FC<P> = (p) => {
   const { s, spec } = p; const f = useCurrentFrame();
   const z = interpolate(f, [0, 400], [1.06, 1.0], clamp);
-  const hero = s.clip && (spec.clips || []).includes(s.clip);
+  const cid = s.clipUse || s.clip; const hero = cid && (spec.clips || []).includes(cid);
   return (
     <AbsoluteFill>
-      {hero ? <AbsoluteFill style={{ transform: `scale(${z})` }}><Loop durationInFrames={236}><OffthreadVideo src={staticFile(`kitchen/_clips/${s.clip}-h.mp4`)} muted style={{ width: 1920, height: 1080, objectFit: "cover" }} /></Loop></AbsoluteFill> : (
+      {hero ? <AbsoluteFill style={{ transform: `scale(${z})` }}><Loop durationInFrames={236}><OffthreadVideo src={staticFile(`kitchen/_clips/${cid}-h.mp4`)} muted style={{ width: 1920, height: 1080, objectFit: "cover" }} /></Loop></AbsoluteFill> : (
         <AbsoluteFill style={{ alignItems: "flex-end", justifyContent: "center", paddingRight: 200 }}>
           <div style={{ transform: `scale(${z}) rotate(${f / 30}deg)` }}><Karahi size={620} color={s.color || "#B5651D"} oil={0.8} chunks={s.chunks || ["chicken", "potato"]} f={f} heat={2} /></div>
         </AbsoluteFill>
@@ -225,7 +225,7 @@ const Mise: React.FC<P> = (p) => {
 
 /* top-down karahi with live contents */
 const CH: Record<string, string> = { chicken: "#E9B98A", potato: "#F1D28A", onion: "#E8D7C2", tomato: "#D9452E", meat: "#8E3B26", fish: "#EDE3D0", prawn: "#F09068", egg: "#F7E6A4", greens: "#5E9E3E", capsicum: "#4DA34A", carrot: "#EF8A2B" };
-const Karahi: React.FC<{ size?: number; color: string; oil: number; chunks: string[]; f: number; heat: number; drop?: { i: string; t: number }[]; shine?: number; ghost?: boolean }> = ({ size = 640, color, oil, chunks, f, heat, drop = [], shine = 0, ghost }) => {
+const Karahi: React.FC<{ size?: number; color: string; oil: number; chunks: string[]; f: number; heat: number; drop?: { i: string; t: number; x?: number }[]; shine?: number; ghost?: boolean }> = ({ size = 640, color, oil, chunks, f, heat, drop = [], shine = 0, ghost }) => {
   const r = 250;
   return (
     <svg width={size} height={size} viewBox="0 0 640 640">
@@ -263,9 +263,19 @@ const Karahi: React.FC<{ size?: number; color: string; oil: number; chunks: stri
       })}
       {/* ingredient dropping in */}
       {drop.map((d, k) => {
-        const t = f - d.t; if (t < 0 || t > 30) return null;
-        const y = interpolate(t, [0, 22], [-40, 300], { ...clamp, easing: Easing.in(Easing.quad) });
-        return <g key={k} opacity={interpolate(t, [20, 30], [1, 0], clamp)} transform={`translate(${280} ${y})`}><foreignObject width={90} height={90}><Ico i={d.i} s={80} /></foreignObject></g>;
+        // a small white bowl comes in over the karahi, tips, its contents pour in, then it leaves (real photo stays intact)
+        const t = f - d.t; if (t < 0 || t > 40) return null;
+        const y = interpolate(t, [0, 10, 32, 40], [-60, 90, 90, -40], { ...clamp, easing: ease });
+        const rot = interpolate(t, [10, 18, 28, 34], [0, -55, -55, 0], clamp);
+        const col = POWDER[d.i] || PASTE[d.i] || LIQUID[d.i] || "#C98A3A";
+        return <g key={k} opacity={interpolate(t, [0, 4, 36, 40], [0, 1, 1, 0], clamp)}>
+          {t > 16 && t < 34 && Array.from({ length: 10 }, (_, j) => {
+            const tt = t - 16 - j * 1.2; if (tt < 0) return null;
+            return <circle key={j} cx={300 + (d.x || 0) + (rnd(j, k) - 0.5) * 40} cy={150 + tt * 14} r={4 + rnd(j, k + 3) * 5} fill={col} opacity={Math.max(0, 1 - tt / 12)} />;
+          })}
+          <g transform={`translate(${240 + (d.x || 0)} ${y}) rotate(${rot} 65 65)`}><foreignObject width={130} height={130}>
+            <div style={{ width: 130, height: 130, borderRadius: "50%", background: "#fff", boxShadow: "0 10px 24px rgba(0,0,0,.35)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}><Ico i={d.i} s={118} /></div>
+          </foreignObject></g></g>;
       })}
     </svg>
   );
@@ -280,7 +290,7 @@ const Pot: React.FC<P> = (p) => {
   const hexMix = (a: string, b: string, t: number) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const c = [16, 8, 0].map((sh) => Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t)); return `rgb(${c.join(",")})`; };
   const color = hexMix(prev.color || "#3A2A1A", cur.color || "#3A2A1A", k === 0 ? 1 : mix);
   const chunks = Array.from(new Set(steps.slice(0, k + 1).flatMap((x) => x.chunks || [])));
-  const drops = steps.flatMap((x, j) => (x.add || []).map((a: any, m: number) => ({ i: a.i, t: at(p, j) + 6 + m * 10 })));
+  const drops = steps.flatMap((x, j) => (x.add || []).map((a: any, m: number) => ({ i: a.i, t: at(p, j) + 6 + m * 16, x: (m % 3) * 90 - 90 })));
   const done = steps.slice(0, k).flatMap((x) => x.add || []);
   return (
     <AbsoluteFill>
@@ -335,17 +345,24 @@ const Pot: React.FC<P> = (p) => {
 
 /* real-looking action: full-screen Grok clip with step caption + HUD */
 const Clip: React.FC<P> = (p) => {
-  const { s, spec } = p; const f = useCurrentFrame(); const has = s.clip && (spec.clips || []).includes(s.clip);
+  const { s, spec } = p; const f = useCurrentFrame(); const cid = s.clipUse || s.clip; const has = cid && (spec.clips || []).includes(cid);
   const z = interpolate(f, [0, 300], [1, 1.08], clamp);
+  const photos: string[] = s.photos || [];
   return (
     <AbsoluteFill>
-      {has ? <AbsoluteFill style={{ transform: `scale(${z})` }}><Loop durationInFrames={236}><OffthreadVideo src={staticFile(`kitchen/_clips/${s.clip}-h.mp4`)} muted style={{ width: 1920, height: 1080, objectFit: "cover" }} /></Loop></AbsoluteFill>
+      {has ? <AbsoluteFill style={{ transform: `scale(${z})` }}><Loop durationInFrames={236}><OffthreadVideo src={staticFile(`kitchen/_clips/${cid}-h.mp4`)} muted style={{ width: 1920, height: 1080, objectFit: "cover" }} /></Loop></AbsoluteFill>
+        : photos.length ? <AbsoluteFill style={{ background: `linear-gradient(180deg, #FFFFFF, ${K.bg2})` }}>
+            {/* prep card: the real ingredient photos, slow push-in (used when the technique clip is not made yet) */}
+            <div style={{ position: "absolute", left: 0, right: 0, top: 90, height: 640, display: "flex", alignItems: "center", justifyContent: "center", gap: 60, transform: `scale(${z})` }}>
+              {photos.map((ph, k) => <Pop key={k} at={6 + k * 8}><div style={{ width: photos.length > 2 ? 400 : 560, height: photos.length > 2 ? 400 : 560, borderRadius: 40, background: "#fff", boxShadow: "0 24px 60px rgba(60,40,20,.12)", display: "flex", alignItems: "center", justifyContent: "center" }}><Ico i={ph} s={photos.length > 2 ? 360 : 500} /></div></Pop>)}
+            </div>
+          </AbsoluteFill>
         : <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", background: "repeating-linear-gradient(45deg,#F4EFE7 0 40px,#EDE6DA 40px 80px)" }}><div style={{ fontFamily: BN, fontSize: 40, color: K.dim }}>🎬 ক্লিপ আসবে: {s.clip}</div></AbsoluteFill>}
-      <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(10,8,6,.85) 0%, rgba(10,8,6,0) 40%)" }} />
-      <div style={{ position: "absolute", left: 90, right: 90, bottom: 80, display: "flex", alignItems: "flex-end", gap: 30 }}>
+      {(has || !photos.length) && <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(10,8,6,.88) 0%, rgba(10,8,6,.55) 22%, rgba(10,8,6,0) 48%)" }} />}
+      <div style={{ position: "absolute", left: 90, right: 90, bottom: 150, display: "flex", alignItems: "flex-end", gap: 30 }}>
         <Fade at={6} style={{ flex: 1 }}>
           {s.kicker && <div style={{ fontFamily: HAND, fontSize: 34, color: K.saffron }}>{s.kicker}</div>}
-          <div style={{ fontFamily: BN, fontSize: 52, fontWeight: 700, color: "#fff", lineHeight: 1.25, textShadow: "0 3px 16px rgba(0,0,0,.6)" }}><Rich t={s.head || ""} /></div>
+          <div style={{ fontFamily: BN, fontSize: 52, fontWeight: 700, color: has ? "#fff" : K.ink, lineHeight: 1.25, textShadow: has ? "0 3px 16px rgba(0,0,0,.6)" : "none" }}><Rich t={s.head || ""} /></div>
         </Fade>
         {(s.heat || s.min) && (
           <Fade at={10}><div style={{ background: "rgba(255,255,255,.94)", borderRadius: 22, padding: "14px 22px", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -469,10 +486,10 @@ const Scale: React.FC<P> = (p) => {
 };
 
 const Plate: React.FC<P> = (p) => {
-  const { s, spec } = p; const f = useCurrentFrame(); const has = s.clip && (spec.clips || []).includes(s.clip);
+  const { s, spec } = p; const f = useCurrentFrame(); const cid = s.clipUse || s.clip; const has = cid && (spec.clips || []).includes(cid);
   return (
     <AbsoluteFill>
-      {has && <AbsoluteFill><Loop durationInFrames={236}><OffthreadVideo src={staticFile(`kitchen/_clips/${s.clip}-h.mp4`)} muted style={{ width: 1920, height: 1080, objectFit: "cover" }} /></Loop></AbsoluteFill>}
+      {has && <AbsoluteFill><Loop durationInFrames={236}><OffthreadVideo src={staticFile(`kitchen/_clips/${cid}-h.mp4`)} muted style={{ width: 1920, height: 1080, objectFit: "cover" }} /></Loop></AbsoluteFill>}
       <AbsoluteFill style={{ background: has ? "linear-gradient(90deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 80%)" : "transparent" }} />
       <div style={{ position: "absolute", left: 130, top: 170, width: 860 }}>
         <Fade at={4}><div style={{ fontFamily: HAND, fontSize: 40, color: K.saffron }}>{s.kicker || "তৈরি!"}</div></Fade>
