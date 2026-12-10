@@ -725,18 +725,21 @@ const STimeline: React.FC<P> = (p) => {
   const f = useCurrentFrame();
   const rows: { y: string; t: string; sub?: string }[] = p.s.rows || [];
   const k = rows.reduce((n, _, i) => (f >= at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6 ? i : n), -1);
+  const yl = Math.max(0, ...rows.map((r) => String(r.y || "").length));
+  const yw = yl <= 9 ? 150 : Math.min(330, 150 + (yl - 9) * 15);   // long labels ("হিজরির প্রথম বছর") get a wider column instead of running over the line
+  const yf = yl > 18 ? 23 : rows.length > 5 ? 27 : 30;
   return (
     <AbsoluteFill>
       <Background />
       <div style={{ position: "absolute", left: 120, top: 130 }}><Kicker t={p.s.kicker || "সময়রেখা"} /><Head t={p.s.head} size={52} style={{ marginTop: 8 }} /></div>
-      <div style={{ position: "absolute", left: 200, right: 200, top: rows.length > 5 ? 270 : 330 }}>
-        <div style={{ position: "absolute", left: 170, top: 10, bottom: 10, width: 4, background: `linear-gradient(${K.gold}, ${K.goldD})`, borderRadius: 2 }} />
+      <div style={{ position: "absolute", left: yw > 150 ? 120 : 200, right: yw > 150 ? 140 : 200, top: rows.length > 5 ? 270 : 330 }}>
+        <div style={{ position: "absolute", left: yw + 20, top: 10, bottom: 10, width: 4, background: `linear-gradient(${K.gold}, ${K.goldD})`, borderRadius: 2 }} />
         {rows.map((r, i) => {
           const a = at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6;
           return (
             <Fade key={i} at={a} y={12}>
               <div style={{ display: "flex", alignItems: "center", gap: 34, marginBottom: rows.length > 5 ? 8 : 18, opacity: i === k ? 1 : 0.62 }}>
-                <div style={{ width: 150, whiteSpace: "nowrap", textAlign: "right", fontFamily: BN, fontSize: rows.length > 5 ? 27 : 30, fontWeight: 800, color: i === k ? K.gold2 : K.gold }}>{r.y}</div>
+                <div style={{ width: yw, whiteSpace: yl > 18 ? "normal" : "nowrap", lineHeight: 1.15, textAlign: "right", fontFamily: BN, fontSize: yf, fontWeight: 800, color: i === k ? K.gold2 : K.gold }}>{r.y}</div>
                 <div style={{ width: 26, height: 26, borderRadius: 13, background: i === k ? K.gold2 : K.em2, border: `3px solid ${K.gold}`, marginLeft: -9, flex: "none" }} />
                 <div style={{ padding: rows.length > 5 ? "6px 22px" : "10px 22px", borderRadius: 16, background: i === k ? "rgba(247,240,222,.95)" : "rgba(4,27,24,.7)", flex: 1 }}>
                   <div style={{ fontFamily: BN, fontSize: 30, fontWeight: 700, color: i === k ? K.em : K.parch }}><Rich t={r.t} hi={i === k ? "#8A5A12" : undefined} /></div>
