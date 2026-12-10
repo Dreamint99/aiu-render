@@ -946,9 +946,11 @@ const STable: React.FC<P> = (p) => {
 // proven vs. legend (or right vs. common mistake): two columns
 const SVs: React.FC<P> = (p) => {
   const L = p.s.left || { title: "", items: [] }, R = p.s.right || { title: "", items: [] };
+  // neutral: two equally valid ways (men/women, two madhabs) — same colour, no ✓/≈ (never suggest one side is "less right")
+  const neutral = !!p.s.neutral;
   const col = (side: any, good: boolean, base: number) => (
-    <div style={{ flex: 1, borderRadius: 24, background: "rgba(4,27,24,.78)", border: `2px solid ${good ? K.jade : K.gold}`, padding: "18px 26px 24px" }}>
-      <div style={{ fontFamily: BN, fontSize: 36, fontWeight: 800, color: good ? K.mint : K.gold2, marginBottom: 12 }}>{good ? "✓ " : "≈ "}{side.title}</div>
+    <div style={{ flex: 1, borderRadius: 24, background: "rgba(4,27,24,.78)", border: `2px solid ${neutral ? K.gold : good ? K.jade : K.gold}`, padding: "18px 26px 24px" }}>
+      <div style={{ fontFamily: BN, fontSize: 36, fontWeight: 800, color: neutral ? K.gold2 : good ? K.mint : K.gold2, marginBottom: 12 }}>{neutral ? "" : good ? "✓ " : "≈ "}{side.title}</div>
       {(side.items || []).map((t: string, i: number) => (
         <Fade key={i} at={at(p, Math.min(base + i, p.s.seq.length - 1), 0) - 6} y={10}>
           <div style={{ fontFamily: BN, fontSize: 30, color: K.parch, lineHeight: 1.4, padding: "8px 0", borderTop: i ? `1px solid ${K.line}` : "none" }}><Rich t={t} /></div>
