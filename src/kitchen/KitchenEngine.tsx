@@ -15,7 +15,7 @@ export const K = {
   red: "#D93A2B", green: "#2E9A55", blue: "#2F7FD0",
 };
 // ingredient photos (real-looking cut-outs, public/kitchen/_ing/<id>.png) — list rewritten by scripts when new ones are made
-export const PHOTO = new Set<string>([/*ING*/"bay-leaf", "beef", "cardamom", "chili-powder", "cinnamon", "coriander", "cumin", "egg", "fish", "garam-masala", "garlic", "garlic-paste", "ginger", "ginger-paste", "green-chili", "lentil", "mustard-oil", "onion", "onion-sliced", "potato", "rice", "salt-p", "tomato", "turmeric", "water", "whole-spice", "yogurt"]);
+export const PHOTO = new Set<string>([/*ING*/"bay-leaf", "beans", "beef", "cardamom", "cashew", "cauliflower", "chili-powder", "cinnamon", "coriander", "cumin", "egg", "fish", "garam-masala", "garlic", "garlic-paste", "ginger", "ginger-paste", "green-chili", "lentil", "mustard-oil", "mustard-seed", "onion", "onion-sliced", "poppy", "potato", "pumpkin", "rice", "salt-p", "tomato", "turmeric", "water", "whole-spice", "yogurt"]);
 const BN = "Anek", HAND = "Atma";
 if (typeof document !== "undefined") {
   for (const [n, u, w] of [["Anek", "fonts/AnekBangla.ttf", "100 900"], ["Atma", "fonts/Atma-Bold.ttf", "700"]]) {
