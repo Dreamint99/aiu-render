@@ -575,7 +575,8 @@ const STitle: React.FC<P> = (p) => {
         {p.s.sub && <Fade at={26}><div style={{ fontFamily: BN, fontSize: 36, color: K.dim, lineHeight: 1.45 }}><Rich t={p.s.sub} /></div></Fade>}
         <Fade at={40}><div style={{ display: "flex", gap: 12, marginTop: 34 }}>{["দেখুন", "বুঝুন", "মনে রাখুন"].map((x, i) => <span key={i} style={{ fontFamily: BN, fontSize: 24, color: K.ink, padding: "8px 18px", borderRadius: 20, border: `1.5px solid ${PAL[i]}88`, background: "rgba(255,255,255,.05)" }}>{x}</span>)}</div></Fade>
       </div>
-      {!has && <div style={{ position: "absolute", right: 150, top: 110 }}><Heart p={p} beat w={560} /></div>}
+      {!has && p.s.set && <div style={{ position: "absolute", left: 760, top: 0, width: 1160, height: 1080 }}><AnatomyView set={p.s.set} cam={p.s.cam || { az: [-25, 25], el: 6, dist: 0.95 }} len={LEAD + p.vo + (p.s.hold || 0) + TAIL} w={1160} h={1080} active={p.s.part || null} since={30} /></div>}
+      {!has && !p.s.set && <div style={{ position: "absolute", right: 150, top: 110 }}><Heart p={p} beat w={560} /></div>}
     </AbsoluteFill>
   );
 };
@@ -844,6 +845,7 @@ const SRecap: React.FC<P> = (p) => {
 const SOutro: React.FC<P> = (p) => (
   <AbsoluteFill>
     <Background spec={p.spec} clip={p.s.clip} veil={0.82} />
+    {p.s.set && !p.s.clip && <div style={{ position: "absolute", inset: 0, opacity: 0.32 }}><AnatomyView set={p.s.set} cam={p.s.cam || { az: [0, 60], el: 8, dist: 1 }} len={LEAD + p.vo + (p.s.hold || 0) + TAIL} w={1920} h={1080} /></div>}
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 200px" }}>
       <Pop at={4}><Img src={staticFile("hbody/_brand/aiu-logo-dark.svg")} style={{ height: 84 }} /></Pop>
       <Fade at={16}><div style={{ fontFamily: SERIF, fontSize: 74, color: "#fff", margin: "36px 0 14px" }}>{p.s.head || "পরের পাঠে দেখা হবে"}</div></Fade>
