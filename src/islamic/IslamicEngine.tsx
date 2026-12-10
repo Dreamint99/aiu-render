@@ -534,7 +534,7 @@ const SQuiz: React.FC<P & { answer?: boolean }> = (p) => {
             return (
               <Fade key={i} at={14 + i * 6}>
                 <div style={{ width: 230, height: 250, borderRadius: 28, display: "flex", alignItems: "center", justifyContent: "center", background: good ? K.parch : "rgba(4,27,24,.75)", border: `3px solid ${good ? K.gold2 : K.gold + "66"}`, opacity: bad ? 0.35 : 1, transform: good ? `scale(${1 + 0.05 * Math.sin(f / 6)})` : "none", boxShadow: good ? `0 0 60px rgba(242,217,160,.5)` : "none" }}>
-                  {/[\u0600-\u06FF]/.test(o) ? <Glyph t={o} size={150} color={good ? K.em : K.parch} /> : <div style={{ fontFamily: BN, fontSize: o.length > 6 ? 40 : 70, fontWeight: 800, color: good ? K.em : K.parch, textAlign: "center", padding: 10, lineHeight: 1.3 }}>{o}</div>}
+                  {/[\u0600-\u06FF]/.test(o) && !/[\u0980-\u09FF]/.test(o) ? <Glyph t={o} size={150} color={good ? K.em : K.parch} /> : <div style={{ fontFamily: BN, fontSize: Math.max(...opts.map((x) => x.length)) > 6 ? 40 : 70, fontWeight: 800, color: good ? K.em : K.parch, textAlign: "center", padding: 10, lineHeight: 1.3 }}>{o}</div>}
                 </div>
               </Fade>
             );
