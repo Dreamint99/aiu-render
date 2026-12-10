@@ -790,29 +790,29 @@ const SWbw: React.FC<P> = (p) => {
   const f = useCurrentFrame(); const qa = qStart(p);
   const words: { ar: string; bn: string }[] = p.s.words || [];
   const n = words.length, cols = n <= 4 ? n : n <= 8 ? 4 : n <= 15 ? 5 : 6;
-  const sz = n <= 4 ? 82 : n <= 8 ? 66 : n <= 15 ? 54 : 46;
+  const sz = n <= 4 ? 82 : n <= 8 ? 66 : n <= 15 ? 54 : 40;   // >15 words: 4 compact rows so the meaning below never overlaps
   const play = p.s.qari ? interpolate(f, [qa, qa + qF(p.s.qari)], [0, 1], clamp) : 0;
   const cur = f >= qa && play < 1 ? Math.min(n - 1, Math.floor(play * n)) : -1;
   return (
     <AbsoluteFill>
       <Background tone="dawn" />
       <div style={{ position: "absolute", left: 120, right: 120, top: 120 }}><Kicker t={p.s.kicker || "শব্দে শব্দে অর্থ"} /></div>
-      <div style={{ position: "absolute", left: 140, right: 140, top: n > 15 ? 190 : 220, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: n > 8 ? 14 : 22, direction: "rtl" }}>
+      <div style={{ position: "absolute", left: 140, right: 140, top: n > 15 ? 168 : 220, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: n > 8 ? 14 : 22, direction: "rtl" }}>
         {words.map((w, i) => {
           const a = 12 + i * Math.max(3, Math.min(10, (p.vo * 0.6) / Math.max(1, n)));
           const on = i === cur;
           return (
             <Fade key={i} at={a} y={12}>
               <div style={{ direction: "ltr", textAlign: "center", borderRadius: 20, padding: n > 15 ? "2px 8px 10px" : "6px 10px 14px", background: on ? K.parch : "rgba(4,27,24,.78)", border: `2px solid ${on ? K.gold2 : K.gold + "55"}`, boxShadow: on ? "0 0 40px rgba(242,217,160,.45)" : "none" }}>
-                <Arabic parts={w.ar} size={sz} color={on ? K.em : K.gold2} style={{ lineHeight: 1.9 }} />
-                <div style={{ fontFamily: BN, fontSize: n > 15 ? 22 : n > 8 ? 25 : 30, fontWeight: 600, color: on ? K.ink : K.parch, lineHeight: 1.3 }}>{w.bn}</div>
+                <Arabic parts={w.ar} size={sz} color={on ? K.em : K.gold2} style={{ lineHeight: n > 15 ? 1.65 : 1.9 }} />
+                <div style={{ fontFamily: BN, fontSize: n > 15 ? 21 : n > 8 ? 25 : 30, fontWeight: 600, color: on ? K.ink : K.parch, lineHeight: 1.3 }}>{w.bn}</div>
               </div>
             </Fade>
           );
         })}
       </div>
-      <div style={{ position: "absolute", left: 200, right: 200, bottom: n > 15 ? 210 : 230, textAlign: "center" }}>
-        {p.s.bn && <Fade at={at(p, Math.min(1, p.s.seq.length - 1), 0)}><div style={{ fontFamily: SERIF, fontSize: n > 15 ? 30 : 36, color: K.parch, lineHeight: 1.45 }}>“{p.s.bn}”</div></Fade>}
+      <div style={{ position: "absolute", left: 200, right: 200, bottom: n > 15 ? 218 : 230, textAlign: "center" }}>
+        {p.s.bn && <Fade at={at(p, Math.min(1, p.s.seq.length - 1), 0)}><div style={{ fontFamily: SERIF, fontSize: n > 15 ? 28 : 36, color: K.parch, lineHeight: 1.45 }}>“{p.s.bn}”</div></Fade>}
         <Fade at={20}><div style={{ fontFamily: BN, fontSize: 24, color: K.gold, marginTop: 6 }}>{p.s.ref}</div></Fade>
       </div>
       <Listen p={p} />
