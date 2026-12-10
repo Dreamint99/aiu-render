@@ -11,6 +11,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Img, Loop, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender } from "remotion";
 import { getLength, getPointAtLength } from "@remotion/paths";
 import * as L from "lucide-react";
+import { AnatomyView } from "./Anatomy3D";
 
 export const K = {
   navy: "#06131F", navy2: "#0B2236", navy3: "#123150", ink: "#EEF4F9", dim: "rgba(238,244,249,.72)", faint: "rgba(238,244,249,.10)",
@@ -890,8 +891,57 @@ const STrail: React.FC<P> = (p) => {
   );
 };
 
+
+// anatomy — REAL 3D model (BodyParts3D, CC BY 4.0): legend left, slowly orbiting model right. Each legend item has
+// `part` (group key in public/hbody/_anat/<set>.json); the one being spoken glows, the others dim, a numbered ring
+// follows it as the camera moves. cam {az:[from,to] deg, el, dist, focus?}.
+const SAnatomy: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const legend: (Leg & { part?: string })[] = p.s.legend || [];
+  const len = LEAD + p.vo + (p.s.hold || 0) + TAIL;
+  const starts = legend.map((it, i) => when(p, it, 10 + i * 20));
+  const ai = starts.reduce((n, s, i) => (f >= s ? i : n), -1);
+  const active = ai >= 0 ? legend[ai].part || null : null;
+  const X0 = 720, W = 1920 - X0, H = 1080;
+  return (
+    <AbsoluteFill>
+      <Background spec={p.spec} />
+      <div style={{ position: "absolute", left: X0, top: 0, width: W, height: H, background: "radial-gradient(ellipse 46% 52% at 50% 50%, rgba(53,194,176,.16), transparent 70%)" }} />
+      <div style={{ position: "absolute", left: X0, top: 0, width: W, height: H }}>
+        <AnatomyView set={p.s.set} cam={p.s.cam || {}} len={len} w={W} h={H} active={active} since={ai >= 0 ? starts[ai] : 0} dimTo={p.s.dimTo ?? 0.3}>
+          {(pts) => (
+            <svg width={W} height={H} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+              {legend.map((it, i) => {
+                const q = it.part && pts[it.part]; if (!q || f < starts[i]) return null;
+                const on = i === ai, k = interpolate(f, [starts[i], starts[i] + 14], [0, 1], { ...clamp, easing: ease });
+                const c = it.c ? COL[it.c] || it.c : PAL[i % PAL.length], r = q.r, t = (f % 45) / 45;
+                const bx = q.x + r * 0.72, by = q.y - r * 0.72;
+                return (
+                  <g key={i} opacity={on ? k : 0.75}>
+                    {on && <circle cx={q.x} cy={q.y} r={r + 22 * t} fill="none" stroke={c} strokeWidth={4} opacity={0.8 * (1 - t)} />}
+                    {on && <circle cx={q.x} cy={q.y} r={r * k} fill="none" stroke="#fff" strokeWidth={5} />}
+                    {on && <circle cx={q.x} cy={q.y} r={r * k} fill="none" stroke={c} strokeWidth={3} strokeDasharray="10 8" />}
+                    <circle cx={on ? bx : q.x} cy={on ? by : q.y} r={on ? 26 : 20} fill={c} stroke={K.navy} strokeWidth={4} />
+                    <text x={on ? bx : q.x} y={(on ? by : q.y) + (on ? 10 : 8)} textAnchor="middle" fontFamily={BN} fontWeight={800} fontSize={on ? 30 : 24} fill={K.navy}>{bn(i + 1)}</text>
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+        </AnatomyView>
+      </div>
+      <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(6,19,31,.9) 0%, rgba(6,19,31,.6) 30%, transparent 44%)" }} />
+      <div style={{ position: "absolute", left: 110, top: 150, bottom: 150, width: 640, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        {p.s.head && <Head t={p.s.head} kicker={p.s.kicker} size={50} />}
+        <Legend p={p} items={legend} />
+      </div>
+      <div style={{ position: "absolute", right: 70, bottom: 128, fontFamily: BN, fontSize: 19, color: K.dim, background: "rgba(6,19,31,.7)", padding: "4px 14px", borderRadius: 12 }}>3D মডেল: BodyParts3D © DBCLS (CC BY 4.0) · আসল দেহের মাপে</div>
+    </AbsoluteFill>
+  );
+};
+
 const MAP: Record<string, React.FC<any>> = {
-  title: STitle, film: SFilm, filmmark: SFilmMark, art: SArt, heart: SArt, wall: SArt, loops: SArt, cycle: SArt, vessels: SArt, bp: SArt, plaque: SArt,
+  title: STitle, film: SFilm, filmmark: SFilmMark, anatomy: SAnatomy, art: SArt, heart: SArt, wall: SArt, loops: SArt, cycle: SArt, vessels: SArt, bp: SArt, plaque: SArt,
   stat: SStat, steps: SSteps, list: SList, card: SCard, myth: SMyth, trap: STrap, danger: SDanger, table: STable, trail: STrail,
   recap: SRecap, outro: SOutro, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />,
 };
