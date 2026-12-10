@@ -722,13 +722,15 @@ const SGeo: React.FC<P> = (p) => {
             })}
             {pins.map((q, i) => {
               const a = at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6;
-              const o = interpolate(f, [a, a + 12], [0, 1], clamp); const [x, y] = pt(q.lat, q.lon); const t = ((f - a) % 45) / 45; const col = COL[q.c || "g"];
+              const o = interpolate(f, [a, a + 12], [0, 1], clamp); const [x, y] = pt(q.lat, q.lon); const t = ((f - a) % 45) / 45; const col = COL[q.c || "g"] || K.gold2;
               const left = x > W * 0.62;
+              const near = pins.slice(0, i).some((o) => { const [ox, oy] = pt(o.lat, o.lon); return Math.hypot(ox - x, oy - y) < 70; });
+              const ly = near ? y + 44 : y - 14;   // a pin close to an earlier one puts its label below, so names never sit on each other
               return (
                 <g key={i} opacity={o}>
                   <circle cx={x} cy={y} r={10 + 28 * t} fill="none" stroke={col} strokeWidth={3} opacity={1 - t} />
                   <circle cx={x} cy={y} r={12} fill={col} stroke={K.night} strokeWidth={3} />
-                  <text x={x + (left ? -18 : 18)} y={y - 14} textAnchor={left ? "end" : "start"} fontFamily={BN} fontSize={30} fontWeight={800} fill="#fff" stroke={K.night} strokeWidth={7} paintOrder="stroke">{bn(i + 1)}. {q.name}</text>
+                  <text x={x + (left ? -18 : 18)} y={ly} textAnchor={left ? "end" : "start"} fontFamily={BN} fontSize={30} fontWeight={800} fill="#fff" stroke={K.night} strokeWidth={7} paintOrder="stroke">{bn(i + 1)}. {q.name}</text>
                 </g>
               );
             })}
