@@ -556,6 +556,98 @@ const Contrail: React.FC<{ p: P; seg?: number; gapSeg?: number }> = ({ p, seg, g
   );
 };
 
+
+/* ---------- high-lift (L04): slat slides forward-down, flap back-down; air jets through the slots ---------- */
+const HighLift: React.FC<{ p: P; seg?: number; slotSeg?: number; full?: number }> = ({ p, seg, slotSeg, full = 1 }) => {
+  const f = useCurrentFrame(); const k = (seg !== undefined ? ramp(f, at(p, seg), 50) : 0) * full;
+  const sl = slotSeg !== undefined ? ramp(f, at(p, slotSeg)) : 0;
+  const X = 110, Y = 300, C = 760, pts = (a: number, b: number, lo = false) => { const o: string[] = []; for (let i = 0; i <= 30; i++) { const xc = a + (b - a) * i / 30, [yu, yl] = naca(xc); o.push(`${X + xc * C},${Y - (lo ? yl : yu) * C}`); } return o; };
+  const body = "M " + [...pts(0.12, 0.72), ...pts(0.12, 0.72, true).reverse()].join(" L ") + " Z";
+  const slat = "M " + [...pts(0, 0.13), ...pts(0, 0.13, true).reverse()].join(" L ") + " Z";
+  const flap = "M " + [...pts(0.71, 1), ...pts(0.71, 1, true).reverse()].join(" L ") + " Z";
+  const sx = -22 * k, sy = 16 * k, sr = -16 * k, fx = 20 * k, fy = 8 * k, fr = 20 * k;
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1000 560">
+      {Array.from({ length: 8 }, (_, i) => { const yy = 150 + i * 42; const x = ((f * 8 + i * 140) % 1100) - 80; return <line key={i} x1={x} y1={yy} x2={x + 90} y2={yy + (x > 700 ? 18 * k : 0)} stroke={K.cyan} strokeWidth={3} strokeLinecap="round" opacity={0.35} />; })}
+      <g transform={`translate(${sx} ${sy}) rotate(${sr} ${X + 0.12 * C} ${Y})`}><path d={slat} fill="#C9D2DE" stroke="#fff" strokeWidth={2} /></g>
+      <path d={body} fill="url(#afmetal)" stroke="#fff" strokeWidth={2} />
+      <defs><linearGradient id="afmetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#E9EEF6" /><stop offset="55%" stopColor="#AFBACB" /><stop offset="100%" stopColor="#6E7B90" /></linearGradient></defs>
+      <g transform={`translate(${fx} ${fy}) rotate(${fr} ${X + 0.71 * C} ${Y - 10})`}><path d={flap} fill="#C9D2DE" stroke="#fff" strokeWidth={2} /></g>
+      {sl > 0 && k > 0.6 && Array.from({ length: 6 }, (_, i) => { const t = ((f * 3 + i * 17) % 60) / 60;
+        return <g key={i} opacity={sl}><circle cx={X + 0.06 * C + sx + 50 * t} cy={Y + 22 - 50 * t} r={6} fill="#fff" /><circle cx={X + 0.72 * C + 40 + 60 * t} cy={Y + 20 + 26 * t} r={6} fill="#fff" /></g>; })}
+      <Tag x={X + 0.02 * C - 30} y={Y + 120} t="স্ল্যাট" c={K.cyan} a={ramp(f, (seg !== undefined ? at(p, seg) : 0) + 20)} />
+      <Tag x={X + C + 60} y={Y + 150} t="ফ্ল্যাপ" c={K.amber} a={ramp(f, (seg !== undefined ? at(p, seg) : 0) + 30)} />
+      {sl > 0 && <Tag x={X + 0.5 * C} y={Y - 110} t="ফাঁক দিয়ে দ্রুত বাতাস → পিঠে লেগে থাকে" c={K.green} a={sl} size={26} />}
+    </svg>
+  );
+};
+/* ---------- three axes (L04): roll · pitch · yaw ---------- */
+const Front: React.FC = () => <g><rect x={-14} y={-14} width={28} height={28} rx={14} fill="#E7ECF3" /><path d="M -200 6 L -14 0 L 14 0 L 200 6 L 200 12 L 14 10 L -14 10 L -200 12 Z" fill="#D7DEE8" /><path d="M -4 -14 L 0 -70 L 4 -14 Z" fill="#D7DEE8" /><ellipse cx={-70} cy={24} rx={16} ry={14} fill="#AEB9C8" /><ellipse cx={70} cy={24} rx={16} ry={14} fill="#AEB9C8" /></g>;
+const Top: React.FC = () => <g><path d="M 0 -160 C 14 -150 16 -120 16 -100 L 16 120 L 0 160 L -16 120 L -16 -100 C -16 -120 -14 -150 0 -160 Z" fill="#E7ECF3" /><path d="M 14 -20 L 180 50 L 180 66 L 14 30 Z M -14 -20 L -180 50 L -180 66 L -14 30 Z" fill="#D7DEE8" /><path d="M 10 120 L 66 150 L 66 158 L 4 146 Z M -10 120 L -66 150 L -66 158 L -4 146 Z" fill="#D7DEE8" /></g>;
+const Axes: React.FC<{ p: P; legend?: Leg[] }> = ({ p, legend = [] }) => {
+  const f = useCurrentFrame();
+  const t = (k: number) => when(p, legend[k] || {}, 20 + k * 40);
+  const cur = [0, 1, 2].reduce((n, k) => (f >= t(k) ? k : n), -1);
+  const box = (k: number, x: number, title: string, sub: string, c: string, child: React.ReactNode) => <g opacity={cur >= k ? 1 : 0.25} transform={`translate(${x} 0)`}>
+    <rect x={0} y={40} width={300} height={470} rx={26} fill="rgba(7,18,38,.6)" stroke={cur === k ? c : K.line} strokeWidth={cur === k ? 4 : 2} />
+    <text x={150} y={92} textAnchor="middle" fontFamily={BN} fontWeight={800} fontSize={40} fill={c}>{title}</text>
+    <text x={150} y={480} textAnchor="middle" fontFamily={BN} fontSize={25} fill={K.ink}>{sub}</text>{child}</g>;
+  const osc = (k: number, a: number) => cur === k ? a * Math.sin((f - t(k)) / 14) : 0;
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1000 560">
+      {box(0, 20, "রোল", "আইলেরন — ডানার আগায়", K.cyan, <g transform={`translate(150 290) rotate(${osc(0, 22)}) scale(0.62)`}><Front /></g>)}
+      {box(1, 350, "পিচ", "এলিভেটর — লেজের ডানায়", K.amber, <g transform={`translate(150 290) rotate(${osc(1, -14)}) translate(-135 -35) scale(0.3)`}><Airliner w={900} /></g>)}
+      {box(2, 680, "ইয়", "রাডার — লেজের খাড়া পাখায়", K.green, <g transform={`translate(150 290) rotate(${osc(2, 18)}) scale(0.95)`}><Top /></g>)}
+    </svg>
+  );
+};
+/* ---------- wing bend test (L04): 787 wing bent ~7.6 m up at 150% of the limit load (ground test) ---------- */
+const Bend: React.FC<{ p: P; seg?: number }> = ({ p, seg }) => {
+  const f = useCurrentFrame(); const k = seg !== undefined ? ramp(f, at(p, seg), 90) : 0;
+  const L = 760, tip = 230 * k, path = (o: number) => `M 120 ${380 + o} Q ${120 + L * 0.55} ${380 + o - tip * 0.15} ${120 + L} ${380 + o - tip}`;
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1000 560">
+      <rect x={40} y={300} width={90} height={220} rx={12} fill="#3A4A63" /><text x={85} y={540} textAnchor="middle" fontFamily={BN} fontSize={22} fill={K.dim}>দেহ</text>
+      <path d={path(0)} stroke="#D7DEE8" strokeWidth={30} fill="none" strokeLinecap="round" />
+      <path d={`M 120 380 L ${120 + L} 380`} stroke={K.line} strokeWidth={3} strokeDasharray="12 10" fill="none" />
+      {k > 0.05 && <g><line x1={120 + L + 40} y1={380} x2={120 + L + 40} y2={380 - tip} stroke={K.amber} strokeWidth={5} /><Tag x={120 + L - 20} y={380 - tip - 50} t={`ডানার আগা ~${bn((7.6 * k).toFixed(1))} মিটার উপরে`} c={K.amber} a={1} size={26} /></g>}
+      <Tag x={500} y={500} t="মাটির পরীক্ষা · চরম ভারের ১৫০% · ভাঙেনি" c={K.green} a={ramp(f, (seg !== undefined ? at(p, seg) : 0) + 80)} size={26} />
+    </svg>
+  );
+};
+/* ---------- takeoff run (L05): runway, speed readout, call-outs 80 kt · V1 · VR · V2 ---------- */
+const Runway: React.FC<{ p: P; calls?: { t: string; at: number; seg?: number; x?: number; c?: string }[]; runSeg?: number; endSeg?: number }> = ({ p, calls = [], runSeg = 0, endSeg }) => {
+  const f = useCurrentFrame();
+  const a0 = at(p, runSeg), a1 = endSeg !== undefined ? at(p, endSeg, 1) : LEAD + p.vo;
+  const k = interpolate(f, [a0, a1], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+  const kt = Math.round(160 * Math.min(1, k * 1.05)), x = 60 + Math.pow(kt / 160, 2) * 780, rot = calls.length ? Math.max(0, Math.min(1, (kt - 140) / 10)) : 0;
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1000 560">
+      <rect x={20} y={380} width={960} height={90} fill="#2A3343" /><line x1={20} y1={425} x2={980} y2={425} stroke="#fff" strokeWidth={4} strokeDasharray="40 30" />
+      {calls.map((c, i) => { const cx = 60 + Math.pow(c.at / 160, 2) * 780 + 140; const on = kt >= c.at; return <g key={i}><line x1={cx} y1={360} x2={cx} y2={480} stroke={on ? (c.c ? COL[c.c] : K.amber) : K.line} strokeWidth={3} />
+        <text x={cx} y={510} textAnchor="middle" fontFamily={MONO} fontSize={26} fill={on ? "#fff" : K.dim}>{c.t}</text></g>; })}
+      <g transform={`translate(${x - 180} ${300 - rot * 30}) rotate(${-9 * rot} 300 120) scale(0.5)`}><Airliner w={900} gear /></g>
+      <g transform="translate(760 40)"><rect width={200} height={130} rx={20} fill="rgba(7,18,38,.85)" stroke={K.cyan} strokeWidth={2} /><text x={100} y={44} textAnchor="middle" fontFamily={BN} fontSize={22} fill={K.dim}>গতি</text>
+        <text x={100} y={104} textAnchor="middle" fontFamily={MONO} fontSize={52} fill="#fff">{kt}<tspan fontSize={24} fill={K.cyan}> kt</tspan></text></g>
+    </svg>
+  );
+};
+/* ---------- bottle (L06): closed up high → crushed after landing ---------- */
+const Bottle: React.FC<{ p: P; seg?: number }> = ({ p, seg }) => {
+  const f = useCurrentFrame(); const k = seg !== undefined ? ramp(f, at(p, seg), 70) : 0;
+  const w = 90 - 34 * k, pinch = 26 * k;
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 1000 560">
+      <g transform="translate(500 80)">
+        <rect x={-22} y={0} width={44} height={36} rx={8} fill={K.blueL} />
+        <path d={`M -26 36 C -${w} 70 -${w} 90 -${w} 130 L -${w - pinch} 220 L -${w} 310 L -${w - pinch * 0.6} 390 C -${w} 420 -60 430 0 430 C 60 430 ${w} 420 ${w - pinch * 0.6} 390 L ${w} 310 L ${w - pinch} 220 L ${w} 130 C ${w} 90 ${w} 70 26 36 Z`} fill="rgba(160,210,255,.25)" stroke="#CFE7FF" strokeWidth={4} />
+      </g>
+      {Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2, r = 230; return <Arrow key={i} x1={500 + Math.cos(a) * r} y1={300 + Math.sin(a) * r * 0.9} x2={500 + Math.cos(a) * (r - 50 - 40 * k)} y2={300 + Math.sin(a) * (r - 50 - 40 * k) * 0.9} c={K.amber} w={5} glow={false} a={0.3 + 0.7 * k} />; })}
+      <Tag x={180} y={110} t={k > 0.5 ? "নিচে: বাইরের চাপ বেশি" : "উপরে বন্ধ করা বোতল"} c={k > 0.5 ? K.amber : K.cyan} a={1} size={26} anchor="start" />
+    </svg>
+  );
+};
+
 const ClipWait: React.FC<{ id?: string }> = ({ id }) => (
   <div style={{ position: "absolute", right: 120, top: 200, width: 1000, height: 600, borderRadius: 30, border: `3px dashed ${K.line}`, display: "grid", placeItems: "center" }}>
     <div style={{ fontFamily: BN, fontSize: 34, color: K.dim, textAlign: "center" }}>Grok ক্লিপ <b style={{ color: K.amber }}>{id}</b> এখনো আসেনি</div>
@@ -568,6 +660,11 @@ const ART: Record<string, (p: P, a: any) => React.ReactNode> = {
   turbofan: (p, a) => <Turbofan p={p} legend={a.legend || p.s.legend || []} bypassSeg={a.bypassSeg} />,
   altitude: (p, a) => <Altitude p={p} marks={a.marks} climbSeg={a.climbSeg} />,
   ratio: (p, a) => <Ratio p={p} n={a.n} seg={a.ratioSeg} />,
+  highlift: (p, a) => <HighLift p={p} seg={a.deploySeg} slotSeg={a.slotSeg} full={a.amount} />,
+  axes: (p, a) => <Axes p={p} legend={a.legend || p.s.legend || []} />,
+  bend: (p, a) => <Bend p={p} seg={a.bendSeg} />,
+  runway: (p, a) => <Runway p={p} calls={a.calls} runSeg={a.runSeg} endSeg={a.endSeg} />,
+  bottle: (p, a) => <Bottle p={p} seg={a.crushSeg} />,
   levels: (p, a) => <Levels p={p} seg={a.gapSeg} />,
   jet: (p, a) => <Jet p={p} seg={a.planeSeg} />,
   contrail: (p, a) => <Contrail p={p} gapSeg={a.gapSeg} />,
@@ -765,7 +862,7 @@ const STry: React.FC<P> = (p) => (
       {p.s.head && <Head t={p.s.head} size={48} />}
       {(p.s.steps || []).map((x: any, i: number) => <Fade key={i} at={when(p, x, 20 + i * 30)}><div style={{ display: "flex", gap: 16, alignItems: "center", fontFamily: BN, fontSize: 34, color: K.ink, marginTop: 14 }}><Num n={i + 1} c={PAL[i]} s={46} /><Rich t={x.t} /></div></Fade>)}
     </div>
-    {!hasClip(p.spec, p.s.clip) && <div style={{ position: "absolute", left: 800, right: 60, top: 140, bottom: 140 }}><TryFan p={p} tiltSeg={p.s.tiltSeg} /></div>}
+    {!hasClip(p.spec, p.s.clip) && <div style={{ position: "absolute", left: 800, right: 60, top: 140, bottom: 140 }}>{p.s.art ? ART[p.s.art](p, p.s) : <TryFan p={p} tiltSeg={p.s.tiltSeg} />}</div>}
   </AbsoluteFill>
 );
 // steps, list, card, stat, table — generic
