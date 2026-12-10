@@ -23,5 +23,3942 @@
   ],
   "need": "2026-12-10",
   "until": "2026-12-20"
+ },
+ {
+  "key": "promo-aiu-intro",
+  "file": "promo-aiu-intro.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/site/promo-v6/master.m3u8"
+   }
+  ],
+  "need": "2026-12-09",
+  "until": "2026-12-14"
+ },
+ {
+  "key": "promo-mother-baby",
+  "file": "promo-mother-baby.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/mother-baby/promo-v2/master.m3u8"
+   }
+  ],
+  "need": "2026-12-09",
+  "until": "2026-12-14"
+ },
+ {
+  "key": "comp2-quran-islam-1",
+  "file": "comp2-quran-islam-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-quran-islam-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-letters-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-letters-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-letters-3/master.m3u8"
+   },
+   {
+    "card": "comp2-quran-islam-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-10",
+  "until": "2026-12-15"
+ },
+ {
+  "key": "promo-quran-islam",
+  "file": "promo-quran-islam.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-10",
+  "until": "2026-12-15"
+ },
+ {
+  "key": "comp2-food-body-3d-1",
+  "file": "comp2-food-body-3d-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-food-body-3d-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/food-body-3d/fd-01-rice-journey/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/food-body-3d/fd-02-rice-insulin/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/food-body-3d/fd-03-type2-diabetes/master.m3u8"
+   },
+   {
+    "card": "comp2-food-body-3d-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-11",
+  "until": "2026-12-16"
+ },
+ {
+  "key": "promo-food-body-3d",
+  "file": "promo-food-body-3d.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/food-body-3d/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-11",
+  "until": "2026-12-16"
+ },
+ {
+  "key": "comp2-adm-medical-1",
+  "file": "comp2-adm-medical-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-str-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-str-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-str-c2-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-str-c2-2/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-12",
+  "until": "2026-12-17"
+ },
+ {
+  "key": "promo-human-body-3d",
+  "file": "promo-human-body-3d.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/human-body-3d/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-12",
+  "until": "2026-12-17"
+ },
+ {
+  "key": "comp2-adm-engineering-1",
+  "file": "comp2-adm-engineering-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-engineering-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c1-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-engineering-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-13",
+  "until": "2026-12-18"
+ },
+ {
+  "key": "promo-aviation-3d",
+  "file": "promo-aviation-3d.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/aviation-3d/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-13",
+  "until": "2026-12-18"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-1",
+  "file": "comp2-adm-varsity-sci-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c1-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-14",
+  "until": "2026-12-19"
+ },
+ {
+  "key": "promo-govt-jobs",
+  "file": "promo-govt-jobs.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/govt-jobs/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-14",
+  "until": "2026-12-19"
+ },
+ {
+  "key": "comp2-adm-varsity-hum-1",
+  "file": "comp2-adm-varsity-hum-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-hum-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-ban-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-ban-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-ban-c2-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-ban-c2-2/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-hum-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-15",
+  "until": "2026-12-20"
+ },
+ {
+  "key": "promo-adm-medical",
+  "file": "promo-adm-medical.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/adm-medical/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-15",
+  "until": "2026-12-20"
+ },
+ {
+  "key": "comp2-adm-varsity-biz-1",
+  "file": "comp2-adm-varsity-biz-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-biz-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c1-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-biz-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-16",
+  "until": "2026-12-21"
+ },
+ {
+  "key": "promo-adm-engineering",
+  "file": "promo-adm-engineering.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/adm-engineering/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-16",
+  "until": "2026-12-21"
+ },
+ {
+  "key": "comp2-ssc-math-1",
+  "file": "comp2-ssc-math-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-math-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-math/smt-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-math/smt-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-math/smt-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-math/smt-c1-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-math-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-17",
+  "until": "2026-12-22"
+ },
+ {
+  "key": "promo-adm-varsity-sci",
+  "file": "promo-adm-varsity-sci.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/adm-varsity-sci/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-17",
+  "until": "2026-12-22"
+ },
+ {
+  "key": "comp2-ssc-physics-1",
+  "file": "comp2-ssc-physics-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-physics-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-physics/ssc-phy-m-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-physics/ssc-phy-m-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-physics/ssc-phy-m-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-physics/ssc-phy-m-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-physics-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-18",
+  "until": "2026-12-23"
+ },
+ {
+  "key": "promo-adm-varsity-hum",
+  "file": "promo-adm-varsity-hum.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/adm-varsity-hum/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-18",
+  "until": "2026-12-23"
+ },
+ {
+  "key": "comp2-ssc-chemistry-1",
+  "file": "comp2-ssc-chemistry-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-chemistry-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-chemistry/sch-c3-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-chemistry/sch-c3-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-chemistry/sch-c3-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-chemistry/sch-c3-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-chemistry-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-19",
+  "until": "2026-12-24"
+ },
+ {
+  "key": "promo-adm-varsity-biz",
+  "file": "promo-adm-varsity-biz.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/adm-varsity-biz/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-19",
+  "until": "2026-12-24"
+ },
+ {
+  "key": "comp2-ssc-biology-1",
+  "file": "comp2-ssc-biology-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-biology-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-biology/sbi-c2-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-biology/sbi-c2-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-biology/sbi-c2-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-biology/sbi-c2-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-biology/sbi-c2-5/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-biology/sbi-c2-6/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-biology-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-20",
+  "until": "2026-12-25"
+ },
+ {
+  "key": "promo-ai-for-everyone",
+  "file": "promo-ai-for-everyone.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/ai-for-everyone/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-20",
+  "until": "2026-12-25"
+ },
+ {
+  "key": "comp2-ssc-higher-math-1",
+  "file": "comp2-ssc-higher-math-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-higher-math-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-higher-math/shm-c2-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-higher-math/shm-c2-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-higher-math/shm-c2-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-higher-math/shm-c2-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-higher-math-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-21",
+  "until": "2026-12-26"
+ },
+ {
+  "key": "promo-office-masterclass",
+  "file": "promo-office-masterclass.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/office-masterclass/promo-v2/master.m3u8"
+   }
+  ],
+  "need": "2026-12-21",
+  "until": "2026-12-26"
+ },
+ {
+  "key": "comp2-ssc-english-1-1",
+  "file": "comp2-ssc-english-1-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-english-1-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-1/se1-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-1/se1-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-1/se1-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-1/se1-c1-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-1/se1-c1-5/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-english-1-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-22",
+  "until": "2026-12-27"
+ },
+ {
+  "key": "promo-japanese-work",
+  "file": "promo-japanese-work.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/japanese-work/promo-v2/master.m3u8"
+   }
+  ],
+  "need": "2026-12-22",
+  "until": "2026-12-27"
+ },
+ {
+  "key": "comp2-ssc-english-2-1",
+  "file": "comp2-ssc-english-2-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-english-2-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-2/se2-c4-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-2/se2-c4-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-2/se2-c4-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-2/se2-c4-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-english-2-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-23",
+  "until": "2026-12-28"
+ },
+ {
+  "key": "promo-korean-eps",
+  "file": "promo-korean-eps.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/korean-eps/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-23",
+  "until": "2026-12-28"
+ },
+ {
+  "key": "comp2-ssc-bangla-1-1",
+  "file": "comp2-ssc-bangla-1-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-bangla-1-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-1/sb1-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-1/sb1-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-1/sb1-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-1/sb1-c1-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-1/sb1-c1-5/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-bangla-1-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-24",
+  "until": "2026-12-29"
+ },
+ {
+  "key": "promo-arabic-gulf",
+  "file": "promo-arabic-gulf.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/arabic-gulf/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-24",
+  "until": "2026-12-29"
+ },
+ {
+  "key": "comp2-ssc-bangla-2-1",
+  "file": "comp2-ssc-bangla-2-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-bangla-2-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-2/sb2-c6-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-2/sb2-c6-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-2/sb2-c6-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-2/sb2-c6-5/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-bangla-2-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-25",
+  "until": "2026-12-30"
+ },
+ {
+  "key": "promo-graphic-design",
+  "file": "promo-graphic-design.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-25",
+  "until": "2026-12-30"
+ },
+ {
+  "key": "comp2-ssc-ict-1",
+  "file": "comp2-ssc-ict-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-ict-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-ict/sic-c4-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-ict/sic-c4-2/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-ict-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-26",
+  "until": "2026-12-31"
+ },
+ {
+  "key": "promo-digital-marketing",
+  "file": "promo-digital-marketing.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-26",
+  "until": "2026-12-31"
+ },
+ {
+  "key": "comp2-ai-for-everyone-1",
+  "file": "comp2-ai-for-everyone-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ai-for-everyone-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ai-for-everyone/ai4e-what-is-ai/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ai-for-everyone/ai4e-first-chat/video.mp4"
+   },
+   {
+    "card": "comp2-ai-for-everyone-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-27",
+  "until": "2027-01-01"
+ },
+ {
+  "key": "promo-online-income",
+  "file": "promo-online-income.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-27",
+  "until": "2027-01-01"
+ },
+ {
+  "key": "comp2-office-masterclass-1",
+  "file": "comp2-office-masterclass-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-office-masterclass-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/office-masterclass/word-01/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/office-masterclass/word-02/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/office-masterclass/word-03/master.m3u8"
+   },
+   {
+    "card": "comp2-office-masterclass-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-28",
+  "until": "2027-01-02"
+ },
+ {
+  "key": "promo-code-literacy",
+  "file": "promo-code-literacy.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-28",
+  "until": "2027-01-02"
+ },
+ {
+  "key": "comp2-spoken-english-1",
+  "file": "comp2-spoken-english-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-spoken-english-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/why-english-hard/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/level-check/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/survival-phrases/master.m3u8"
+   },
+   {
+    "card": "comp2-spoken-english-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-29",
+  "until": "2027-01-03"
+ },
+ {
+  "key": "promo-claude-code",
+  "file": "promo-claude-code.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-29",
+  "until": "2027-01-03"
+ },
+ {
+  "key": "comp2-ielts-prep-1",
+  "file": "comp2-ielts-prep-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ielts-prep-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ielts-prep/complex-sentences/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ielts-prep/academic-vocabulary/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ielts-prep/pronunciation-sounds/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ielts-prep/listening-format/master.m3u8"
+   },
+   {
+    "card": "comp2-ielts-prep-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-30",
+  "until": "2027-01-04"
+ },
+ {
+  "key": "promo-ethical-hacking",
+  "file": "promo-ethical-hacking.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-30",
+  "until": "2027-01-04"
+ },
+ {
+  "key": "comp2-air-ticketing-1",
+  "file": "comp2-air-ticketing-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-air-ticketing-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/travel-industry-careers/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/iata-city-airport-codes/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/airline-codes-alliances/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/geography-areas-time/master.m3u8"
+   },
+   {
+    "card": "comp2-air-ticketing-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-31",
+  "until": "2027-01-05"
+ },
+ {
+  "key": "promo-happy-marriage",
+  "file": "promo-happy-marriage.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2026-12-31",
+  "until": "2027-01-05"
+ },
+ {
+  "key": "comp2-japanese-work-1",
+  "file": "comp2-japanese-work-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-japanese-work-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/japanese-work/jpw-01/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/japanese-work/jpw-02/master.m3u8"
+   },
+   {
+    "card": "comp2-japanese-work-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-01",
+  "until": "2027-01-06"
+ },
+ {
+  "key": "promo-biggan-velki",
+  "file": "promo-biggan-velki.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/biggan-velki/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2027-01-01",
+  "until": "2027-01-06"
+ },
+ {
+  "key": "comp2-korean-eps-1",
+  "file": "comp2-korean-eps-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-korean-eps-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/korean-eps/koe-01/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/korean-eps/koe-02/master.m3u8"
+   },
+   {
+    "card": "comp2-korean-eps-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-02",
+  "until": "2027-01-07"
+ },
+ {
+  "key": "promo-gov-services",
+  "file": "promo-gov-services.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/gov-services/promo-v1/master.m3u8"
+   }
+  ],
+  "need": "2027-01-02",
+  "until": "2027-01-07"
+ },
+ {
+  "key": "comp2-arabic-gulf-1",
+  "file": "comp2-arabic-gulf-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-arabic-gulf-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/arabic-gulf/arw-01/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/arabic-gulf/arw-02/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/arabic-gulf/arw-03/master.m3u8"
+   },
+   {
+    "card": "comp2-arabic-gulf-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-03",
+  "until": "2027-01-08"
+ },
+ {
+  "key": "promo-aiu-board",
+  "file": "promo-aiu-board.mp4",
+  "parts": [
+   {
+    "hls": "https://aiuniversitybd.com/media/site/promo-v7/master.m3u8"
+   }
+  ],
+  "need": "2027-01-03",
+  "until": "2027-01-08"
+ },
+ {
+  "key": "comp2-graphic-design-1",
+  "file": "comp2-graphic-design-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-graphic-design-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/designer-ai-era/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/design-process/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/balance/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/contrast/master.m3u8"
+   },
+   {
+    "card": "comp2-graphic-design-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-04",
+  "until": "2027-01-09"
+ },
+ {
+  "key": "comp2-digital-marketing-1",
+  "file": "comp2-digital-marketing-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-digital-marketing-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-what-marketer-does/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-marketing-foundations/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-funnel-journey/master.m3u8"
+   },
+   {
+    "card": "comp2-digital-marketing-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-04",
+  "until": "2027-01-09"
+ },
+ {
+  "key": "comp2-online-income-1",
+  "file": "comp2-online-income-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-online-income-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-truth-traps/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-income-map/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-time-money-reality/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-rules-and-ethics/video.mp4"
+   },
+   {
+    "card": "comp2-online-income-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-05",
+  "until": "2027-01-10"
+ },
+ {
+  "key": "comp2-code-literacy-1",
+  "file": "comp2-code-literacy-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-code-literacy-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-why-course/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-real-leaks/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-build-vs-understand/video.mp4"
+   },
+   {
+    "card": "comp2-code-literacy-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-05",
+  "until": "2027-01-10"
+ },
+ {
+  "key": "comp2-claude-code-1",
+  "file": "comp2-claude-code-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-claude-code-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-what-is/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-course-map/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-diff/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-rewind/master.m3u8"
+   },
+   {
+    "card": "comp2-claude-code-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-06",
+  "until": "2027-01-11"
+ },
+ {
+  "key": "comp2-ethical-hacking-1",
+  "file": "comp2-ethical-hacking-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ethical-hacking-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-what-is-hacking/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-ethics-and-law/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-hacker-mindset/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-red-blue-purple/video.mp4"
+   },
+   {
+    "card": "comp2-ethical-hacking-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-06",
+  "until": "2027-01-11"
+ },
+ {
+  "key": "comp2-happy-marriage-1",
+  "file": "comp2-happy-marriage-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-happy-marriage-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-why-marriages-break/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-expectation-reality/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-how-to-take-course/master.m3u8"
+   },
+   {
+    "card": "comp2-happy-marriage-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-07",
+  "until": "2027-01-12"
+ },
+ {
+  "key": "comp2-biggan-velki-1",
+  "file": "comp2-biggan-velki-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-biggan-velki-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/biggan-velki/scientist-notebook/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/biggan-velki/why-sky-blue/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/biggan-velki/rainbow-secret/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/biggan-velki/eye-illusions/master.m3u8"
+   },
+   {
+    "card": "comp2-biggan-velki-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-07",
+  "until": "2027-01-12"
+ },
+ {
+  "key": "comp2-gov-services-1",
+  "file": "comp2-gov-services-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-gov-services-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/gov-services/gs-01/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/gov-services/gs-02/master.m3u8"
+   },
+   {
+    "card": "comp2-gov-services-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-08",
+  "until": "2027-01-13"
+ },
+ {
+  "key": "comp2-computer-basics-1",
+  "file": "comp2-computer-basics-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-computer-basics-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/computer-basics/main-parts/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/computer-basics/inside-parts/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/computer-basics/io-devices/master.m3u8"
+   },
+   {
+    "card": "comp2-computer-basics-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-08",
+  "until": "2027-01-13"
+ },
+ {
+  "key": "comp2-family-health-1",
+  "file": "comp2-family-health-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-family-health-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/family-health/cpr-choking-adults-children/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/family-health/bleeding-and-burns/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/family-health/fractures-head-injury-accidents/master.m3u8"
+   },
+   {
+    "card": "comp2-family-health-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-09",
+  "until": "2027-01-14"
+ },
+ {
+  "key": "comp2-beekeeping-1",
+  "file": "comp2-beekeeping-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-beekeeping-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/beekeeping/beekeeping-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/beekeeping/beekeeping-2/master.m3u8"
+   },
+   {
+    "card": "comp2-beekeeping-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-09",
+  "until": "2027-01-14"
+ },
+ {
+  "key": "comp2-home-electricity-1",
+  "file": "comp2-home-electricity-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-home-electricity-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/home-electricity/home-electricity-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/home-electricity/home-electricity-2/master.m3u8"
+   },
+   {
+    "card": "comp2-home-electricity-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-10",
+  "until": "2027-01-15"
+ },
+ {
+  "key": "comp2-land-papers-1",
+  "file": "comp2-land-papers-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-land-papers-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/land-papers/land-papers-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/land-papers/land-papers-2/master.m3u8"
+   },
+   {
+    "card": "comp2-land-papers-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-10",
+  "until": "2027-01-15"
+ },
+ {
+  "key": "comp2-mushroom-farming-1",
+  "file": "comp2-mushroom-farming-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-mushroom-farming-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/mushroom-farming/mushroom-farming-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/mushroom-farming/mushroom-farming-2/master.m3u8"
+   },
+   {
+    "card": "comp2-mushroom-farming-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-11",
+  "until": "2027-01-16"
+ },
+ {
+  "key": "comp2-phone-servicing-1",
+  "file": "comp2-phone-servicing-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-phone-servicing-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/phone-servicing/phone-servicing-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/phone-servicing/phone-servicing-2/master.m3u8"
+   },
+   {
+    "card": "comp2-phone-servicing-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-11",
+  "until": "2027-01-16"
+ },
+ {
+  "key": "comp2-small-birds-1",
+  "file": "comp2-small-birds-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-small-birds-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/small-birds/small-birds-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/small-birds/small-birds-2/master.m3u8"
+   },
+   {
+    "card": "comp2-small-birds-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-12",
+  "until": "2027-01-17"
+ },
+ {
+  "key": "comp2-solar-system-3d-1",
+  "file": "comp2-solar-system-3d-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-solar-system-3d-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/solar-system-3d/solar-system-3d-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/solar-system-3d/solar-system-3d-2/master.m3u8"
+   },
+   {
+    "card": "comp2-solar-system-3d-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-12",
+  "until": "2027-01-17"
+ },
+ {
+  "key": "comp2-ssc-accounting-1",
+  "file": "comp2-ssc-accounting-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-accounting-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-accounting/sac-c3-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-accounting/sac-c3-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-accounting/sac-c3-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-accounting/sac-c3-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-accounting/sac-c3-5/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-accounting-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-13",
+  "until": "2027-01-18"
+ },
+ {
+  "key": "comp2-ssc-agriculture-1",
+  "file": "comp2-ssc-agriculture-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-agriculture-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-agriculture/sag-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-agriculture/sag-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-agriculture/sag-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-agriculture/sag-c1-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-agriculture-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-13",
+  "until": "2027-01-18"
+ },
+ {
+  "key": "comp2-ssc-bgs-1",
+  "file": "comp2-ssc-bgs-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-bgs-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bgs/sbg-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bgs/sbg-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bgs/sbg-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bgs/sbg-c1-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bgs/sbg-c1-5/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-bgs-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-14",
+  "until": "2027-01-19"
+ },
+ {
+  "key": "comp2-ssc-business-1",
+  "file": "comp2-ssc-business-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-business-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-business/sbe-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-business/sbe-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-business/sbe-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-business/sbe-c1-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-business-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-14",
+  "until": "2027-01-19"
+ },
+ {
+  "key": "comp2-ssc-civics-1",
+  "file": "comp2-ssc-civics-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-civics-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-civics/scv-c3-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-civics/scv-c3-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-civics/scv-c3-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-civics/scv-c3-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-civics/scv-c3-5/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-civics-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-15",
+  "until": "2027-01-20"
+ },
+ {
+  "key": "comp2-ssc-economics-1",
+  "file": "comp2-ssc-economics-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-economics-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-economics/sec-c2-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-economics/sec-c2-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-economics/sec-c2-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-economics/sec-c2-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-economics/sec-c2-5/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-economics-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-15",
+  "until": "2027-01-20"
+ },
+ {
+  "key": "comp2-ssc-finance-1",
+  "file": "comp2-ssc-finance-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-finance-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-finance/sfb-c4-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-finance/sfb-c4-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-finance/sfb-c4-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-finance/sfb-c4-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-finance/sfb-c4-5/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-finance-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-16",
+  "until": "2027-01-21"
+ },
+ {
+  "key": "comp2-ssc-geography-1",
+  "file": "comp2-ssc-geography-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-geography-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-geography/sge-c3-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-geography/sge-c3-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-geography/sge-c3-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-geography/sge-c3-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-geography-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-16",
+  "until": "2027-01-21"
+ },
+ {
+  "key": "comp2-ssc-history-1",
+  "file": "comp2-ssc-history-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-history-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-history/shi-c4-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-history/shi-c4-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-history/shi-c4-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-history/shi-c4-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-history-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-17",
+  "until": "2027-01-22"
+ },
+ {
+  "key": "comp2-ssc-islam-1",
+  "file": "comp2-ssc-islam-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-islam-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-islam/sis-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-islam/sis-c1-2/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-islam-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-17",
+  "until": "2027-01-22"
+ },
+ {
+  "key": "comp2-ssc-science-1",
+  "file": "comp2-ssc-science-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-science-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-science/ssi-c5-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-science/ssi-c5-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-science/ssi-c5-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-science/ssi-c5-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-science-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-18",
+  "until": "2027-01-23"
+ },
+ {
+  "key": "comp2-mother-baby-2",
+  "file": "comp2-mother-baby-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-mother-baby-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/mother-baby/mb-baby-m1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/mother-baby/mb-anc-schedule/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/mother-baby/mb-iron-calcium/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/mother-baby/mb-pregnancy-plate/master.m3u8"
+   },
+   {
+    "card": "comp2-mother-baby-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-18",
+  "until": "2027-01-23"
+ },
+ {
+  "key": "comp2-quran-islam-2",
+  "file": "comp2-quran-islam-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-quran-islam-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-letters-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-harakat-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-wudu-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-salah-1/master.m3u8"
+   },
+   {
+    "card": "comp2-quran-islam-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-19",
+  "until": "2027-01-24"
+ },
+ {
+  "key": "comp2-adm-medical-2",
+  "file": "comp2-adm-medical-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c1-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c1-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c1-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c1-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-19",
+  "until": "2027-01-24"
+ },
+ {
+  "key": "comp2-adm-engineering-2",
+  "file": "comp2-adm-engineering-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-engineering-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c2-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c2-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c2-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c2-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-engineering-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-20",
+  "until": "2027-01-25"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-2",
+  "file": "comp2-adm-varsity-sci-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c2-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c2-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c2-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c2-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-20",
+  "until": "2027-01-25"
+ },
+ {
+  "key": "comp2-adm-varsity-hum-2",
+  "file": "comp2-adm-varsity-hum-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-hum-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-ban-c3-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-ban-c3-2/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-hum-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-21",
+  "until": "2027-01-26"
+ },
+ {
+  "key": "comp2-adm-varsity-biz-2",
+  "file": "comp2-adm-varsity-biz-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-biz-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c2-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c2-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c2-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-biz-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-21",
+  "until": "2027-01-26"
+ },
+ {
+  "key": "comp2-ssc-math-2",
+  "file": "comp2-ssc-math-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-math-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-math/smt-c1-6/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-math/ssc-math-sq-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-math/ssc-math-sq-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-math/ssc-math-sq-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-math/ssc-math-sq-4/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-math-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-22",
+  "until": "2027-01-27"
+ },
+ {
+  "key": "comp2-ssc-chemistry-2",
+  "file": "comp2-ssc-chemistry-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-chemistry-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-chemistry/sch-c3-5/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-chemistry/sch-c3-6/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-chemistry-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-22",
+  "until": "2027-01-27"
+ },
+ {
+  "key": "comp2-ssc-higher-math-2",
+  "file": "comp2-ssc-higher-math-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-higher-math-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-higher-math/shm-c2-5/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-higher-math/shm-c2-6/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-higher-math-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-23",
+  "until": "2027-01-28"
+ },
+ {
+  "key": "comp2-ssc-english-2-2",
+  "file": "comp2-ssc-english-2-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-english-2-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-2/se2-c4-5/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-english-2/se2-c4-6/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-english-2-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-23",
+  "until": "2027-01-28"
+ },
+ {
+  "key": "comp2-ssc-bangla-2-2",
+  "file": "comp2-ssc-bangla-2-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-bangla-2-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-2/sb2-c7-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-2/sb2-c7-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-bangla-2/sb2-c10-1/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-bangla-2-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-24",
+  "until": "2027-01-29"
+ },
+ {
+  "key": "comp2-office-masterclass-2",
+  "file": "comp2-office-masterclass-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-office-masterclass-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/office-masterclass/ppt-01/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/office-masterclass/ppt-02/master.m3u8"
+   },
+   {
+    "card": "comp2-office-masterclass-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-24",
+  "until": "2027-01-29"
+ },
+ {
+  "key": "comp2-spoken-english-2",
+  "file": "comp2-spoken-english-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-spoken-english-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/asking-to-repeat/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/sounds-vs-bangla/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/spelling-traps/master.m3u8"
+   },
+   {
+    "card": "comp2-spoken-english-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-25",
+  "until": "2027-01-30"
+ },
+ {
+  "key": "comp2-air-ticketing-2",
+  "file": "comp2-air-ticketing-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-air-ticketing-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/journey-types-cabins-classes/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/what-is-gds-ndc/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/sim-first-steps/master.m3u8"
+   },
+   {
+    "card": "comp2-air-ticketing-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-25",
+  "until": "2027-01-30"
+ },
+ {
+  "key": "comp2-japanese-work-2",
+  "file": "comp2-japanese-work-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-japanese-work-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/japanese-work/jpw-03/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/japanese-work/jpw-04/master.m3u8"
+   },
+   {
+    "card": "comp2-japanese-work-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-26",
+  "until": "2027-01-31"
+ },
+ {
+  "key": "comp2-arabic-gulf-2",
+  "file": "comp2-arabic-gulf-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-arabic-gulf-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/arabic-gulf/arw-04/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/arabic-gulf/arw-05/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/arabic-gulf/arw-06/master.m3u8"
+   },
+   {
+    "card": "comp2-arabic-gulf-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-26",
+  "until": "2027-01-31"
+ },
+ {
+  "key": "comp2-graphic-design-2",
+  "file": "comp2-graphic-design-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-graphic-design-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/alignment-grid/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/crap-rules/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/brand-colors/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/color-mistakes/master.m3u8"
+   },
+   {
+    "card": "comp2-graphic-design-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-27",
+  "until": "2027-02-01"
+ },
+ {
+  "key": "comp2-digital-marketing-2",
+  "file": "comp2-digital-marketing-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-digital-marketing-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-paid-owned-earned/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-bd-market/master.m3u8"
+   },
+   {
+    "card": "comp2-digital-marketing-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-27",
+  "until": "2027-02-01"
+ },
+ {
+  "key": "comp2-online-income-2",
+  "file": "comp2-online-income-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-online-income-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-what-you-need/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-payoneer-setup/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-money-home/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-freelancer-id/video.mp4"
+   },
+   {
+    "card": "comp2-online-income-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-28",
+  "until": "2027-02-02"
+ },
+ {
+  "key": "comp2-code-literacy-2",
+  "file": "comp2-code-literacy-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-code-literacy-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-what-is-code/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-variables-conditions/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-loops-functions/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-data-json/video.mp4"
+   },
+   {
+    "card": "comp2-code-literacy-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-28",
+  "until": "2027-02-02"
+ },
+ {
+  "key": "comp2-claude-code-2",
+  "file": "comp2-claude-code-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-claude-code-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-quiz-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-plan-mode/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-permission-modes/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-secrets/master.m3u8"
+   },
+   {
+    "card": "comp2-claude-code-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-29",
+  "until": "2027-02-03"
+ },
+ {
+  "key": "comp2-ethical-hacking-2",
+  "file": "comp2-ethical-hacking-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ethical-hacking-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-course-map/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-quiz-0/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-linux-why/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-build-your-lab/video.mp4"
+   },
+   {
+    "card": "comp2-ethical-hacking-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-29",
+  "until": "2027-02-03"
+ },
+ {
+  "key": "comp2-happy-marriage-2",
+  "file": "comp2-happy-marriage-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-happy-marriage-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-love-maps/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-dreams-fears/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-family-backgrounds/master.m3u8"
+   },
+   {
+    "card": "comp2-happy-marriage-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-30",
+  "until": "2027-02-04"
+ },
+ {
+  "key": "comp2-ssc-business-2",
+  "file": "comp2-ssc-business-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-business-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-business/sbe-c1-5/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-business/sbe-c1-6/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-business-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-30",
+  "until": "2027-02-04"
+ },
+ {
+  "key": "comp2-ssc-geography-2",
+  "file": "comp2-ssc-geography-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-geography-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-geography/sge-c3-5/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-geography/sge-c3-6/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-geography-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-31",
+  "until": "2027-02-05"
+ },
+ {
+  "key": "comp2-ssc-history-2",
+  "file": "comp2-ssc-history-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-history-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-history/shi-c4-5/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-history/shi-c4-6/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-history-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-01-31",
+  "until": "2027-02-05"
+ },
+ {
+  "key": "comp2-ssc-science-2",
+  "file": "comp2-ssc-science-2.mp4",
+  "parts": [
+   {
+    "card": "comp2-ssc-science-2-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-science/ssi-c5-5/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ssc-science/ssi-c5-6/master.m3u8"
+   },
+   {
+    "card": "comp2-ssc-science-2-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-01",
+  "until": "2027-02-06"
+ },
+ {
+  "key": "comp2-quran-islam-3",
+  "file": "comp2-quran-islam-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-quran-islam-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-salah-times/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-fatiha/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-dua-1/master.m3u8"
+   },
+   {
+    "card": "comp2-quran-islam-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-01",
+  "until": "2027-02-06"
+ },
+ {
+  "key": "comp2-adm-medical-3",
+  "file": "comp2-adm-medical-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio1-c2-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio1-c2-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio1-c2-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio1-c2-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-02",
+  "until": "2027-02-07"
+ },
+ {
+  "key": "comp2-adm-engineering-3",
+  "file": "comp2-adm-engineering-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-engineering-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c3-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c3-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c3-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c3-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-engineering-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-02",
+  "until": "2027-02-07"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-3",
+  "file": "comp2-adm-varsity-sci-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c3-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c3-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c3-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c3-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-03",
+  "until": "2027-02-08"
+ },
+ {
+  "key": "comp2-adm-varsity-biz-3",
+  "file": "comp2-adm-varsity-biz-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-biz-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c3-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c3-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-biz-c3-3/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-biz-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-03",
+  "until": "2027-02-08"
+ },
+ {
+  "key": "comp2-spoken-english-3",
+  "file": "comp2-spoken-english-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-spoken-english-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/daily-routine-method/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/introduce-yourself/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/am-is-are/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/numbers-prices-dates/master.m3u8"
+   },
+   {
+    "card": "comp2-spoken-english-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-04",
+  "until": "2027-02-09"
+ },
+ {
+  "key": "comp2-air-ticketing-3",
+  "file": "comp2-air-ticketing-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-air-ticketing-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/timetable-vs-availability/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/status-codes/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/connections-mct/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/air-ticketing/selling-seats/master.m3u8"
+   },
+   {
+    "card": "comp2-air-ticketing-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-04",
+  "until": "2027-02-09"
+ },
+ {
+  "key": "comp2-japanese-work-3",
+  "file": "comp2-japanese-work-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-japanese-work-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/japanese-work/jpw-05/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/japanese-work/jpw-06/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/japanese-work/jpw-07/master.m3u8"
+   },
+   {
+    "card": "comp2-japanese-work-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-05",
+  "until": "2027-02-10"
+ },
+ {
+  "key": "comp2-graphic-design-3",
+  "file": "comp2-graphic-design-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-graphic-design-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/font-pairing/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/bangla-type/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/brand-value/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/brand-stories/master.m3u8"
+   },
+   {
+    "card": "comp2-graphic-design-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-05",
+  "until": "2027-02-10"
+ },
+ {
+  "key": "comp2-digital-marketing-3",
+  "file": "comp2-digital-marketing-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-digital-marketing-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-consumer-behaviour/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-stp/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-persona-ai-research/master.m3u8"
+   },
+   {
+    "card": "comp2-digital-marketing-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-06",
+  "until": "2027-02-11"
+ },
+ {
+  "key": "comp2-online-income-3",
+  "file": "comp2-online-income-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-online-income-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-portfolio/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-account-safety/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-ai-assistants/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-prompting-for-work/video.mp4"
+   },
+   {
+    "card": "comp2-online-income-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-06",
+  "until": "2027-02-11"
+ },
+ {
+  "key": "comp2-code-literacy-3",
+  "file": "comp2-code-literacy-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-code-literacy-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-errors-debug/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-languages-map/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-js-ts/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-python/video.mp4"
+   },
+   {
+    "card": "comp2-code-literacy-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-07",
+  "until": "2027-02-12"
+ },
+ {
+  "key": "comp2-claude-code-3",
+  "file": "comp2-claude-code-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-claude-code-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-subagents/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/claude-code/cc-background/master.m3u8"
+   },
+   {
+    "card": "comp2-claude-code-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-07",
+  "until": "2027-02-12"
+ },
+ {
+  "key": "comp2-ethical-hacking-3",
+  "file": "comp2-ethical-hacking-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-ethical-hacking-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-terminal-basics/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-files-and-perms/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-vulnerable-targets/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-quiz-1/video.mp4"
+   },
+   {
+    "card": "comp2-ethical-hacking-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-08",
+  "until": "2027-02-13"
+ },
+ {
+  "key": "comp2-happy-marriage-3",
+  "file": "comp2-happy-marriage-3.mp4",
+  "parts": [
+   {
+    "card": "comp2-happy-marriage-3-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-myths-men-women/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-bids-for-connection/master.m3u8"
+   },
+   {
+    "card": "comp2-happy-marriage-3-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-08",
+  "until": "2027-02-13"
+ },
+ {
+  "key": "comp2-quran-islam-4",
+  "file": "comp2-quran-islam-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-quran-islam-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-dua-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-history-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-seerah-1/master.m3u8"
+   },
+   {
+    "card": "comp2-quran-islam-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-09",
+  "until": "2027-02-14"
+ },
+ {
+  "key": "comp2-adm-medical-4",
+  "file": "comp2-adm-medical-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c3-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c3-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c3-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c3-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-09",
+  "until": "2027-02-14"
+ },
+ {
+  "key": "comp2-adm-engineering-4",
+  "file": "comp2-adm-engineering-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-engineering-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c4-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c4-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c4-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c4-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-engineering-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-10",
+  "until": "2027-02-15"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-4",
+  "file": "comp2-adm-varsity-sci-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c4-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c4-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c4-3/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-10",
+  "until": "2027-02-15"
+ },
+ {
+  "key": "comp2-spoken-english-4",
+  "file": "comp2-spoken-english-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-spoken-english-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/family-have-has/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/wh-questions/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/this-that/master.m3u8"
+   },
+   {
+    "card": "comp2-spoken-english-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-11",
+  "until": "2027-02-16"
+ },
+ {
+  "key": "comp2-graphic-design-4",
+  "file": "comp2-graphic-design-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-graphic-design-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/brand-system/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/file-formats/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/chatgpt-images/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/graphic-design/consistent-character/master.m3u8"
+   },
+   {
+    "card": "comp2-graphic-design-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-11",
+  "until": "2027-02-16"
+ },
+ {
+  "key": "comp2-digital-marketing-4",
+  "file": "comp2-digital-marketing-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-digital-marketing-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-competitor-research/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-brand/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-offer/master.m3u8"
+   },
+   {
+    "card": "comp2-digital-marketing-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-12",
+  "until": "2027-02-17"
+ },
+ {
+  "key": "comp2-online-income-4",
+  "file": "comp2-online-income-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-online-income-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-ai-media-tools/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/online-income/inc-ai-client-english/video.mp4"
+   },
+   {
+    "card": "comp2-online-income-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-12",
+  "until": "2027-02-17"
+ },
+ {
+  "key": "comp2-code-literacy-4",
+  "file": "comp2-code-literacy-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-code-literacy-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-library-framework/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-frameworks-map/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/code-literacy/xr-browser-render/video.mp4"
+   },
+   {
+    "card": "comp2-code-literacy-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-13",
+  "until": "2027-02-18"
+ },
+ {
+  "key": "comp2-ethical-hacking-4",
+  "file": "comp2-ethical-hacking-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-ethical-hacking-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-how-internet-works/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-ip-ports-dns/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-http-https/video.mp4"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/ethical-hacking/hak-wireshark/video.mp4"
+   },
+   {
+    "card": "comp2-ethical-hacking-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-13",
+  "until": "2027-02-18"
+ },
+ {
+  "key": "comp2-happy-marriage-4",
+  "file": "comp2-happy-marriage-4.mp4",
+  "parts": [
+   {
+    "card": "comp2-happy-marriage-4-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-listening/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-i-statements/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-breaking-silence/master.m3u8"
+   },
+   {
+    "card": "comp2-happy-marriage-4-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-14",
+  "until": "2027-02-19"
+ },
+ {
+  "key": "comp2-quran-islam-5",
+  "file": "comp2-quran-islam-5.mp4",
+  "parts": [
+   {
+    "card": "comp2-quran-islam-5-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-iman/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-pillars/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-quls/master.m3u8"
+   },
+   {
+    "card": "comp2-quran-islam-5-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-14",
+  "until": "2027-02-19"
+ },
+ {
+  "key": "comp2-adm-medical-5",
+  "file": "comp2-adm-medical-5.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-5-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c4-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c4-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c4-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c4-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-5-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-15",
+  "until": "2027-02-20"
+ },
+ {
+  "key": "comp2-adm-engineering-5",
+  "file": "comp2-adm-engineering-5.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-engineering-5-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c5-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c5-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c5-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c5-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-engineering-5-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-15",
+  "until": "2027-02-20"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-5",
+  "file": "comp2-adm-varsity-sci-5.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-5-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c5-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c10-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c10-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c10-3/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-5-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-16",
+  "until": "2027-02-21"
+ },
+ {
+  "key": "comp2-spoken-english-5",
+  "file": "comp2-spoken-english-5.mp4",
+  "parts": [
+   {
+    "card": "comp2-spoken-english-5-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/a-an-basics/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/present-simple-routine/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/third-person-s/master.m3u8"
+   },
+   {
+    "card": "comp2-spoken-english-5-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-16",
+  "until": "2027-02-21"
+ },
+ {
+  "key": "comp2-digital-marketing-5",
+  "file": "comp2-digital-marketing-5.mp4",
+  "parts": [
+   {
+    "card": "comp2-digital-marketing-5-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-unit-economics/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-marketing-plan/master.m3u8"
+   },
+   {
+    "card": "comp2-digital-marketing-5-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-17",
+  "until": "2027-02-22"
+ },
+ {
+  "key": "comp2-happy-marriage-5",
+  "file": "comp2-happy-marriage-5.mp4",
+  "parts": [
+   {
+    "card": "comp2-happy-marriage-5-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-phone-and-screen/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-weekly-meeting/master.m3u8"
+   },
+   {
+    "card": "comp2-happy-marriage-5-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-17",
+  "until": "2027-02-22"
+ },
+ {
+  "key": "comp2-quran-islam-6",
+  "file": "comp2-quran-islam-6.mp4",
+  "parts": [
+   {
+    "card": "comp2-quran-islam-6-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-shahjalal/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-daily-dua/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-salah-breakers/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/quran-islam/isl-review-1/master.m3u8"
+   },
+   {
+    "card": "comp2-quran-islam-6-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-18",
+  "until": "2027-02-23"
+ },
+ {
+  "key": "comp2-adm-medical-6",
+  "file": "comp2-adm-medical-6.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-6-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c5-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c5-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c5-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c5-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-6-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-18",
+  "until": "2027-02-23"
+ },
+ {
+  "key": "comp2-adm-engineering-6",
+  "file": "comp2-adm-engineering-6.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-engineering-6-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c6-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c6-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c6-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c6-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-engineering-6-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-19",
+  "until": "2027-02-24"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-6",
+  "file": "comp2-adm-varsity-sci-6.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-6-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c10-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c11-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c11-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c11-3/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-6-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-19",
+  "until": "2027-02-24"
+ },
+ {
+  "key": "comp2-spoken-english-6",
+  "file": "comp2-spoken-english-6.mp4",
+  "parts": [
+   {
+    "card": "comp2-spoken-english-6-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/frequency-time/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/spoken-english/shopping-market/master.m3u8"
+   },
+   {
+    "card": "comp2-spoken-english-6-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-20",
+  "until": "2027-02-25"
+ },
+ {
+  "key": "comp2-digital-marketing-6",
+  "file": "comp2-digital-marketing-6.mp4",
+  "parts": [
+   {
+    "card": "comp2-digital-marketing-6-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-copywriting/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-content-strategy/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/digital-marketing/dm-ai-content/master.m3u8"
+   },
+   {
+    "card": "comp2-digital-marketing-6-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-20",
+  "until": "2027-02-25"
+ },
+ {
+  "key": "comp2-happy-marriage-6",
+  "file": "comp2-happy-marriage-6.mp4",
+  "parts": [
+   {
+    "card": "comp2-happy-marriage-6-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-appreciation/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/happy-marriage/mar-emotional-bank/master.m3u8"
+   },
+   {
+    "card": "comp2-happy-marriage-6-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-21",
+  "until": "2027-02-26"
+ },
+ {
+  "key": "comp2-adm-medical-7",
+  "file": "comp2-adm-medical-7.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-7-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c6-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c6-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c6-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c6-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-7-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-21",
+  "until": "2027-02-26"
+ },
+ {
+  "key": "comp2-adm-engineering-7",
+  "file": "comp2-adm-engineering-7.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-engineering-7-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c7-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c7-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c7-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-engineering-7-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-22",
+  "until": "2027-02-27"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-7",
+  "file": "comp2-adm-varsity-sci-7.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-7-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c11-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c12-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c12-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c12-3/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-7-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-22",
+  "until": "2027-02-27"
+ },
+ {
+  "key": "comp2-adm-medical-8",
+  "file": "comp2-adm-medical-8.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-8-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c7-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c7-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c7-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c7-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-8-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-23",
+  "until": "2027-02-28"
+ },
+ {
+  "key": "comp2-adm-engineering-8",
+  "file": "comp2-adm-engineering-8.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-engineering-8-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c8-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c8-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c8-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c8-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-engineering-8-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-23",
+  "until": "2027-02-28"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-8",
+  "file": "comp2-adm-varsity-sci-8.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-8-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c12-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c13-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c13-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c13-3/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-8-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-24",
+  "until": "2027-03-01"
+ },
+ {
+  "key": "comp2-adm-medical-9",
+  "file": "comp2-adm-medical-9.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-9-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c8-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c8-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c8-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c8-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-9-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-24",
+  "until": "2027-03-01"
+ },
+ {
+  "key": "comp2-adm-engineering-9",
+  "file": "comp2-adm-engineering-9.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-engineering-9-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c9-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c9-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c9-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-mat-c9-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-engineering-9-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-25",
+  "until": "2027-03-02"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-9",
+  "file": "comp2-adm-varsity-sci-9.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-9-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c13-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c14-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c14-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c14-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-9-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-25",
+  "until": "2027-03-02"
+ },
+ {
+  "key": "comp2-adm-medical-10",
+  "file": "comp2-adm-medical-10.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-10-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c9-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c9-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c9-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c9-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-10-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-26",
+  "until": "2027-03-03"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-10",
+  "file": "comp2-adm-varsity-sci-10.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-10-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c15-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c15-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c15-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c15-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-10-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-26",
+  "until": "2027-03-03"
+ },
+ {
+  "key": "comp2-adm-medical-11",
+  "file": "comp2-adm-medical-11.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-medical-11-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c10-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c10-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c10-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-bio-c10-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-medical-11-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-27",
+  "until": "2027-03-04"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-11",
+  "file": "comp2-adm-varsity-sci-11.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-11-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c16-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c16-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c16-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-11-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-27",
+  "until": "2027-03-04"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-12",
+  "file": "comp2-adm-varsity-sci-12.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-12-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c17-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c17-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c17-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c17-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-12-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-28",
+  "until": "2027-03-05"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-13",
+  "file": "comp2-adm-varsity-sci-13.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-13-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c18-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c18-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c18-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c18-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-13-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-02-28",
+  "until": "2027-03-05"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-14",
+  "file": "comp2-adm-varsity-sci-14.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-14-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c19-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c19-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c19-4/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-14-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-03-01",
+  "until": "2027-03-06"
+ },
+ {
+  "key": "comp2-adm-varsity-sci-15",
+  "file": "comp2-adm-varsity-sci-15.mp4",
+  "parts": [
+   {
+    "card": "comp2-adm-varsity-sci-15-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c20-1/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c20-2/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c20-3/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c20-4/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/admission/adm-phy-c21-1/master.m3u8"
+   },
+   {
+    "card": "comp2-adm-varsity-sci-15-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2027-03-01",
+  "until": "2027-03-06"
  }
 ]
