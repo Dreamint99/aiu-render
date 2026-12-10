@@ -8,6 +8,8 @@
 import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender } from "remotion";
 import BD from "./bdmap.json";
+import CREDITS from "./credits.json";
+import GEO from "./geo.json";
 
 export const K = {
   night: "#041B18", deep: "#06261F", em: "#0B3B32", em2: "#12584A", jade: "#2FA085", mint: "#9FE3CF",
@@ -678,6 +680,65 @@ const SStrip: React.FC<P> = (p) => {
 
 /* ---------- history: map of Bengal (Natural Earth outline), pins appear one per segment ---------- */
 const geo = (lat: number, lon: number): [number, number] => [44 + (lon - 88.4) * 127.95, 30 + (26.48 - lat) * 137.9];
+// real OpenStreetMap region (public/islamic/_maps/<region>.jpg + .json bounds): Hajj sites, Makkah–Madinah, Arabia
+const REG = GEO as Record<string, { z: number; x0: number; x1: number; y0: number; y1: number; w: number; h: number }>;
+const SGeo: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const R = REG[p.s.region];
+  const pins: { lat: number; lon: number; name: string; sub?: string; c?: string }[] = p.s.pins || [];
+  const H = 860, W = Math.min(1180, Math.round((H * R.w) / R.h)), sc = W / R.w;
+  const pt = (lat: number, lon: number): [number, number] => {
+    const n = 2 ** R.z, x = ((lon + 180) / 360) * n, y = ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n;
+    return [((x - R.x0) / (R.x1 - R.x0)) * W, ((y - R.y0) / (R.y1 - R.y0)) * (R.h * sc)];
+  };
+  const mh = R.h * sc, cam = interpolate(f, [0, 40 + p.vo], [1.0, 1.06], clamp);
+  return (
+    <AbsoluteFill>
+      <Background tone="dawn" />
+      <div style={{ position: "absolute", left: 100, top: 130, width: 1820 - W - 160 }}><Kicker t={p.s.kicker || "মানচিত্রে"} /><Head t={p.s.head} size={50} style={{ marginTop: 8 }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 24 }}>
+          {pins.map((q, i) => {
+            const a = at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6;
+            return (
+              <Fade key={i} at={a} y={10}>
+                <div style={{ display: "flex", gap: 14, alignItems: "center", padding: "10px 18px", borderRadius: 16, background: "rgba(4,27,24,.7)", border: `1.5px solid ${COL[q.c || "g"]}88` }}>
+                  <div style={{ width: 38, height: 38, flex: "none", borderRadius: 19, background: COL[q.c || "g"], color: K.night, fontFamily: BN, fontWeight: 800, fontSize: 22, display: "flex", alignItems: "center", justifyContent: "center" }}>{bn(i + 1)}</div>
+                  <div><div style={{ fontFamily: BN, fontSize: 29, fontWeight: 700, color: K.parch }}>{q.name}</div>{q.sub && <div style={{ fontFamily: BN, fontSize: 22, color: K.dim }}>{q.sub}</div>}</div>
+                </div>
+              </Fade>
+            );
+          })}
+        </div>
+      </div>
+      <div style={{ position: "absolute", right: 90, top: (1080 - mh) / 2 + 20, width: W, height: mh, borderRadius: 22, overflow: "hidden", border: `2px solid ${K.gold}`, boxShadow: "0 20px 60px rgba(0,0,0,.45)", opacity: interpolate(f, [0, 20], [0, 1], clamp) }}>
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${cam})`, transformOrigin: "50% 50%" }}>
+          <Img src={staticFile(`islamic/_maps/${p.s.region}.jpg`)} style={{ width: W, height: mh, filter: "saturate(.75) sepia(.18) brightness(.92)" }} />
+          <svg width={W} height={mh} style={{ position: "absolute", left: 0, top: 0 }}>
+            {pins.map((q, i) => {
+              if (!i || !p.s.route) return null;
+              const a = at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6; const [x0, y0] = pt(pins[i - 1].lat, pins[i - 1].lon); const [x, y] = pt(q.lat, q.lon);
+              const len = Math.hypot(x - x0, y - y0), dr = interpolate(f, [a - 4, a + 26], [0, 1], clamp);
+              return <path key={"r" + i} d={`M${x0},${y0} L${x},${y}`} fill="none" stroke={K.gold2} strokeWidth={5} strokeLinecap="round" strokeDasharray={`${len}`} strokeDashoffset={len * (1 - dr)} />;
+            })}
+            {pins.map((q, i) => {
+              const a = at(p, Math.min(i + 1, p.s.seq.length - 1), 0) - 6;
+              const o = interpolate(f, [a, a + 12], [0, 1], clamp); const [x, y] = pt(q.lat, q.lon); const t = ((f - a) % 45) / 45; const col = COL[q.c || "g"];
+              const left = x > W * 0.62;
+              return (
+                <g key={i} opacity={o}>
+                  <circle cx={x} cy={y} r={10 + 28 * t} fill="none" stroke={col} strokeWidth={3} opacity={1 - t} />
+                  <circle cx={x} cy={y} r={12} fill={col} stroke={K.night} strokeWidth={3} />
+                  <text x={x + (left ? -18 : 18)} y={y - 14} textAnchor={left ? "end" : "start"} fontFamily={BN} fontSize={30} fontWeight={800} fill="#fff" stroke={K.night} strokeWidth={7} paintOrder="stroke">{bn(i + 1)}. {q.name}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      </div>
+      <div style={{ position: "absolute", right: 96, top: (1080 - mh) / 2 + 26 + mh, fontFamily: BN, fontSize: 18, color: K.dim }}>মানচিত্র: © OpenStreetMap contributors{p.s.route ? " · রেখাটি শুধু ক্রম দেখায়, আসল পথ নয়" : ""}</div>
+    </AbsoluteFill>
+  );
+};
 const SMap: React.FC<P> = (p) => {
   const f = useCurrentFrame();
   const pins: { lat: number; lon: number; name: string; sub?: string; c?: string; from?: [number, number] }[] = p.s.pins || [];
@@ -1063,12 +1124,13 @@ const SFilm: React.FC<P> = (p) => {
         );
       })}
       {p.s.head && <div style={{ position: "absolute", left: 0, right: 0, top: 140, textAlign: "center", fontFamily: SERIF, fontSize: 60, color: K.parch, textShadow: "0 4px 30px rgba(0,0,0,.7)" }}>{p.s.head}</div>}
-      <div style={{ position: "absolute", right: 48, bottom: 104, fontFamily: BN, fontSize: 22, color: "rgba(246,236,210,.75)" }}>প্রতীকী দৃশ্য</div>
+      {(() => { const cur = items[Math.min(items.length - 1, Math.floor(f / each))]; const cr = cur && (CREDITS as any)[cur.src];
+        return <div style={{ position: "absolute", right: 48, bottom: 104, maxWidth: 900, textAlign: "right", fontFamily: BN, fontSize: cr ? 19 : 22, color: "rgba(246,236,210,.8)", textShadow: "0 2px 10px rgba(0,0,0,.8)" }}>{cr ? `ছবি: ${cr.author} · ${cr.license} · Wikimedia Commons` : "প্রতীকী দৃশ্য"}</div>; })()}
     </AbsoluteFill>
   );
 };
 
-const MAP: Record<string, React.FC<any>> = { film: SFilm, drill: SDrill, title: STitle, hadith: SHadith, trap: STrap, zones: SZones, letter: SLetter, pair: SPair, ayah: SAyah, recap: SRecap, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, outro: SOutro, salah: SSalah, strip: SStrip, map: SMap, timeline: STimeline, place: SPlace, wbw: SWbw, harakat: SHarakat, wudu: SWudu, table: STable, vs: SVs };
+const MAP: Record<string, React.FC<any>> = { film: SFilm, geo: SGeo, drill: SDrill, title: STitle, hadith: SHadith, trap: STrap, zones: SZones, letter: SLetter, pair: SPair, ayah: SAyah, recap: SRecap, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, outro: SOutro, salah: SSalah, strip: SStrip, map: SMap, timeline: STimeline, place: SPlace, wbw: SWbw, harakat: SHarakat, wudu: SWudu, table: STable, vs: SVs };
 
 /* ---------- chrome, subtitles, audio ---------- */
 const Chrome: React.FC<{ spec: Spec; total: number; credit?: string }> = ({ spec, total, credit }) => {
