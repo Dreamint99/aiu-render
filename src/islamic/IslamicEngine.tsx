@@ -445,13 +445,16 @@ const SAyah: React.FC<P> = (p) => {
   const f = useCurrentFrame(); const qa = qStart(p);
   const lit = interpolate(f, [at(p, Math.min(1, p.s.seq.length - 1), 0), at(p, Math.min(1, p.s.seq.length - 1), 0) + 20], [0, 1], clamp);
   const parts: ArPart[] = (p.s.parts || []).map((x: ArPart) => ({ t: x.t, c: x.c && lit > 0.5 ? x.c : undefined }));
+  // long ayahs (e.g. 62:9) wrapped to 4 lines and ran under the Bangla line + the listen pill → size from the text length
+  const n = parts.reduce((a: number, x: ArPart) => a + (x.t || "").length, 0) + (p.s.bn || "").length * 0.35;
+  const auto = n > 190 ? 58 : n > 150 ? 66 : n > 110 ? 78 : n > 80 ? 88 : 100;
   return (
     <AbsoluteFill>
       <Background tone="dawn" />
       <Arch w={1500} h={720} x={210} y={170} draw={interpolate(f, [0, 36], [0, 1], { ...clamp, easing: ease })}>
         <div style={{ marginTop: 150 }}><Kicker t={p.s.kicker || "কোরআন থেকে"} /></div>
-        <Fade at={12}><Arabic parts={parts} size={p.s.size || 100} glow={f >= qa ? 1 : 0.4} style={{ marginTop: 6, lineHeight: 2, whiteSpace: "normal", maxWidth: p.s.size ? 1050 : 1300, textAlign: "center" }} /></Fade>
-        <Fade at={22}><div style={{ fontFamily: SERIF, fontSize: p.s.size ? 36 : 40, color: K.parch, textAlign: "center", marginTop: 6, maxWidth: 1080, lineHeight: 1.4 }}>“{p.s.bn}”</div></Fade>
+        <Fade at={12}><Arabic parts={parts} size={p.s.size || auto} glow={f >= qa ? 1 : 0.4} style={{ marginTop: 6, lineHeight: 2, whiteSpace: "normal", maxWidth: p.s.size ? 1050 : 1300, textAlign: "center" }} /></Fade>
+        <Fade at={22}><div style={{ fontFamily: SERIF, fontSize: p.s.size || auto < 80 ? 32 : 40, color: K.parch, textAlign: "center", marginTop: 6, maxWidth: 1080, lineHeight: 1.4 }}>“{p.s.bn}”</div></Fade>
         <Fade at={28}><div style={{ fontFamily: BN, fontSize: 26, color: K.gold, marginTop: 10 }}>{p.s.ref}</div></Fade>
         {p.s.legend && <Fade at={at(p, Math.min(1, p.s.seq.length - 1), 0)}><div style={{ fontFamily: BN, fontSize: 30, color: K.dim, marginTop: 16 }}><Rich t={p.s.legend} /></div></Fade>}
       </Arch>
