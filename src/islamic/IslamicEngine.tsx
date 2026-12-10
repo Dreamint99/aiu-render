@@ -75,7 +75,9 @@ const Head: React.FC<{ t: string; at?: number; size?: number; style?: React.CSSP
 // Arabic text: parts [{t, c?}] — coloured parts are the letter / haraka being taught (colour changes do not break joining in Chrome)
 type ArPart = { t: string; c?: string };
 const Arabic: React.FC<{ parts: ArPart[] | string; size: number; color?: string; style?: React.CSSProperties; glow?: number }> = ({ parts, size, color = K.parch, style, glow = 0 }) => {
-  const ps: ArPart[] = typeof parts === "string" ? [{ t: parts }] : parts;
+  // private-use glyph codes from the IndoPak text (U+E021…) are not in our fonts → they showed as empty boxes; odd spaces → normal space
+  const clean = (t: string) => String(t || "").replace(/[-]/g, "").replace(/[ - ]/g, " ").replace(/ {2,}/g, " ");
+  const ps: ArPart[] = (typeof parts === "string" ? [{ t: parts }] : parts).map((x) => ({ ...x, t: clean(x.t) }));
   return (
     <div dir="rtl" style={{ fontFamily: AR, fontSize: size, color, lineHeight: 1.75, whiteSpace: "nowrap", textShadow: glow ? `0 0 ${30 * glow}px rgba(242,217,160,${0.45 * glow})` : undefined, ...style }}>
       {ps.map((x, i) => <span key={i} style={x.c ? { color: COL[x.c] || x.c } : undefined}>{x.t}</span>)}
@@ -449,14 +451,15 @@ const SAyah: React.FC<P> = (p) => {
   const parts: ArPart[] = (p.s.parts || []).map((x: ArPart) => ({ t: x.t, c: x.c && lit > 0.5 ? x.c : undefined }));
   // long ayahs (e.g. 62:9) wrapped to 4 lines and ran under the Bangla line + the listen pill → size from the text length
   const n = parts.reduce((a: number, x: ArPart) => a + (x.t || "").length, 0) + (p.s.bn || "").length * 0.35;
-  const auto = n > 190 ? 58 : n > 150 ? 66 : n > 110 ? 78 : n > 80 ? 88 : 100;
+  const auto = n > 420 ? 38 : n > 320 ? 44 : n > 240 ? 50 : n > 190 ? 58 : n > 150 ? 66 : n > 110 ? 78 : n > 80 ? 88 : 100;
+  const huge = n > 240;   // Ayatul Kursi-size: smaller Bangla, wider block, starts higher
   return (
     <AbsoluteFill>
       <Background tone="dawn" />
       <Arch w={1500} h={720} x={210} y={170} draw={interpolate(f, [0, 36], [0, 1], { ...clamp, easing: ease })}>
-        <div style={{ marginTop: 150 }}><Kicker t={p.s.kicker || "কোরআন থেকে"} /></div>
-        <Fade at={12}><Arabic parts={parts} size={p.s.size || auto} glow={f >= qa ? 1 : 0.4} style={{ marginTop: 6, lineHeight: 2, whiteSpace: "normal", maxWidth: p.s.size ? 1050 : 1300, textAlign: "center" }} /></Fade>
-        <Fade at={22}><div style={{ fontFamily: SERIF, fontSize: p.s.size || auto < 80 ? 32 : 40, color: K.parch, textAlign: "center", marginTop: 6, maxWidth: 1080, lineHeight: 1.4 }}>“{p.s.bn}”</div></Fade>
+        <div style={{ marginTop: huge ? 96 : 150 }}><Kicker t={p.s.kicker || "কোরআন থেকে"} /></div>
+        <Fade at={12}><Arabic parts={parts} size={p.s.size || auto} glow={f >= qa ? 1 : 0.4} style={{ marginTop: 6, lineHeight: huge ? 1.8 : 2, whiteSpace: "normal", maxWidth: p.s.size ? 1050 : huge ? 1380 : 1300, textAlign: "center" }} /></Fade>
+        <Fade at={22}><div style={{ fontFamily: SERIF, fontSize: huge ? 24 : p.s.size || auto < 80 ? 32 : 40, color: K.parch, textAlign: "center", marginTop: 6, maxWidth: huge ? 1340 : 1080, lineHeight: huge ? 1.35 : 1.4 }}>“{p.s.bn}”</div></Fade>
         <Fade at={28}><div style={{ fontFamily: BN, fontSize: 26, color: K.gold, marginTop: 10 }}>{p.s.ref}</div></Fade>
         {p.s.legend && <Fade at={at(p, Math.min(1, p.s.seq.length - 1), 0)}><div style={{ fontFamily: BN, fontSize: 30, color: K.dim, marginTop: 16 }}><Rich t={p.s.legend} /></div></Fade>}
       </Arch>
@@ -857,16 +860,22 @@ const SPlace: React.FC<P> = (p) => {
 // one ayah (or several) word by word: Arabic word cards right→left with the Bangla meaning; the cards light up in order while the qari reads
 const SWbw: React.FC<P> = (p) => {
   const f = useCurrentFrame(); const qa = qStart(p);
-  const words: { ar: string; bn: string }[] = p.s.words || [];
+  const all: { ar: string; bn: string }[] = p.s.words || [];
+  // very long ranges (Ayatul Kursi = 50 words) used to overflow the screen → pages of 18 words that follow the recitation
+  const PG = 18, pages = Math.ceil(all.length / PG);
+  const play0 = p.s.qari ? interpolate(f, [qStart(p), qStart(p) + qF(p.s.qari)], [0, 1], clamp) : 0;
+  const cur0 = f >= qStart(p) && play0 < 1 ? Math.min(all.length - 1, Math.floor(play0 * all.length)) : -1;
+  const pg = all.length <= 24 ? 0 : cur0 >= 0 ? Math.floor(cur0 / PG) : play0 >= 1 ? pages - 1 : Math.min(pages - 1, Math.floor((f / Math.max(1, qStart(p))) * pages));
+  const words = all.length <= 24 ? all : all.slice(pg * PG, pg * PG + PG);
   const n = words.length, cols = n <= 4 ? n : n <= 8 ? 4 : n <= 12 ? 6 : n <= 15 ? 5 : 6;
   const sz = n <= 4 ? 82 : n <= 8 ? 66 : n <= 12 ? 54 : n <= 15 ? 48 : 40;   // >15 words: 4 compact rows
   // grid + meaning + reference in ONE column (normal flow): the meaning always sits under the last row (13-word ayahs used to overlap)
   const play = p.s.qari ? interpolate(f, [qa, qa + qF(p.s.qari)], [0, 1], clamp) : 0;
-  const cur = f >= qa && play < 1 ? Math.min(n - 1, Math.floor(play * n)) : -1;
+  const cur = all.length <= 24 ? (f >= qa && play < 1 ? Math.min(n - 1, Math.floor(play * n)) : -1) : cur0 >= 0 ? cur0 - pg * PG : -1;
   return (
     <AbsoluteFill>
       <Background tone="dawn" />
-      <div style={{ position: "absolute", left: 120, right: 120, top: 120 }}><Kicker t={p.s.kicker || "শব্দে শব্দে অর্থ"} /></div>
+      <div style={{ position: "absolute", left: 120, right: 120, top: 120 }}><Kicker t={(p.s.kicker || "শব্দে শব্দে অর্থ") + (pages > 1 && all.length > 24 ? ` · অংশ ${bn(pg + 1)}/${bn(pages)}` : "")} /></div>
       <div style={{ position: "absolute", left: 140, right: 140, top: n > 12 ? 160 : n > 8 ? 180 : 220, display: "flex", flexDirection: "column", alignItems: "stretch" }}>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: n > 8 ? 12 : 22, direction: "rtl" }}>
         {words.map((w, i) => {
@@ -883,7 +892,7 @@ const SWbw: React.FC<P> = (p) => {
         })}
       </div>
       <div style={{ margin: `${n > 8 ? 18 : 40}px 60px 0`, textAlign: "center" }}>
-        {p.s.bn && <Fade at={at(p, Math.min(1, p.s.seq.length - 1), 0)}><div style={{ fontFamily: SERIF, fontSize: n > 12 ? 27 : n > 8 ? 30 : 36, color: K.parch, lineHeight: 1.4 }}>“{p.s.bn}”</div></Fade>}
+        {p.s.bn && all.length <= 24 && <Fade at={at(p, Math.min(1, p.s.seq.length - 1), 0)}><div style={{ fontFamily: SERIF, fontSize: n > 12 ? 27 : n > 8 ? 30 : 36, color: K.parch, lineHeight: 1.4 }}>“{p.s.bn}”</div></Fade>}
         <Fade at={20}><div style={{ fontFamily: BN, fontSize: 24, color: K.gold, marginTop: 6 }}>{p.s.ref}</div></Fade>
       </div>
       </div>
