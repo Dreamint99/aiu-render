@@ -1073,8 +1073,10 @@ const AppCard: React.FC<{ spec: Spec; at: number }> = ({ spec, at: a }) => {
 const SDrill: React.FC<P> = (p) => {
   const f = useCurrentFrame();
   const items: any[] = p.s.items || []; const ds = drillStarts(p.s, p.vo);
-  const n = items.length, cols = p.s.cols || (n <= 3 ? n : n <= 6 ? 3 : n <= 8 ? 4 : 5);
-  const sz = p.s.size || (n <= 3 ? 110 : n <= 6 ? 92 : n <= 10 ? 76 : 62);
+  const n = items.length, cols0 = p.s.cols || (n <= 3 ? n : n <= 6 ? 3 : n <= 8 ? 4 : 5);
+  const cols = cols0 === 1 && n > 4 ? 2 : cols0;   // a list of 5+ ayah lines ran off the screen into the listen pill (qr-37)
+  const rows = Math.ceil(n / Math.max(1, cols)), room = (p.s.head ? 560 : 620) / Math.max(1, rows);
+  const sz = Math.min(p.s.size || (n <= 3 ? 110 : n <= 6 ? 92 : n <= 10 ? 76 : 62), Math.max(30, (room - 24 - 22) / 1.85));
   let cur = -1, phase = 0, left = 0;
   items.forEach((it, i) => { const a = ds[i] + DGAP, b = a + (it.f || 45), c = b + dSay(p.s, it); if (f >= ds[i] && f < c) { cur = i; phase = f < b ? 0 : 1; left = Math.ceil((c - f) / 30); } });
   const done = n && f >= ds[n - 1] + DGAP + (items[n - 1].f || 45) + dSay(p.s, items[n - 1]);
