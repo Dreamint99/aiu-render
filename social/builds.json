@@ -1,0 +1,27 @@
+[
+ {
+  "key": "comp2-mother-baby-1",
+  "file": "comp2-mother-baby-1.mp4",
+  "parts": [
+   {
+    "card": "comp2-mother-baby-1-in.png",
+    "secs": 4
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/mother-baby/mb-how-to-use/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/mother-baby/mb-pregnancy-map/master.m3u8"
+   },
+   {
+    "hls": "https://aiuniversitybd.com/media/mother-baby/mb-folic-acid/master.m3u8"
+   },
+   {
+    "card": "comp2-mother-baby-1-out.png",
+    "secs": 10
+   }
+  ],
+  "need": "2026-12-10",
+  "until": "2026-12-20"
+ }
+]

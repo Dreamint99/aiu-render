@@ -33,6 +33,8 @@ def assets(tag):
 
 
 def best_variant(master):
+    if not master.endswith(".m3u8"):
+        return master
     m = urllib.request.urlopen(urllib.request.Request(master, headers={"User-Agent": "Lavf/60"}), timeout=60).read().decode("utf-8", "replace")
     v = max(((int(w) * int(h), u) for w, h, u in re.findall(r"RESOLUTION=(\d+)x(\d+).*\n(\S+)", m)), default=None)
     return master.rsplit("/", 1)[0] + "/" + v[1] if v else master
