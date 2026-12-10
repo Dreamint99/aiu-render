@@ -14,9 +14,9 @@ export const K = {
   gold: "#D9B46A", gold2: "#F2D9A0", goldD: "#9C7A35", parch: "#F7F0DE", parch2: "#EFE3C4", ink: "#1E2A24", dim: "rgba(247,240,222,.68)",
   rose: "#E08A7A", sky: "#7CC6E8", violet: "#B79CF0", red: "#E5675A", line: "rgba(217,180,106,.35)",
 };
-const BN = "Anek", SERIF = "Tiro", AR = "AmiriQ";
+const BN = "Anek", SERIF = "Tiro", AR = "var(--ar, AmiriQ)";
 if (typeof document !== "undefined") {
-  for (const [n, u, w] of [["Anek", "fonts/AnekBangla.ttf", "100 900"], ["Tiro", "fonts/TiroBangla-Regular.ttf", "400"], ["AmiriQ", "fonts/AmiriQuran.ttf", "400"]]) {
+  for (const [n, u, w] of [["Anek", "fonts/AnekBangla.ttf", "100 900"], ["Tiro", "fonts/TiroBangla-Regular.ttf", "400"], ["AmiriQ", "fonts/AmiriQuran.ttf", "400"], ["IndoPak", "fonts/IndoPakNastaleeq.ttf", "400"]]) {
     const h = delayRender(`font ${n}`);
     const ff = new FontFace(n, `url(${staticFile(u)})`, { weight: w });
     ff.load().then(() => { document.fonts.add(ff); continueRender(h); }).catch(() => continueRender(h));
@@ -29,7 +29,7 @@ export const bn = (n: number | string) => String(n).replace(/\d/g, (d) => "০�
 export type Seg = { c: string; f?: number; src?: string };
 export type Qari = { src: string; f?: number; credit?: string; repeat?: boolean };
 export type Scene = { type: string; seq: Seg[]; hold?: number; qari?: Qari; [k: string]: any };
-export type Spec = { id: string; course: string; module: string; lessonNo: string; title: string; next: string; scenes: Scene[] };
+export type Spec = { id: string; course: string; module: string; lessonNo: string; title: string; next: string; script?: string; scenes: Scene[] };
 
 /* ---------- timing ---------- */
 const LEAD = 16, TAIL = 22, GAP = 10, QGAP = 14, SAY = 96;   // SAY = pause for the learner to repeat (3.2 s)
@@ -39,7 +39,12 @@ const segStarts = (s: Scene) => s.seq.reduce<number[]>((a, g, i) => [...a, i ? a
 const qF = (q?: Qari) => (q ? q.f || 45 : 0);
 // qari block after the narration: [listen] → (repeat: [your turn pause] → [listen again])
 const qBlock = (s: Scene) => (s.qari ? QGAP + qF(s.qari) + (s.qari.repeat ? SAY + qF(s.qari) + 10 : 0) : 0);
-const sceneLen = (s: Scene) => LEAD + voLen(s) + qBlock(s) + (s.hold || 0) + TAIL;
+// drill (Qaida practice): after the narration each item lights up → qari says it → pause for the learner → next item
+const DGAP = 12, dSay = (s: Scene, it: any) => it.say || s.say || 78;
+const drillItems = (s: Scene): any[] => (s.type === "drill" ? s.items || [] : []);
+const drillLen = (s: Scene) => drillItems(s).reduce((n, it) => n + DGAP + (it.f || 45) + dSay(s, it), 0);
+const drillStarts = (s: Scene, vo: number) => drillItems(s).reduce<number[]>((a, it, i) => [...a, i ? a[i - 1] + DGAP + (drillItems(s)[i - 1].f || 45) + dSay(s, drillItems(s)[i - 1]) : LEAD + vo + QGAP], []);
+const sceneLen = (s: Scene) => LEAD + voLen(s) + qBlock(s) + (drillItems(s).length ? QGAP + drillLen(s) : 0) + (s.hold || 0) + TAIL;
 export const islamLen = (spec: Spec) => spec.scenes.reduce((n, s) => n + sceneLen(s), 0) + 40;
 type P = { s: Scene; spec: Spec; vo: number; st: number[] };
 const at = (p: P, k: number, x = 0) => LEAD + (p.st[Math.min(k, p.st.length - 1)] || 0) + segF(p.s.seq[Math.min(k, p.s.seq.length - 1)]) * x;
@@ -981,7 +986,50 @@ const AppCard: React.FC<{ spec: Spec; at: number }> = ({ spec, at: a }) => {
   );
 };
 
-const MAP: Record<string, React.FC<any>> = { title: STitle, hadith: SHadith, trap: STrap, zones: SZones, letter: SLetter, pair: SPair, ayah: SAyah, recap: SRecap, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, outro: SOutro, salah: SSalah, strip: SStrip, map: SMap, timeline: STimeline, place: SPlace, wbw: SWbw, harakat: SHarakat, wudu: SWudu, table: STable, vs: SVs };
+// drill: Qaida-style practice grid. items [{ar, bn?, tr?, src, f, say?}] — every sound is a recorded qari clip of a real Quran word.
+const SDrill: React.FC<P> = (p) => {
+  const f = useCurrentFrame();
+  const items: any[] = p.s.items || []; const ds = drillStarts(p.s, p.vo);
+  const n = items.length, cols = p.s.cols || (n <= 3 ? n : n <= 6 ? 3 : n <= 8 ? 4 : 5);
+  const sz = p.s.size || (n <= 3 ? 110 : n <= 6 ? 92 : n <= 10 ? 76 : 62);
+  let cur = -1, phase = 0, left = 0;
+  items.forEach((it, i) => { const a = ds[i] + DGAP, b = a + (it.f || 45), c = b + dSay(p.s, it); if (f >= ds[i] && f < c) { cur = i; phase = f < b ? 0 : 1; left = Math.ceil((c - f) / 30); } });
+  const done = n && f >= ds[n - 1] + DGAP + (items[n - 1].f || 45) + dSay(p.s, items[n - 1]);
+  return (
+    <AbsoluteFill>
+      <Background />
+      <div style={{ position: "absolute", left: 130, right: 130, top: 118 }}><Kicker t={p.s.kicker || "অনুশীলন — শুনুন, তারপর আপনি বলুন"} /><Head t={p.s.head} size={48} style={{ marginTop: 6 }} /></div>
+      <div style={{ position: "absolute", left: 150, right: 150, top: p.s.head ? 300 : 240, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 24, direction: "rtl" }}>
+        {items.map((it, i) => {
+          const on = i === cur, past = cur > i || done;
+          return (
+            <Fade key={i} at={14 + i * 4} y={12}>
+              <div style={{ direction: "ltr", textAlign: "center", borderRadius: 22, padding: "4px 10px 14px", transform: `scale(${on ? 1.06 : 1})`,
+                background: on ? (phase === 0 ? K.parch : "rgba(217,180,106,.95)") : "rgba(4,27,24,.78)", border: `2px solid ${on ? K.gold2 : past ? K.mint + "88" : K.gold + "55"}`,
+                boxShadow: on ? "0 0 44px rgba(242,217,160,.45)" : "none" }}>
+                <Arabic parts={it.ar} size={sz} color={on ? K.em : K.gold2} style={{ lineHeight: 1.85 }} />
+                {it.tr && <div style={{ fontFamily: BN, fontSize: 30, fontWeight: 700, color: on ? K.ink : K.parch }}>{it.tr}</div>}
+                {it.bn && <div style={{ fontFamily: BN, fontSize: 22, color: on ? K.ink : K.dim, marginTop: 2 }}>{it.bn}</div>}
+              </div>
+            </Fade>
+          );
+        })}
+      </div>
+      {cur >= 0 && (
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 128, display: "flex", justifyContent: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, padding: "12px 32px", borderRadius: 60, background: phase ? "rgba(217,180,106,.95)" : "rgba(4,27,24,.88)", border: `2px solid ${K.gold}` }}>
+            {phase === 0 ? <svg width={70} height={36}>{Array.from({ length: 9 }, (_, i) => { const h = 6 + 26 * Math.abs(Math.sin((f + i * 7) / 5)); return <rect key={i} x={i * 8} y={18 - h / 2} width={4} height={h} rx={2} fill={K.gold2} />; })}</svg>
+              : <div style={{ width: 46, height: 46, borderRadius: 23, background: K.night, color: K.gold2, fontFamily: BN, fontSize: 30, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{bn(left)}</div>}
+            <div style={{ fontFamily: BN, fontSize: 32, fontWeight: 700, color: phase ? K.night : K.parch }}>{phase === 0 ? `শুনুন — ${bn(cur + 1)} / ${bn(n)}` : "এবার আপনি বলুন"}</div>
+          </div>
+        </div>
+      )}
+      {done ? <Fade at={0}><div style={{ position: "absolute", left: 0, right: 0, bottom: 140, textAlign: "center", fontFamily: BN, fontSize: 34, fontWeight: 700, color: K.gold2 }}>{p.s.end || "মাশাআল্লাহ! আরেকবার নিজে নিজে পড়ে দেখুন।"}</div></Fade> : null}
+    </AbsoluteFill>
+  );
+};
+
+const MAP: Record<string, React.FC<any>> = { drill: SDrill, title: STitle, hadith: SHadith, trap: STrap, zones: SZones, letter: SLetter, pair: SPair, ayah: SAyah, recap: SRecap, quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />, outro: SOutro, salah: SSalah, strip: SStrip, map: SMap, timeline: STimeline, place: SPlace, wbw: SWbw, harakat: SHarakat, wudu: SWudu, table: STable, vs: SVs };
 
 /* ---------- chrome, subtitles, audio ---------- */
 const Chrome: React.FC<{ spec: Spec; total: number; credit?: string }> = ({ spec, total, credit }) => {
@@ -1027,7 +1075,7 @@ export const IslamicVideo: React.FC<{ spec: Spec }> = ({ spec }) => {
   const total = islamLen(spec);
   const si = starts.reduce((n, s, i) => (f >= s ? i : n), 0);
   return (
-    <AbsoluteFill style={{ background: K.night }}>
+    <AbsoluteFill style={{ background: K.night, ["--ar" as any]: spec.script === "indopak" ? "IndoPak" : "AmiriQ" }}>
       {spec.scenes.map((s, i) => {
         const S = MAP[s.type]; const len = lens[i]; const st = segStarts(s); const vo = voLen(s);
         const qa = LEAD + vo + QGAP;
@@ -1036,6 +1084,7 @@ export const IslamicVideo: React.FC<{ spec: Spec }> = ({ spec }) => {
             <SceneFade len={len}><S s={s} spec={spec} vo={vo} st={st} /></SceneFade>
             {s.seq.map((g, k) => g.src ? <Sequence key={k} from={LEAD + st[k]}><Audio src={staticFile(`islamic/${spec.id}/vo/${g.src}`)} /></Sequence> : null)}
             {s.qari && <Sequence from={qa}><Audio src={staticFile(`islamic/_qari/${s.qari.src}`)} /></Sequence>}
+            {drillItems(s).map((it, k) => it.src ? <Sequence key={"d" + k} from={drillStarts(s, vo)[k] + DGAP}><Audio src={staticFile(`islamic/_qari/${it.src}`)} /></Sequence> : null)}
             {s.qari?.repeat && <Sequence from={qa + qF(s.qari) + SAY}><Audio src={staticFile(`islamic/_qari/${s.qari.src}`)} /></Sequence>}
           </Sequence>
         );
