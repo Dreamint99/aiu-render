@@ -13,7 +13,7 @@ import SCRIPT from "./script.json";
 const FPS = 30, W = 1920, H = 1080, LEAD = 10, TAIL = 16, XF = 12;
 const EXTRA: Record<string, number> = { "01": 60, "02": 20, "03": 40, "04": 22, "05": 30, "06": 22, "07": 16, "08": 22, "09": 20, "10": 24, "11": 110 };
 const GOLD = "#f5c451", GOLD2 = "#ffde8a", BLUE = "#3b82f6", SKY = "#7fb2ff", INK = "#01040d";
-const P = (f: string) => staticFile(`affp/promo-v1/${f}`);
+const P = (f: string) => staticFile(`affp/promo-v2/${f}`);
 const D: Record<string, number> = DURS as any;
 const LINES: { id: string; t: string }[] = (SCRIPT as any).lines;
 export const SCENES = (() => { let at = 0; return LINES.map((l) => { const len = Math.round(D[l.id] * FPS) + LEAD + TAIL + (EXTRA[l.id] || 0); const s = { id: l.id, from: at, len }; at += len; return s; }); })();
@@ -199,7 +199,10 @@ function S04({ f, len }: any) { // lifetime tunnel
         {Array.from({ length: 10 }).map((_, i) => <mesh key={i} position={[0, 0, 2 - i * 2.6]} rotation={[0, 0, i * 0.3]}><torusGeometry args={[2.3, 0.035, 12, 120]} /><meshBasicMaterial color={i % 2 ? SKY : GOLD} toneMapped={false} transparent opacity={0.85} /></mesh>)}
         <mesh geometry={helix}><meshBasicMaterial color={GOLD2} toneMapped={false} /></mesh>
       </Stage>
-      {MARKS.map((m, i) => { const p = proj(cam, [0, 2.75, 2 - i * 5.2]); const vis = p.z < 1 && p.y > 120 && p.y < 900; const o = vis ? interpolate(p.y, [120, 260, 700, 900], [0, 1, 1, 0], clamp) : 0;
+      {(() => { // one label at a time: a nearer mark hides the ones behind it (crossfade), so they never stack
+        const P = MARKS.map((m, i) => { const p = proj(cam, [0, 2.75, 2 - i * 5.2]); const vis = p.z < 1 && p.y > 120 && p.y < 900; return { m, i, p, o: vis ? interpolate(p.y, [120, 260, 700, 900], [0, 1, 1, 0], clamp) : 0 }; });
+        let carry = 1; [...P].sort((x, y) => x.p.y - y.p.y).forEach((q) => { const raw = q.o, ss = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }; q.o = ss(0.5, 0.9, raw) * carry; carry *= 1 - ss(0.2, 0.5, raw); });
+        return P; })().map(({ m, i, p, o }) => {
         return <div key={m} style={{ position: "absolute", left: p.x, top: p.y, transform: `translate(-50%,-50%) scale(${Math.min(2.2, Math.max(0.4, 600 / Math.max(200, p.y - 0)))})`, opacity: o, fontFamily: i === 4 ? F.disp : F.bn, fontSize: 52, fontWeight: 800, color: i === 4 ? GOLD2 : "#dbe7ff", textShadow: "0 0 24px rgba(0,0,0,.8)" }}>{m}</div>; })}
       <Center top={760}><Kin f={f} at={LEAD} text="সারাজীবন আপনার শিক্ষার্থী" size={86} wide={118} color="#fff" glow="rgba(127,178,255,.7)" /></Center>
       <Center top={880}><Kin f={f} at={Math.round(len * 0.55)} text="আজ কিনুক, বা এক বছর পরে" font={F.serif} size={46} weight={400} color={GOLD2} /></Center>
