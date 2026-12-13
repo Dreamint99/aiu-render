@@ -61,8 +61,17 @@ const GRADES: Record<string, string> = {
   cool: "contrast(1.08) saturate(0.75) hue-rotate(-6deg) brightness(0.92)",
   bw: "grayscale(1) contrast(1.12) brightness(0.95)",
   night: "contrast(1.1) saturate(0.6) brightness(0.8)",
+  ir: "grayscale(1) contrast(1.12) brightness(1.02)",
+  film52: "contrast(1.08) saturate(0.7) sepia(0.22) brightness(0.95)",
   none: "none",
 };
+
+/** archive-film gate weave + exposure flicker (deterministic per frame) */
+export function weave(f: number, on?: boolean) {
+  if (!on) return { tf: "", fl: "" };
+  const n = (k: number) => Math.sin(f * k) * Math.sin(f * k * 0.37 + 1.3);
+  return { tf: `translate(${(n(1.7) * 1.4).toFixed(2)}px, ${(n(2.3) * 2.2).toFixed(2)}px)`, fl: ` brightness(${(1 + n(3.1) * 0.035).toFixed(3)})` };
+}
 
 // ---------------- shots ----------------
 const Photo: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => {
@@ -85,23 +94,157 @@ const Photo: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => {
       </AbsoluteFill>
     );
   }
-  const p = coverPlace(s.w!, s.h!, W, H, z, cx, cy);
+  const p = coverPlace(s.w!, s.h!, W, H, z, cx, cy), wv = weave(f, s.weave);
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
-      <Img src={A(id, s.src!)} style={{ position: "absolute", left: p.x, top: p.y, width: p.w, height: p.h, filter }} />
+      <Img src={A(id, s.src!)} style={{ position: "absolute", left: p.x, top: p.y, width: p.w, height: p.h, filter: filter + wv.fl, transform: wv.tf }} />
     </AbsoluteFill>
   );
 };
 
 const Clip: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => {
+  if (s.fit === "evidence") return <Evidence id={id} s={s} f={f} />;
   const len = s.dur + (s.ovl || 0), t = Math.min(1, Math.max(0, f / len));
   const [z, cx, cy] = kbAt(s.kb || [[1.0, 0.5, 0.5], [1.05, 0.5, 0.5]], t);
   const iw = s.w || 1920, ih = s.h || 1080, p = coverPlace(iw, ih, W, H, z, cx, cy);
-  const filter = GRADES[s.grade || "archive"] || s.grade;
+  const filter = GRADES[s.grade || "archive"] || s.grade, wv = weave(f, s.weave);
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
       <OffthreadVideo src={A(id, s.src!)} muted startFrom={Math.round((s.ss || 0) * FPS)} playbackRate={s.rate || 1}
-        style={{ position: "absolute", left: p.x, top: p.y, width: p.w, height: p.h, filter }} />
+        style={{ position: "absolute", left: p.x, top: p.y, width: p.w, height: p.h, filter: filter + wv.fl, transform: wv.tf }} />
+    </AbsoluteFill>
+  );
+};
+
+
+/** evidence monitor: the clip contained in a framed screen + a case-file sidebar (ev = {id, date, place, sensor, src, status}) */
+const Evidence: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => {
+  const len = s.dur + (s.ovl || 0), t = Math.min(1, Math.max(0, f / len));
+  const ev = s.ev || {}, bx = 110, by = 150, bw = 1220, bh = 686;
+  const iw = s.w || 1280, ih = s.h || 720, sc = Math.min(bw / iw, bh / ih) * (s.z || 1), vw = iw * sc, vh = ih * sc;
+  const push = 1 + 0.035 * io(t), filter = GRADES[s.grade || "ir"] || s.grade;
+  const rows: [string, string][] = [["FILE", ev.id], ["DATE", ev.date], ["LOCATION", ev.place], ["SENSOR", ev.sensor], ["SOURCE", ev.src]].filter((r) => r[1]) as [string, string][];
+  const sec = (s.tc0 || 0) + f / FPS, tc = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(Math.floor(sec % 60)).padStart(2, "0")}:${String(Math.floor((sec % 1) * 30)).padStart(2, "0")}`;
+  const br = (x: number, y: number, sx: number, sy: number) => <div style={{ position: "absolute", left: x, top: y, width: 34, height: 34, borderLeft: sx > 0 ? "2px solid rgba(232,176,75,0.8)" : undefined, borderRight: sx < 0 ? "2px solid rgba(232,176,75,0.8)" : undefined, borderTop: sy > 0 ? "2px solid rgba(232,176,75,0.8)" : undefined, borderBottom: sy < 0 ? "2px solid rgba(232,176,75,0.8)" : undefined, transform: `translate(${sx < 0 ? -34 : 0}px, ${sy < 0 ? -34 : 0}px)` }} />;
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 35% 45%, #15191d 0%, #0a0c0e 70%, #050607 100%)", overflow: "hidden" }}>
+      <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)", backgroundSize: "60px 60px" }} />
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "36% 50%" }}>
+        <div style={{ position: "absolute", left: bx, top: by, width: bw, height: bh, background: "#000", overflow: "hidden", boxShadow: "0 30px 90px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.08)" }}>
+          <OffthreadVideo src={A(id, s.src!)} muted startFrom={Math.round((s.ss || 0) * FPS)} playbackRate={s.rate || 1}
+            style={{ position: "absolute", left: (bw - vw) / 2, top: (bh - vh) / 2, width: vw, height: vh, filter }} />
+          <AbsoluteFill style={{ background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 3px)", mixBlendMode: "multiply" }} />
+          <div style={{ position: "absolute", left: 22, bottom: 18, fontFamily: MONO, fontSize: 20, color: "rgba(255,255,255,0.8)", letterSpacing: 2, textShadow: "0 1px 6px #000" }}>
+            <span style={{ color: RED, opacity: Math.floor(f / 15) % 2 ? 1 : 0.35 }}>●</span> PLAYBACK {tc}</div>
+        </div>
+        {br(bx - 14, by - 14, 1, 1)}{br(bx + bw + 14, by - 14, -1, 1)}{br(bx - 14, by + bh + 14, 1, -1)}{br(bx + bw + 14, by + bh + 14, -1, -1)}
+      </AbsoluteFill>
+      <div style={{ position: "absolute", left: 1400, top: 190, width: 420 }}>
+        <div style={{ fontFamily: SANS, fontSize: 15, letterSpacing: 6, color: AMBER, opacity: ramp(f, 4, 20) }}>PURSUE RECORD</div>
+        <div style={{ width: 46 * ramp(f, 6, 30), height: 2, background: AMBER, margin: "16px 0 26px" }} />
+        {rows.map(([k, v], i) => (
+          <div key={k} style={{ marginBottom: 22, opacity: ramp(f, 12 + i * 7, 28 + i * 7), transform: `translateY(${(1 - ramp(f, 12 + i * 7, 34 + i * 7)) * 10}px)` }}>
+            <div style={{ fontFamily: SANS, fontSize: 14, letterSpacing: 4, color: "rgba(243,239,230,0.45)", marginBottom: 6 }}>{k}</div>
+            <div style={{ fontFamily: k === "FILE" ? MONO : SANS, fontSize: k === "FILE" ? 26 : 25, color: "#f3efe6", lineHeight: 1.3 }}>{v}</div>
+          </div>))}
+        <div style={{ display: "inline-block", marginTop: 14, padding: "10px 18px", border: `2px solid ${AMBER}`, color: AMBER, fontFamily: MONO, fontSize: 22, letterSpacing: 5,
+          opacity: ramp(f, 12 + rows.length * 7 + 10, 12 + rows.length * 7 + 22), transform: `rotate(-2deg) scale(${1.25 - 0.25 * ramp(f, 12 + rows.length * 7 + 10, 12 + rows.length * 7 + 20, eo)})` }}>{ev.status || "UNRESOLVED"}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** archive audio player: waveform (peaks precomputed by usdoc_make from the sync audio), playhead, timed captions */
+const Tape: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
+  const peaks: number[] = s.peaks || [], L = s.len || 1, tt = (s.off || 0) + f / FPS, prog = Math.min(1, tt / L);
+  const n = peaks.length || 1, ww = 1480, x0 = (W - ww) / 2, bwid = ww / n;
+  const cap = (s.caps || []).find((c: [number, number, string]) => tt >= c[0] && tt < c[1]) as [number, number, string] | undefined;
+  const ca = cap ? Math.min(ramp(tt * FPS, cap[0] * FPS, cap[0] * FPS + 8), 1 - ramp(tt * FPS, cap[1] * FPS - 8, cap[1] * FPS)) : 0;
+  const sp = (fr: number) => Math.sin(fr * 0.06) * 360;
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #1a1714 0%, #0b0a09 75%)", overflow: "hidden" }}>
+      {[-1, 1].map((d) => <div key={d} style={{ position: "absolute", left: W / 2 + d * 300 - 120, top: 150, width: 240, height: 240, borderRadius: 999, border: "2px solid rgba(243,239,230,0.14)",
+        background: "radial-gradient(circle, #0b0a09 0 18%, rgba(243,239,230,0.06) 19% 21%, #14120f 22% 100%)", transform: `rotate(${sp(f) * (d > 0 ? 1.15 : 1)}deg)`, opacity: ramp(f, 0, 20) }}>
+        {[0, 120, 240].map((a) => <div key={a} style={{ position: "absolute", left: 117, top: 30, width: 6, height: 70, background: "rgba(243,239,230,0.16)", transformOrigin: "3px 90px", transform: `rotate(${a}deg)` }} />)}
+      </div>)}
+      <div style={{ position: "absolute", top: 430, left: 0, right: 0, textAlign: "center", fontFamily: MONO, fontSize: 22, letterSpacing: 4, color: AMBER, opacity: ramp(f, 4, 22) }}>{s.head}</div>
+      <div style={{ position: "absolute", top: 468, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontSize: 19, letterSpacing: 4, color: "rgba(243,239,230,0.55)", textTransform: "uppercase", opacity: ramp(f, 8, 26) }}>{s.sub}</div>
+      <div style={{ position: "absolute", left: x0, top: 540, width: ww, height: 120, opacity: ramp(f, 6, 24) }}>
+        {peaks.map((p, i) => { const h = 6 + p * 110, on = i / n <= prog;
+          return <div key={i} style={{ position: "absolute", left: i * bwid, top: 60 - h / 2, width: Math.max(1, bwid - 2), height: h, background: on ? AMBER : "rgba(243,239,230,0.22)", borderRadius: 2 }} />; })}
+        <div style={{ position: "absolute", left: prog * ww, top: -10, width: 2, height: 140, background: "#f3efe6" }} />
+      </div>
+      <div style={{ position: "absolute", left: 200, right: 200, top: 720, textAlign: "center", fontFamily: SERIF, fontStyle: "italic", fontSize: s.capSize || 50, lineHeight: 1.3, color: "#f3efe6", opacity: ca }}>
+        {cap && (cap as any)[3] ? <div style={{ fontFamily: SANS, fontStyle: "normal", fontSize: 18, letterSpacing: 5, color: AMBER, marginBottom: 14 }}>{(cap as any)[3]}</div> : null}
+        {cap ? <><span style={{ color: AMBER }}>“</span>{cap[2]}<span style={{ color: AMBER }}>”</span></> : null}</div>
+      {s.who ? <div style={{ position: "absolute", left: 0, right: 0, top: 900, textAlign: "center", fontFamily: SANS, fontSize: 20, letterSpacing: 5, color: "rgba(243,239,230,0.5)", textTransform: "uppercase", opacity: ramp(f, 20, 40) }}>{s.who}</div> : null}
+    </AbsoluteFill>
+  );
+};
+
+/** scrolling register of real file titles + a counter (rows: string[], n: total, hi: row index to light up) */
+const Ledger: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
+  const rows: string[] = s.rows || [], rh = 46, len = s.dur + (s.ovl || 0);
+  const y = 200 - f * (s.speed ?? 1.6), cnt = Math.round((s.n || rows.length) * ramp(f, 10, Math.min(len - 10, 150), io));
+  return (
+    <AbsoluteFill style={{ background: INK, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 140, right: 640, top: 0, bottom: 0, maskImage: "linear-gradient(transparent 0%, #000 22%, #000 78%, transparent 100%)", WebkitMaskImage: "linear-gradient(transparent 0%, #000 22%, #000 78%, transparent 100%)" }}>
+        {rows.map((r, i) => { const top = y + i * rh; if (top < -60 || top > H + 60) return null;
+          const on = i === s.hi && f > (s.hiAt || 0) * len;
+          return <div key={i} style={{ position: "absolute", left: 0, top, whiteSpace: "nowrap", fontFamily: MONO, fontSize: 21, letterSpacing: 1, color: on ? INK : "rgba(243,239,230,0.62)", background: on ? AMBER : "transparent", padding: "2px 10px" }}>{r}</div>; })}
+      </div>
+      <div style={{ position: "absolute", right: 150, top: 400, textAlign: "right" }}>
+        <div style={{ fontFamily: SERIF, fontSize: 150, fontWeight: 300, color: "#f3efe6", fontVariantNumeric: "tabular-nums" }}>{cnt.toLocaleString("en-US")}</div>
+        <div style={{ width: 80, height: 1, background: AMBER, margin: "18px 0 22px auto" }} />
+        <div style={{ fontFamily: SANS, fontSize: 24, letterSpacing: 4, color: "rgba(243,239,230,0.7)", textTransform: "uppercase" }}>{s.sub}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** a short public statement shown as text (post = {name, meta, text}) — no platform logo */
+const Post: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
+  const words = (s.text as string).split(" "), per = Math.max(1.2, Math.min(4, (s.dur * 0.6) / words.length));
+  return (
+    <AbsoluteFill style={{ background: INK, alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: 1240, padding: "56px 64px", background: "#12151a", border: "1px solid rgba(255,255,255,0.09)", boxShadow: "0 40px 100px rgba(0,0,0,0.6)", opacity: ramp(f, 0, 18), transform: `translateY(${(1 - ramp(f, 0, 30)) * 18}px) scale(${1 + 0.03 * io(Math.min(1, f / (s.dur || 1)))})` }}>
+        <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, color: "#f3efe6" }}>{s.name}</div>
+        <div style={{ fontFamily: SANS, fontSize: 19, color: "rgba(243,239,230,0.5)", marginTop: 6, letterSpacing: 1 }}>{s.meta}</div>
+        <div style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 1.42, color: "#f3efe6", marginTop: 34 }}>
+          {words.map((w, i) => <span key={i} style={{ opacity: 0.14 + 0.86 * ramp(f, 14 + i * per, 22 + i * per) }}>{w} </span>)}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+
+/** 1950s PPI radar scope: rotating sweep with phosphor trail, range rings, blips that glow when the sweep passes
+ *  blips: [{x, y (−1..1 from centre), at (0..1 of shot, appear), drift?: [dx, dy] per second}], marks: [{x, y, text}] */
+const Radar: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
+  const len = s.dur + (s.ovl || 0), R = 440, cx = W / 2, cy = H / 2 + 10, per = (s.period || 4) * FPS;
+  const ang = ((f % per) / per) * 360, z = 1 + 0.05 * io(Math.min(1, f / len));
+  const G = "120,255,150";
+  const glow = (bx: number, by: number) => { const a = (Math.atan2(by, bx) * 180) / Math.PI + 90; const d = (((ang - a) % 360) + 360) % 360; return Math.max(0.18, 1 - d / 300); };
+  return (
+    <AbsoluteFill style={{ background: "#020403", overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `scale(${z})` }}>
+        <div style={{ position: "absolute", left: cx - R - 30, top: cy - R - 30, width: 2 * R + 60, height: 2 * R + 60, borderRadius: 999, background: "radial-gradient(circle, #06140a 0%, #030805 70%, #010201 100%)", boxShadow: "0 0 0 10px #0b0d0c, 0 0 0 12px #1b1f1c, 0 0 120px rgba(60,255,120,0.06) inset" }} />
+        <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }}>
+          {[0.25, 0.5, 0.75, 1].map((r) => <circle key={r} cx={cx} cy={cy} r={R * r} fill="none" stroke={`rgba(${G},0.16)`} strokeWidth={1.2} />)}
+          <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} stroke={`rgba(${G},0.1)`} /><line x1={cx} y1={cy - R} x2={cx} y2={cy + R} stroke={`rgba(${G},0.1)`} />
+          {Array.from({ length: 72 }).map((_, i) => { const a = (i * 5 * Math.PI) / 180, l = i % 6 === 0 ? 18 : 8;
+            return <line key={i} x1={cx + Math.sin(a) * R} y1={cy - Math.cos(a) * R} x2={cx + Math.sin(a) * (R - l)} y2={cy - Math.cos(a) * (R - l)} stroke={`rgba(${G},0.35)`} strokeWidth={1} />; })}
+        </svg>
+        <div style={{ position: "absolute", left: cx - R, top: cy - R, width: 2 * R, height: 2 * R, borderRadius: 999,
+          background: `conic-gradient(from ${ang - 60}deg, rgba(${G},0) 0deg, rgba(${G},0.05) 40deg, rgba(${G},0.32) 59deg, rgba(${G},0.85) 60deg, rgba(${G},0) 60.5deg)`, mixBlendMode: "screen" }} />
+        {(s.marks || []).map((m: any, i: number) => <div key={"m" + i} style={{ position: "absolute", left: cx + m.x * R, top: cy + m.y * R, transform: "translate(-50%,-50%)", fontFamily: MONO, fontSize: 18, letterSpacing: 2, color: `rgba(${G},0.55)`, opacity: ramp(f, 10, 30) }}>
+          <span style={{ display: "inline-block", width: 7, height: 7, border: `1px solid rgba(${G},0.6)`, marginRight: 8 }} />{m.text}</div>)}
+        {(s.blips || []).map((b: any, i: number) => { const st = (b.at || 0) * len; if (f < st) return null;
+          const tt = (f - st) / FPS, bx = b.x + (b.drift ? b.drift[0] * tt : 0), by = b.y + (b.drift ? b.drift[1] * tt : 0), g = glow(bx, by) * ramp(f, st, st + 8);
+          return <div key={i} style={{ position: "absolute", left: cx + bx * R - 7, top: cy + by * R - 7, width: 14, height: 14, borderRadius: 99, background: `rgba(${G},${g})`, boxShadow: `0 0 ${18 * g}px rgba(${G},${g})` }} />; })}
+        <AbsoluteFill style={{ background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px)", mixBlendMode: "multiply" }} />
+      </AbsoluteFill>
+      {s.head ? <div style={{ position: "absolute", left: 110, top: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 4, color: "rgba(243,239,230,0.7)", opacity: ramp(f, 6, 24) }}>{s.head}</div> : null}
     </AbsoluteFill>
   );
 };
@@ -242,6 +385,11 @@ const ShotView: React.FC<{ id: string; s: Shot }> = ({ id, s }) => {
     case "type": return <Type s={s} f={f} />;
     case "timeline": return <Timeline s={s} f={f} />;
     case "end": return <End s={s} f={f} />;
+    case "tape": return <Tape s={s} f={f} />;
+    case "radar": return <Radar s={s} f={f} />;
+    case "ledger": return <Ledger s={s} f={f} />;
+    case "post": return <Post s={s} f={f} />;
+    case "brand": return <Brand s={s} f={f} />;
     default: return <AbsoluteFill style={{ background: "#000" }} />;
   }
 };
@@ -253,6 +401,9 @@ const Overlays: React.FC<{ s: Shot }> = ({ s }) => {
   const lab = ramp(f, 4, 20) * (1 - ramp(f, d - 10, d));
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {s.bars ? <>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 132 * ramp(f, 0, 24, io), background: "#000" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 132 * ramp(f, 0, 24, io), background: "#000" }} /></> : null}
       {s.lt ? (
         <div style={{ position: "absolute", left: 110, bottom: 120, opacity: ltA, transform: `translateX(${(1 - ramp(f, 14, 40)) * -20}px)` }}>
           <div style={{ width: 46, height: 2, background: AMBER, marginBottom: 16 }} />
@@ -298,6 +449,29 @@ function duckAt(duck: [number, number][], f: number) {
   return m;
 }
 
+
+/** Case Unsealed channel bug: small seal top-left, hidden on title, chapter cards and the end card */
+const BRAND_OFF = ["title", "card", "end", "brand"];
+const Bug: React.FC<{ film: Film }> = ({ film }) => {
+  const f = useCurrentFrame();
+  if ((film as any).brand === false) return null;
+  const cur = film.shots.find((s) => f >= s.from && f < s.from + s.dur);
+  const off = (fr: number) => { const c = film.shots.find((s) => fr >= s.from && fr < s.from + s.dur); return !c || BRAND_OFF.includes(c.k); };
+  let a = 1; for (let d = 1; d <= 15; d++) { if (off(f - d) || off(f + d)) { a = Math.min(a, (d - 1) / 15); } }
+  if (!cur || BRAND_OFF.includes(cur.k) || f < 90) return null;
+  return <Img src={staticFile("usdoc/_fx/brand_seal.png")} style={{ position: "absolute", left: 50, top: 42, width: 58, height: 58, opacity: 0.72 * a * ramp(f, 90, 120), filter: "drop-shadow(0 2px 8px rgba(0,0,0,0.8))" }} />;
+};
+/** brand sting / end card: the full Case Unsealed logo */
+const Brand: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
+  const len = s.dur, z = 1 + 0.04 * (f / len);
+  return (
+    <AbsoluteFill style={{ background: "#000", alignItems: "center", justifyContent: "center", opacity: ramp(f, 0, 24) * (1 - ramp(f, len - 30, len - 2, io)) }}>
+      <Img src={staticFile("usdoc/_fx/brand_logo.jpg")} style={{ width: 760, height: 760, transform: `scale(${z})` }} />
+      {s.sub ? <div style={{ position: "absolute", bottom: 70, fontFamily: SANS, fontSize: 22, letterSpacing: 8, color: "rgba(243,239,230,0.6)", textTransform: "uppercase", opacity: ramp(f, 30, 60) }}>{s.sub}</div> : null}
+    </AbsoluteFill>
+  );
+};
+
 export const UsDoc: React.FC<{ film: Film }> = ({ film }) => {
   loadFonts();
   const id = film.id;
@@ -315,6 +489,7 @@ export const UsDoc: React.FC<{ film: Film }> = ({ film }) => {
         );
       })}
       <Grain />
+      <Bug film={film} />
       {film.vo.map((v, i) => <Sequence key={"vo" + i} from={v.from} layout="none"><Audio src={A(id, v.src)} /></Sequence>)}
       {film.sync.map((v, i) => <Sequence key={"sy" + i} from={v.from} layout="none"><Audio src={A(id, v.src)} volume={v.vol ?? 1} /></Sequence>)}
       {film.music.map((m, i) => (
