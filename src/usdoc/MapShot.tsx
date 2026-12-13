@@ -32,6 +32,7 @@ function camAt(c: Cam[], t: number): Cam {
 export const MapShot: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => {
   const geoName = s.geo || "region";
   const geo = useGeo(id, geoName);
+  const water: any = useGeo(id, s.water || geoName) as any;
   const len = s.dur + (s.ovl || 0), t = Math.min(1, Math.max(0, f / len));
   const [clon, clat, ppd] = camAt(s.cam, t);
   const K = s.kx ?? 0.84;
@@ -85,6 +86,15 @@ export const MapShot: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f
             {k > 0 && k < 1 ? <circle cx={hx} cy={hy} r={6} fill="#fff" /> : null}
           </g>;
         })}
+        {s.water && water && water.lakes ? water.lakes.map((l: any, i: number) => {
+          const d = "M" + l.rings[0].map(([a, b]: number[]) => P(a, b).map((v) => v.toFixed(1)).join(",")).join("L") + "Z";
+          return <path key={"lk" + i} d={d} fill="#0d1a24" stroke={(s.hlw || []).includes(l.name) ? AMBER : "rgba(120,160,190,0.45)"} strokeWidth={1} />;
+        }) : null}
+        {s.water && water && water.lines ? water.lines.map((l: any, i: number) => {
+          const on = (s.hlw || []).includes(l.name);
+          const d = "M" + l.rings[0].map(([a, b]: number[]) => P(a, b).map((v) => v.toFixed(1)).join(",")).join("L");
+          return <path key={"rv" + i} d={d} fill="none" stroke={on ? AMBER : "rgba(110,150,185,0.55)"} strokeWidth={on ? 3 : 1.4} opacity={on ? 0.35 + 0.65 * ramp(f, 0, 30) : 1} strokeLinejoin="round" />;
+        }) : null}
         <rect width={W} height={H} fill="url(#vig)" />
       </svg>
       {(s.labels || []).map((l: any, i: number) => {

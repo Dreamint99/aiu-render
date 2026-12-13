@@ -4,6 +4,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { MapShot } from "./MapShot";
 import { Compound3D } from "./Compound3D";
+import { Jet3D } from "./Jet3D";
 
 export const FPS = 30, W = 1920, H = 1080;
 export const AMBER = "#E8B04B", RED = "#D9463B", INK = "#07090b", PAPER = "#efe9dc";
@@ -233,6 +234,7 @@ const ShotView: React.FC<{ id: string; s: Shot }> = ({ id, s }) => {
     case "doc": return <Doc id={id} s={s} f={f} />;
     case "map": return <MapShot id={id} s={s} f={f} />;
     case "compound": return <Compound3D id={id} s={s} f={f} />;
+    case "jet": return <Jet3D id={id} s={s} f={f} />;
     case "card": return <Card s={s} f={f} />;
     case "title": return <Title s={s} f={f} />;
     case "stat": return <Stat s={s} f={f} />;
