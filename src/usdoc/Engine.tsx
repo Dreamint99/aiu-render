@@ -398,7 +398,7 @@ const ShotView: React.FC<{ id: string; s: Shot }> = ({ id, s }) => {
 const Overlays: React.FC<{ s: Shot }> = ({ s }) => {
   const f = useCurrentFrame(), d = s.dur;
   const ltA = ramp(f, 14, 32) * (1 - ramp(f, Math.min(d - 8, 150), Math.min(d, 168)));
-  const lab = ramp(f, 4, 20) * (1 - ramp(f, d - 10, d));
+  const lab = s.steady ? 1 : ramp(f, 4, 20) * (1 - ramp(f, d - 10, d));
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       {s.bars ? <>
