@@ -410,3 +410,336 @@ export const BeakersScene: React.FC<{ f: number; good: number; bad: number; show
     </>
   );
 };
+
+/* =====================================================================================
+   v2 (2026-12-14, full course): bench of tools, cold-process pot → mould, oil infusion in a water bath,
+   emulsion (with / without emulsifier), pH strip test, curing rack, two-phase cream making, product line-up,
+   amber dropper bottles, cream jar.
+   ===================================================================================== */
+const wood = (c = "#C9A77C") => M(c, { roughness: 0.75, clearcoat: 0.1 });
+const steelM = () => new THREE.MeshPhysicalMaterial({ color: "#D9DDE4", metalness: 1, roughness: 0.2, side: THREE.DoubleSide });
+export const PH_COLS = ["#E5484D", "#EC5F45", "#F2994A", "#F2B34A", "#F2C94C", "#C9D65A", "#8FD16B", "#6FCF97", "#3FB8AF", "#2F9BD6", "#3F7FD8", "#5B5BD6", "#7347D4", "#8A3FD1", "#6E2FA8"];
+export const phColor = (ph: number) => PH_COLS[Math.max(0, Math.min(14, Math.round(ph)))];
+
+/* amber dropper bottle */
+const AMB = [[0, 0], [1.25, 0], [1.35, 0.15], [1.35, 3.6], [1.05, 4.3], [0.5, 4.6], [0.5, 5.1], [0, 5.1]].map(([x, y]) => new THREE.Vector2(x, y));
+const AMBL = (k: number) => [[0, 0.1], [1.22, 0.1], [1.25, 0.25], [1.25, 0.25 + 3.2 * k], [0, 0.25 + 3.2 * k]].map(([x, y]) => new THREE.Vector2(x, y));
+export const AmberBottle: React.FC<{ pos?: V3; rot?: [number, number, number]; s?: number; fill?: number; oil?: string }> = ({ pos = [0, 0, 0], rot = [0, 0, 0], s = 1, fill = 0.85, oil = "#E7B43A" }) => {
+  const g = useMemo(() => new THREE.LatheGeometry(AMB, 48), []);
+  const l = useMemo(() => new THREE.LatheGeometry(AMBL(Math.max(0.02, fill)), 40), [Math.round(fill * 40)]); // eslint-disable-line
+  const am = useM("amb", () => new THREE.MeshPhysicalMaterial({ color: "#9A4A12", roughness: 0.08, transmission: 0, transparent: true, opacity: 0.62, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }));
+  const lm = useM("ambl" + oil, () => M(oil, { roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.9 }));
+  return (
+    <group position={pos} rotation={rot} scale={s}>
+      {fill > 0.02 && <mesh geometry={l} material={lm} renderOrder={-1} />}
+      <mesh geometry={g} material={am} castShadow />
+      <mesh position={[0, 5.35, 0]}><cylinderGeometry args={[0.62, 0.62, 0.55, 28]} /><meshPhysicalMaterial color="#14151B" roughness={0.35} /></mesh>
+      <mesh position={[0, 6.2, 0]}><capsuleGeometry args={[0.42, 0.9, 6, 16]} /><meshPhysicalMaterial color="#1E1F26" roughness={0.6} /></mesh>
+    </group>
+  );
+};
+
+/* cream jar (open) with a swirl */
+export const CreamJar: React.FC<{ pos?: V3; s?: number; cream?: string; f?: number; scoop?: number }> = ({ pos = [0, 0, 0], s = 1, cream = "#F3E6D2", f = 0, scoop = 0 }) => {
+  const g = useMemo(() => new THREE.LatheGeometry(JAR, 56), []);
+  const gm = useM("jar2", () => glassM(0.24));
+  const cm = useM("cr" + cream, () => M(cream === "#F3E6D2" ? "#EFDDBF" : cream, { roughness: 0.45, clearcoat: 0.35, sheen: 0.5 }));
+  return (
+    <group position={pos} scale={s}>
+      <mesh position={[0, 1.6, 0]} material={cm}><cylinderGeometry args={[2.28, 2.28, 3.0, 48]} /></mesh>
+      {Array.from({ length: 3 }, (_, i) => <mesh key={i} position={[0, 3.15 + i * 0.28, 0]} rotation={[Math.PI / 2, 0, f * 0.01 + i]} material={cm}><torusGeometry args={[1.6 - i * 0.5, 0.32 - i * 0.06, 12, 40]} /></mesh>)}
+      <mesh geometry={g} material={gm} />
+      <mesh position={[3.4, 0.35, -2.6]} rotation={[0.1, 0.4, 0.15]}><cylinderGeometry args={[2.6, 2.6, 0.7, 48]} /><meshPhysicalMaterial color="#14151B" roughness={0.3} clearcoat={0.7} /></mesh>
+      {scoop > 0.01 && <group position={[-1.2 - scoop * 0.6, 3.4 + scoop * 2.6, 0.4]} rotation={[0, 0, 0.5]}>
+        <mesh><boxGeometry args={[0.6, 4.2, 0.12]} /><meshPhysicalMaterial color="#E9EEF6" roughness={0.3} /></mesh>
+        <mesh position={[0, -2.1, 0.15]} material={cm}><sphereGeometry args={[0.6, 20, 14]} /></mesh>
+      </group>}
+    </group>
+  );
+};
+
+/* ---------- BENCH: 7 tools, numbered in this order ---------- */
+export const BENCH: V3[] = [[-9, 3.2, 1.5], [-3.6, 6.0, -1.2], [1.4, 10.5, -2], [5.2, 7.6, -0.6], [9.2, 3.0, 1.6], [-6.4, 2.6, 5.2], [4.2, 2.8, 5.0]];
+export const BenchScene: React.FC<{ f: number; items: { at: number }[] }> = ({ f, items }) => {
+  const st = useM("st2", steelM), wm = useM("wd", () => wood("#D8BE97"));
+  const pop = (i: number) => (items[i] ? 0.001 + ramp(f, items[i].at - 6, items[i].at + 18, out) : 1);
+  return (
+    <group rotation={[0, Math.sin(f / 200) * 0.12, 0]}>
+      <mesh position={[0, -0.25, 1.5]} material={wm} receiveShadow><boxGeometry args={[26, 0.5, 12]} /></mesh>
+      {/* 1 scale */}
+      <group position={[-9, 0, 1.5]} scale={pop(0)}>
+        <mesh position={[0, 0.45, 0]} castShadow><boxGeometry args={[5, 0.9, 4.2]} /><meshPhysicalMaterial color="#14151B" roughness={0.35} clearcoat={0.6} /></mesh>
+        <mesh position={[0, 0.98, -0.3]}><boxGeometry args={[4.2, 0.12, 3.2]} /><meshPhysicalMaterial color="#C7CCD4" metalness={0.9} roughness={0.25} /></mesh>
+        <mesh position={[0, 0.5, 2.11]}><planeGeometry args={[2.6, 0.5]} /><meshBasicMaterial color="#0E2A1C" /></mesh>
+      </group>
+      {/* 2 stainless / PP jug */}
+      <group position={[-3.6, 0, -1.2]} scale={pop(1)}>
+        <mesh position={[0, 2.6, 0]} material={st} castShadow><cylinderGeometry args={[2.2, 1.9, 5.2, 48, 1, true]} /></mesh>
+        <mesh position={[0, 0.05, 0]} material={st}><cylinderGeometry args={[1.9, 1.9, 0.1, 48]} /></mesh>
+        <mesh position={[2.5, 3.2, 0]} rotation={[0, 0, Math.PI / 2]} material={st}><torusGeometry args={[1.1, 0.18, 10, 24, Math.PI]} /></mesh>
+      </group>
+      {/* 3 stick blender */}
+      <group position={[1.4, 0, -2]} scale={pop(2)} rotation={[0, 0, 0.12]}>
+        <mesh position={[0, 0.7, 0]} material={st}><sphereGeometry args={[1.0, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
+        <mesh position={[0, 3.6, 0]} material={st}><cylinderGeometry args={[0.3, 0.3, 5.4, 20]} /></mesh>
+        <mesh position={[0, 8.3, 0]} castShadow><capsuleGeometry args={[0.85, 3.6, 8, 24]} /><meshPhysicalMaterial color="#F4F4F7" roughness={0.3} clearcoat={0.8} /></mesh>
+        <mesh position={[0, 9.2, 0.82]}><boxGeometry args={[0.5, 1.0, 0.1]} /><meshPhysicalMaterial color="#FF5A1F" roughness={0.4} /></mesh>
+      </group>
+      {/* 4 thermometer */}
+      <group position={[5.2, 0.3, -0.6]} rotation={[0, 0, -0.35]} scale={pop(3)}>
+        <mesh position={[0, 3.6, 0]}><cylinderGeometry args={[0.16, 0.16, 7, 14]} /><meshPhysicalMaterial color="#E9EEF6" roughness={0.1} transparent opacity={0.7} /></mesh>
+        <mesh position={[0, 0.3, 0]}><sphereGeometry args={[0.3, 16, 12]} /><meshPhysicalMaterial color="#E5484D" roughness={0.2} /></mesh>
+        <mesh position={[0, 7.4, 0]}><cylinderGeometry args={[0.5, 0.5, 0.9, 20]} /><meshPhysicalMaterial color="#14151B" /></mesh>
+      </group>
+      {/* 5 pH strips */}
+      <group position={[9.2, 0, 1.6]} scale={pop(4)}>
+        <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[2.4, 1.8, 1.4]} /><meshPhysicalMaterial color="#F4F4F7" roughness={0.5} /></mesh>
+        <mesh position={[0, 1.7, 0.72]}><planeGeometry args={[2.0, 0.2]} /><meshBasicMaterial color="#FF5A1F" /></mesh>
+        {[0, 1, 2].map((i) => <group key={i} position={[-0.6 + i * 0.6, 2.3 + i * 0.25, 0]} rotation={[0, 0, -0.2 + i * 0.2]}>
+          <mesh><boxGeometry args={[0.28, 2.6, 0.04]} /><meshStandardMaterial color="#ffffff" /></mesh>
+          {[0, 1, 2, 3].map((j) => <mesh key={j} position={[0, 0.8 + j * 0.32, 0.03]}><boxGeometry args={[0.26, 0.24, 0.02]} /><meshStandardMaterial color={PH_COLS[(i * 4 + j * 3 + 3) % 15]} /></mesh>)}
+        </group>)}
+      </group>
+      {/* 6 goggles + gloves */}
+      <group position={[-6.4, 0, 5.2]} scale={pop(5)}>
+        <mesh position={[-0.9, 0.9, 0]} rotation={[0, 0, 0]}><sphereGeometry args={[0.95, 24, 16]} /><meshPhysicalMaterial color="#BFE3F2" roughness={0.05} transparent opacity={0.55} clearcoat={1} /></mesh>
+        <mesh position={[0.9, 0.9, 0]}><sphereGeometry args={[0.95, 24, 16]} /><meshPhysicalMaterial color="#BFE3F2" roughness={0.05} transparent opacity={0.55} clearcoat={1} /></mesh>
+        <mesh position={[0, 0.9, -0.2]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[2.0, 0.16, 10, 40, Math.PI]} /><meshPhysicalMaterial color="#14151B" /></mesh>
+        <group position={[3.4, 0.25, 0.4]} rotation={[-Math.PI / 2, 0, 0.3]}>
+          <mesh><boxGeometry args={[1.9, 2.2, 0.5]} /><meshPhysicalMaterial color="#5B5BD6" roughness={0.6} /></mesh>
+          {[-0.7, -0.23, 0.23, 0.7].map((x, i) => <mesh key={i} position={[x, 1.85, 0]}><capsuleGeometry args={[0.22, 1.1, 4, 10]} /><meshPhysicalMaterial color="#5B5BD6" roughness={0.6} /></mesh>)}
+          <mesh position={[-1.25, 0.3, 0]} rotation={[0, 0, 0.9]}><capsuleGeometry args={[0.24, 0.9, 4, 10]} /><meshPhysicalMaterial color="#5B5BD6" roughness={0.6} /></mesh>
+        </group>
+      </group>
+      {/* 7 silicone loaf mould */}
+      <group position={[4.2, 0, 5.0]} scale={pop(6)}>
+        <mesh position={[0, 0.9, 0]} castShadow><boxGeometry args={[6, 1.8, 2.6]} /><meshPhysicalMaterial color="#F28C6B" roughness={0.7} /></mesh>
+        <mesh position={[0, 1.55, 0]}><boxGeometry args={[5.4, 0.6, 2.0]} /><meshPhysicalMaterial color="#C9634A" roughness={0.8} /></mesh>
+      </group>
+    </group>
+  );
+};
+
+/* ---------- POT: oils + lye solution, stick blender to trace, pour into a mould ---------- */
+export const POT = { pot: [-3.5, 6.2, 0] as V3, blender: [-2.8, 11.2, 0] as V3, mould: [6.2, 3.4, 0] as V3 };
+export const PotScene: React.FC<{ f: number; blend: number; trace: number; pour: number; batter?: string }> = ({ f, blend, trace, pour, batter = "#F1E4C8" }) => {
+  const st = useM("st3", steelM);
+  const kb = ramp(f, blend - 20, blend + 10, out), kt = ramp(f, blend + 10, trace + 20), kp = ramp(f, pour, pour + 30, out), fill = ramp(f, pour + 25, pour + 120);
+  const blending = f > blend && f < trace + 40;
+  const col = new THREE.Color("#E9C46A").lerp(new THREE.Color(batter), kt);
+  const bm = useM("bat", () => M("#E9C46A", { roughness: 0.35, clearcoat: 0.5, transparent: true }));
+  (bm as any).color = col; (bm as any).opacity = 0.82 + 0.18 * kt;
+  const lvl = 3.2 * (1 - 0.55 * fill);
+  return (
+    <>
+      <group position={[-3.5, 0, 0]} rotation={[0, 0, kp * -0.55 * (1 - ramp(f, pour + 130, pour + 160))]}>
+        <mesh position={[0, 2.6, 0]} material={st} castShadow><cylinderGeometry args={[3.2, 3.0, 5.2, 56, 1, true]} /></mesh>
+        <mesh position={[0, 0.05, 0]} material={st}><cylinderGeometry args={[3.0, 3.0, 0.1, 56]} /></mesh>
+        <mesh position={[0, 0.1 + lvl / 2, 0]} material={bm}><cylinderGeometry args={[3.08, 3.0, lvl, 56]} /></mesh>
+        {kt > 0.5 && [0, 1, 2].map((i) => <mesh key={i} position={[Math.sin(i * 2.1) * 1.2, 0.18 + lvl, Math.cos(i * 2.1) * 1.0]} rotation={[Math.PI / 2, 0, i]} material={bm}><torusGeometry args={[0.6 + i * 0.35, 0.09 * (kt - 0.5) * 2, 8, 30]} /></mesh>)}
+      </group>
+      {kb > 0.01 && fill < 0.05 && <group position={[-2.8 + (blending ? Math.sin(f / 4) * 0.25 : 0), 13 - kb * 9.5 + (1 - ramp(f, trace + 20, trace + 50)) * 0 + ramp(f, trace + 20, trace + 50) * 9, 0]}>
+        <mesh position={[0, 0.7, 0]} material={st}><sphereGeometry args={[0.9, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
+        <mesh position={[0, 3.4, 0]} material={st}><cylinderGeometry args={[0.26, 0.26, 5, 18]} /></mesh>
+        <mesh position={[0, 7.6, 0]}><capsuleGeometry args={[0.8, 3.2, 8, 24]} /><meshPhysicalMaterial color="#F4F4F7" roughness={0.3} clearcoat={0.8} /></mesh>
+      </group>}
+      {kp > 0.3 && f < pour + 130 && <mesh position={[1.4, 4.8, 0]} rotation={[0, 0, -0.5]}><cylinderGeometry args={[0.28, 0.42, 3.4, 14]} /><meshPhysicalMaterial color={batter} roughness={0.35} /></mesh>}
+      <group position={[6.2, 0, 0]}>
+        <mesh position={[0, 1.3, 0]} castShadow><boxGeometry args={[7, 2.6, 3.4]} /><meshPhysicalMaterial color="#F28C6B" roughness={0.7} transparent opacity={0.92} /></mesh>
+        <mesh position={[0, 2.62, 0]}><boxGeometry args={[6.3, 0.04, 2.7]} /><meshPhysicalMaterial color="#B85A43" roughness={0.8} /></mesh>
+        {fill > 0.01 && <mesh position={[0, 2.64, 0]}><boxGeometry args={[6.2, 0.06, 2.6]} /><meshPhysicalMaterial color={batter} roughness={0.4} transparent opacity={Math.min(1, fill * 1.5)} /></mesh>}
+      </group>
+    </>
+  );
+};
+
+/* ---------- INFUSE: herbs in oil, jar in a water bath, then into amber bottles ---------- */
+export const INF = { bath: [-3, 2.4, 3.6] as V3, jar: [-3, 8.6, 0] as V3, bottles: [6.4, 7.6, 0] as V3 };
+export const InfuseScene: React.FC<{ f: number; heat: number; bottle: number; herb?: string; oil?: string }> = ({ f, heat, bottle, herb = "#4E7A3A", oil = "#E7B43A" }) => {
+  const st = useM("st4", steelM), gm = useM("ijar", () => glassM(0.22));
+  const wat = useM("iw", () => M("#9ED8F5", { roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.5, depthWrite: false }));
+  const om = useM("io" + oil, () => M(oil, { roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.8, depthWrite: false }));
+  const hm = useM("ih" + herb, () => M(herb, { roughness: 0.6, side: THREE.DoubleSide }));
+  const steam = useM("ist", () => new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.3, depthWrite: false }));
+  const hk = ramp(f, heat, heat + 60), bk = ramp(f, bottle, bottle + 70);
+  const g = useMemo(() => new THREE.LatheGeometry(JAR.map((p) => new THREE.Vector2(p.x * 0.9, p.y * 1.5)), 48), []);
+  return (
+    <>
+      <group position={[-3, 0, 0]}>
+        <mesh position={[0, 2.3, 0]} material={st} castShadow><cylinderGeometry args={[4.4, 4.1, 4.6, 56, 1, true]} /></mesh>
+        <mesh position={[0, 0.05, 0]} material={st}><cylinderGeometry args={[4.1, 4.1, 0.1, 56]} /></mesh>
+        <mesh position={[0, 1.7, 0]} material={wat}><cylinderGeometry args={[4.3, 4.05, 3.3, 56]} /></mesh>
+        <mesh position={[5.0, 3.9, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.3, 0.3, 3.2, 14]} /><meshPhysicalMaterial color="#14151B" roughness={0.4} /></mesh>
+        <group position={[0, 0.6, 0]}>
+          <mesh position={[0, 2.6, 0]} material={om}><cylinderGeometry args={[1.95, 1.95, 4.6, 40]} /></mesh>
+          <mesh geometry={g} material={gm} />
+          {Array.from({ length: 16 }, (_, i) => {
+            const a = rnd(i) * Math.PI * 2 + f * (0.004 + 0.006 * hk), r = 0.4 + rnd(i, 2) * 1.3, y = 0.8 + rnd(i, 3) * 3.6 + Math.sin(f / 50 + i) * 0.15 * hk;
+            return <mesh key={i} position={[Math.cos(a) * r, y, Math.sin(a) * r]} rotation={[rnd(i, 4) * 3, a, rnd(i, 5) * 3]} scale={[1, 0.18, 0.55]} material={hm}><sphereGeometry args={[0.5, 12, 8]} /></mesh>;
+          })}
+        </group>
+        {Array.from({ length: 14 }, (_, i) => {
+          const k = f - heat - i * 10; if (k < 0) return null; const kk = (k % 150) / 150;
+          return <mesh key={"s" + i} position={[(rnd(i, 6) - 0.5) * 6 + Math.sin(kk * 6 + i) * 0.5, 4.8 + kk * 6, (rnd(i, 7) - 0.5) * 3]} scale={(0.4 + kk * 1.2) * hk} material={steam}><sphereGeometry args={[0.55, 12, 9]} /></mesh>;
+        })}
+      </group>
+      {bk > 0.01 && [0, 1].map((i) => <AmberBottle key={i} pos={[5.4 + i * 3.0, 0, i ? 0.8 : -0.6]} s={0.001 + ramp(f, bottle + i * 15, bottle + i * 15 + 25, out) * 1.1} fill={ramp(f, bottle + 30 + i * 15, bottle + 90 + i * 15) * 0.85} oil={oil} />)}
+    </>
+  );
+};
+
+/* ---------- EMULSION: left = oil + water only (separates), right = with emulsifier (turns into cream) ---------- */
+export const EMU = { left: [-4.6, 8.4, 0] as V3, right: [4.6, 8.4, 0] as V3 };
+export const EmulsionScene: React.FC<{ f: number; shake: number; emul: number; cream?: string }> = ({ f, shake, emul, cream = "#F6F0E6" }) => {
+  const g = useMemo(() => new THREE.LatheGeometry(BEAK, 56), []);
+  const gm = useM("ebk", () => glassM(0.2));
+  const wat = useM("ew", () => M("#9ED8F5", { roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.55, depthWrite: false }));
+  const oil = useM("eo", () => M("#F2C14E", { roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.85, depthWrite: false }));
+  const drop = useM("ed", () => M("#F2C14E", { roughness: 0.1, clearcoat: 1 }));
+  const em = useM("eh", () => M("#4DB6E8", { roughness: 0.2, clearcoat: 1 }));
+  const ks = ramp(f, shake, shake + 40), sep = ramp(f, shake + 80, shake + 200), ke = ramp(f, emul, emul + 40), kc = ramp(f, emul + 40, emul + 130);
+  const crM = useM("ecr", () => M(cream, { roughness: 0.4, clearcoat: 0.4, transparent: true }));
+  (crM as any).opacity = kc;
+  const wob = (s: number) => (f > shake && f < shake + 80 ? Math.sin(f / 2.2 + s) * 0.12 : 0);
+  const mix = ks * (1 - sep); // left: mixed then separated again
+  return (
+    <>
+      {[0, 1].map((side) => {
+        const right = side === 1, m = right ? Math.max(ks, 0) : mix;
+        return (
+          <group key={side} position={[right ? 4.6 : -4.6, 0, 0]} rotation={[0, 0, wob(side)]}>
+            {(!right || kc < 0.98) && <mesh position={[0, 1.5 + (right ? 0 : 0), 0]} material={wat}><cylinderGeometry args={[2.55, 2.55, 2.8, 48]} /></mesh>}
+            {(!right || kc < 0.98) && (1 - m) > 0.02 && <mesh position={[0, 3.3, 0]} material={oil} scale={[1, Math.max(0.02, 1 - m), 1]}><cylinderGeometry args={[2.55, 2.55, 1.0, 48]} /></mesh>}
+            {Array.from({ length: 26 }, (_, i) => {
+              const a = rnd(i + side * 50) * Math.PI * 2, r = Math.sqrt(rnd(i, 2)) * 2.1, y = 0.5 + rnd(i, 3) * 3.4 + Math.sin(f / 30 + i) * 0.1;
+              const s = m * (right ? lerp(0.34, 0.16, ke) : 0.42 * (0.6 + rnd(i, 4)));
+              return s > 0.02 ? <mesh key={i} position={[Math.cos(a) * r, y, Math.sin(a) * r]} scale={s} material={drop}><sphereGeometry args={[1, 14, 10]} /></mesh> : null;
+            })}
+            {right && ke > 0.01 && kc < 0.95 && Array.from({ length: 18 }, (_, i) => {
+              const a = rnd(i, 8) * Math.PI * 2, r = Math.sqrt(rnd(i, 9)) * 2.0;
+              const y = lerp(9, 0.8 + rnd(i, 10) * 3.2, ramp(f, emul + i * 2, emul + 30 + i * 2, out));
+              return <mesh key={"e" + i} position={[Math.cos(a) * r, y, Math.sin(a) * r]} material={em}><sphereGeometry args={[0.2, 10, 8]} /></mesh>;
+            })}
+            {right && kc > 0.01 && <mesh position={[0, 2.05, 0]} material={crM}><cylinderGeometry args={[2.58, 2.58, 3.9, 48]} /></mesh>}
+            <mesh geometry={g} material={gm} />
+          </group>
+        );
+      })}
+    </>
+  );
+};
+
+/* ---------- STRIP: dip a pH strip, read the colour on the chart ---------- */
+export const chartPos = (v: number): V3 => [lerp(-1, 11.6, v / 14), 8.2, -2];
+export const StripScene: React.FC<{ f: number; dip: number; read: number; ph: number; liquid?: string }> = ({ f, dip, read, ph, liquid = "#8CC9E8" }) => {
+  const g = useMemo(() => new THREE.LatheGeometry(BEAK, 56), []);
+  const gm = useM("sbk", () => glassM(0.2));
+  const lm = useM("sl" + liquid, () => M(liquid, { roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.85 }));
+  const kd = ramp(f, dip, dip + 25, out), ku = ramp(f, dip + 45, dip + 70, out), kr = ramp(f, read, read + 40, out);
+  const col = new THREE.Color("#F2E6A6").lerp(new THREE.Color(phColor(ph)), ramp(f, dip + 30, dip + 60));
+  const pad = useM("pad", () => new THREE.MeshStandardMaterial({ color: "#F2E6A6" })); (pad as any).color = col;
+  const base = new THREE.Vector3(-5, 11 - 6 * kd + 6 * ku, 0), tgt = new THREE.Vector3(...chartPos(ph)).add(new THREE.Vector3(0, -1.25, 1.0));
+  const sp = base.lerp(tgt, kr);
+  return (
+    <>
+      <group position={[-5, 0, 0]}>
+        <mesh position={[0, 2.0, 0]} material={lm}><cylinderGeometry args={[2.55, 2.55, 3.8, 48]} /></mesh>
+        <mesh geometry={g} material={gm} />
+      </group>
+      <group position={sp.toArray() as V3} rotation={[0, 0, Math.PI * kr]}>
+        <mesh position={[0, 2.2, 0]}><boxGeometry args={[0.55, 5.2, 0.05]} /><meshStandardMaterial color="#ffffff" /></mesh>
+        <mesh position={[0, 0.0, 0.05]} material={pad}><boxGeometry args={[0.52, 0.6, 0.04]} /></mesh>
+      </group>
+      <group>
+        {PH_COLS.map((c, i) => { const p = chartPos(i); return <mesh key={i} position={p}><boxGeometry args={[0.78, 1.1, 0.25]} /><meshStandardMaterial color={c} roughness={0.5} /></mesh>; })}
+        <mesh position={[5.3, 8.2, -2.3]}><boxGeometry args={[13.6, 1.8, 0.2]} /><meshStandardMaterial color="#ffffff" roughness={0.6} /></mesh>
+      </group>
+    </>
+  );
+};
+
+/* ---------- RACK: bars curing on a wooden rack ---------- */
+export const RackScene: React.FC<{ f: number; from: number; to: number; color?: string }> = ({ f, from, to, color = "#F4E7D0" }) => {
+  const geo = useMemo(() => new RoundedBoxGeometry(3.0, 1.2, 2.0, 4, 0.3), []);
+  const wm = useM("rk", () => wood("#B98B5A"));
+  const k = ramp(f, from, to);
+  const bm = useM("rb" + color, () => M(color, { roughness: 0.3, clearcoat: 0.6, sheen: 0.4 })); (bm as any).roughness = 0.3 + 0.5 * k; (bm as any).clearcoat = 0.6 * (1 - k);
+  return (
+    <group rotation={[0, -0.25 + Math.sin(f / 180) * 0.08, 0]}>
+      {[0, 1].map((r) => <group key={r} position={[0, r * 4.2, -r * 1.2]}>
+        {[-1.6, 0, 1.6].map((z, i) => <mesh key={i} position={[0, 0, z]} material={wm} castShadow><boxGeometry args={[18, 0.3, 0.6]} /></mesh>)}
+        {Array.from({ length: 5 }, (_, i) => <mesh key={i} geometry={geo} material={bm} position={[-7 + i * 3.5, 0.75, 0]} scale={[1 - 0.04 * k, 1 - 0.05 * k, 1 - 0.04 * k]} castShadow />)}
+      </group>)}
+      {[-8.8, 8.8].map((x, i) => <mesh key={i} position={[x, 2.2, -0.6]} material={wm}><boxGeometry args={[0.5, 6.4, 4.4]} /></mesh>)}
+    </group>
+  );
+};
+
+/* ---------- PHASES: water phase + oil phase heated, combined, blended into a cream ---------- */
+export const PHA = { water: [-5, 8.6, 0] as V3, oil: [5, 8.6, 0] as V3, cream: [0, 9.4, 0] as V3 };
+export const PhasesScene: React.FC<{ f: number; heat: number; join: number; blend: number; cream?: string }> = ({ f, heat, join, blend, cream = "#F6F0E6" }) => {
+  const g = useMemo(() => new THREE.LatheGeometry(BEAK, 56), []);
+  const gm = useM("pbk", () => glassM(0.2));
+  const wat = useM("pw", () => M("#BFE3F2", { roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.6, depthWrite: false }));
+  const oil = useM("po", () => M("#F2D27A", { roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.85, depthWrite: false }));
+  const wax = useM("pwx", () => M("#FFFDF5", { roughness: 0.5 }));
+  const cr = useM("pcr" + cream, () => M(cream, { roughness: 0.4, clearcoat: 0.4, sheen: 0.4 }));
+  const hot = useM("hp", () => M("#2A2C36", { roughness: 0.4, clearcoat: 0.6 }));
+  const glow = useM("hg", () => new THREE.MeshBasicMaterial({ color: "#FF5A1F", transparent: true, opacity: 0.6 }));
+  const kh = ramp(f, heat, heat + 70), melt = ramp(f, heat + 20, heat + 110), kj = ramp(f, join, join + 50, out), kb = ramp(f, blend, blend + 90);
+  const tilt = kj * (1 - ramp(f, join + 70, join + 100)), back = ramp(f, join + 90, join + 140);
+  return (
+    <>
+      {[-5, 5].map((x, i) => <group key={i} position={[x, -0.6, 0]}>
+        <mesh position={[0, 0.3, 0]} material={hot}><boxGeometry args={[6.6, 0.6, 6.6]} /></mesh>
+        <mesh position={[0, 0.62, 0]} rotation={[-Math.PI / 2, 0, 0]} material={glow} scale={kh}><ringGeometry args={[1.6, 2.4, 40]} /></mesh>
+      </group>)}
+      {/* water phase (receives) */}
+      <group position={[-5 + kj * 3.5, 0.1, 0]}>
+        <mesh position={[0, 1.6 + kj * 0.4, 0]} material={kb > 0.4 ? cr : wat}><cylinderGeometry args={[2.55, 2.55, 3.0 + kj * 0.9, 48]} /></mesh>
+        <mesh geometry={g} material={gm} />
+      </group>
+      {/* oil phase (pours) */}
+      <group position={[5 - kj * 3.2 * (1 - back), 0.1 + kj * 4.5 * (1 - back), 0]} rotation={[0, 0, tilt * 1.7]}>
+        {(1 - kj) > 0.03 && <mesh position={[0, 1.0, 0]} material={oil} scale={[1, Math.max(0.05, 1 - kj), 1]}><cylinderGeometry args={[2.55, 2.55, 1.8, 48]} /></mesh>}
+        {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[(rnd(i) - 0.5) * 3.4, 0.4 + rnd(i, 2) * 1.2, (rnd(i, 3) - 0.5) * 3.4]} scale={0.001 + (1 - melt)} material={wax}><sphereGeometry args={[0.32, 10, 8]} /></mesh>)}
+        <mesh geometry={g} material={gm} />
+      </group>
+      {kb > 0.01 && kb < 0.98 && <group position={[-1.5 + Math.sin(f / 4) * 0.2, 4 + 0 * kb, 0]}>
+        <mesh position={[0, 0.7, 0]}><sphereGeometry args={[0.8, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshPhysicalMaterial color="#D9DDE4" metalness={1} roughness={0.2} side={THREE.DoubleSide} /></mesh>
+        <mesh position={[0, 3.3, 0]}><cylinderGeometry args={[0.24, 0.24, 5, 16]} /><meshPhysicalMaterial color="#D9DDE4" metalness={1} roughness={0.2} /></mesh>
+        <mesh position={[0, 7.4, 0]}><capsuleGeometry args={[0.75, 3, 8, 20]} /><meshPhysicalMaterial color="#F4F4F7" roughness={0.3} clearcoat={0.8} /></mesh>
+      </group>}
+    </>
+  );
+};
+
+/* ---------- LINEUP: the four products of the course ---------- */
+export const LINE: V3[] = [[-8.2, 11.6, 0], [-2.6, 8.2, 0.8], [2.8, 6.0, 0.8], [8.0, 4.6, 0]];
+export const LineupScene: React.FC<{ f: number; items?: { at: number }[]; labels?: [string, string][] }> = ({ f, items = [], labels }) => {
+  const pop = (i: number) => (items[i] ? 0.001 + ramp(f, items[i].at - 6, items[i].at + 18, out) : 1);
+  const L = labels || [["হার্বাল শ্যাম্পু", "aiu ফর্মুলা ল্যাব"]];
+  return (
+    <group rotation={[0, Math.sin(f / 160) * 0.18, 0]}>
+      <group position={[-8.2, 0, 0]} scale={pop(0)}><Bottle scale={1} rot={0.15} label={L[0]} /></group>
+      <group position={[-2.6, 0, 0.8]} scale={pop(1)}><AmberBottle s={1.35} /></group>
+      <group position={[2.8, 0, 0.8]} scale={pop(2)}><CreamJar s={1.05} f={f} /></group>
+      <group position={[8.0, 0, 0]} scale={pop(3)}><SoapBars f={0} /></group>
+    </group>
+  );
+};
+
+/* hero helpers */
+export const HeroOil: React.FC<{ f: number }> = ({ f }) => (
+  <group rotation={[0, Math.sin(f / 120) * 0.35, 0]}>
+    <AmberBottle pos={[-2.6, 0, 0]} s={1.6} />
+    <AmberBottle pos={[2.4, 0, -1.2]} s={1.25} fill={0.6} />
+    <OilBottle c="#F3E3A0" pos={[0.2, 0, 3.0]} s={0.75} />
+    {Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[-6 + rnd(i) * 12, 0.25, 3 + rnd(i, 2) * 3]} rotation={[0, rnd(i, 3) * 6, 0]} scale={[1, 0.15, 0.5]}><sphereGeometry args={[0.6, 12, 8]} /><meshPhysicalMaterial color={i % 2 ? "#4E7A3A" : "#6E9E4A"} roughness={0.6} /></mesh>)}
+  </group>
+);
+export const HeroCream: React.FC<{ f: number }> = ({ f }) => (
+  <group rotation={[0, Math.sin(f / 140) * 0.3, 0]}>
+    <CreamJar s={1.6} f={f} scoop={0.5 + 0.5 * Math.sin(f / 60)} />
+  </group>
+);

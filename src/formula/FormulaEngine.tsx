@@ -132,7 +132,16 @@ const DEF_CAM: Record<string, L3.Cam> = {
   oils: { az: [-14, 14], el: [12, 14], dist: [44, 40], target: [0, 4.6, 0], fov: 30 },
   scale: { az: [-22, -8], el: [18, 20], dist: [34, 32], target: [0, 4.2, 0], fov: 32 },
   beakers: { az: [-8, 8], el: [12, 14], dist: [30, 28], target: [0, 4.2, 0], fov: 30 },
+  bench: { az: [-16, 10], el: [24, 28], dist: [46, 43], target: [0, 4.4, 1.5], fov: 30 },
+  pot: { az: [-14, 6], el: [20, 24], dist: [36, 33], target: [1.2, 3.6, 0], fov: 30 },
+  infuse: { az: [-12, 8], el: [18, 22], dist: [36, 33], target: [1.2, 4.2, 0], fov: 30 },
+  emulsion: { az: [-8, 8], el: [12, 15], dist: [30, 28], target: [0, 4.0, 0], fov: 30 },
+  strip: { az: [-10, 4], el: [12, 15], dist: [32, 30], target: [2.6, 4.6, 0], fov: 30 },
+  rack: { az: [-20, 6], el: [22, 26], dist: [34, 31], target: [0, 2.6, 0], fov: 30 },
+  phases: { az: [-8, 8], el: [16, 19], dist: [34, 31], target: [0, 4.2, 0], fov: 30 },
+  lineup: { az: [-14, 12], el: [12, 15], dist: [40, 37], target: [0, 5.0, 0], fov: 30 },
 };
+const NEWOBJ = new Set(["bench", "pot", "infuse", "emulsion", "strip", "rack", "phases", "lineup", "hero-oil", "hero-cream", "hero-lineup"]);
 const xf = (p: L3.V3, rot?: [number, number, number]): L3.V3 => (rot ? (new THREE.Vector3(...p).applyEuler(new THREE.Euler(...rot)).toArray() as L3.V3) : p);
 type Mark = { n?: number; p: L3.V3; c?: string; seg?: number; x?: number; label?: string; sign?: string };
 const Marks: React.FC<{ proj: (p: L3.V3) => [number, number]; marks: Mark[]; p: P }> = ({ proj, marks, p }) => {
@@ -155,7 +164,9 @@ const S3D: React.FC<P> = (p) => {
   const s = p.s, obj: string = s.obj || s.type, cam: L3.Cam = { ...DEF_CAM[obj.startsWith("hero") ? "hero" : obj], ...(s.cam || {}) };
   const len = sceneLen(s), k = interpolate(f, [0, len], [0, 1], clamp);
   const proj = L3.projector(cam, k, SW, CH);
-  const items: Leg[] = s.items || [];
+  const n0 = (s.seq || []).length, raw: Leg[] = s.items || [];
+  const items: Leg[] = NEWOBJ.has(obj) ? raw.map((it, i) => (it.seg === undefined ? { ...it, seg: Math.min(n0 - 1, Math.floor(((i + (s.offset ?? 0.6)) * n0) / (raw.length + 0.6))) } : it)) : raw;
+  const fixed = (P: L3.V3[]) => items.slice(0, P.length).map((it, i) => ({ n: i + 1, c: legCol(it, i), p: P[i], seg: it.seg, x: (it.x || 0) + 0.12 }));
   let body: React.ReactNode = null, marks: Mark[] = s.marks || [], rot: [number, number, number] | undefined;
   if (obj === "hero-bottle") body = <><L3.Bottle rot={Math.sin(f / 70) * 0.55} /><L3.Bubbles f={f} base={[0, 0.5, 0]} box={[13, 13, 7]} /></>;
   else if (obj === "hero-soap") body = <><L3.SoapBars f={f} /><L3.Bubbles f={f} base={[0, 1, 0]} box={[14, 12, 8]} size={0.6} /></>;
@@ -200,13 +211,47 @@ const S3D: React.FC<P> = (p) => {
     body = <L3.BeakersScene f={f} good={beat(p, 0)} bad={beat(p, 1)} />;
     marks = [{ label: s.left || "[g:✓ পানিতে লাই]", c: "g", p: [L3.beakX(0), 8.6, 0], seg: s.beats?.[0] }, { label: s.right || "[r:✗ লাইয়ে পানি]", c: "r", p: [L3.beakX(1), 8.6, 0], seg: s.beats?.[1] }];
   }
-  const ro = (p as any)._readout;
+  else if (obj === "hero-oil") body = <L3.HeroOil f={f} />;
+  else if (obj === "hero-cream") body = <L3.HeroCream f={f} />;
+  else if (obj === "hero-lineup") body = <L3.LineupScene f={f} labels={s.labels} />;
+  else if (obj === "bench") {
+    body = <L3.BenchScene f={f} items={items.map((it) => ({ at: when(p, it, 12) }))} />;
+    marks = fixed(L3.BENCH);
+  } else if (obj === "lineup") {
+    body = <L3.LineupScene f={f} items={items.map((it) => ({ at: when(p, it, 12) }))} labels={s.labels} />;
+    marks = fixed(L3.LINE);
+  } else if (obj === "pot") {
+    body = <L3.PotScene f={f} blend={beat(p, 0)} trace={beat(p, 1)} pour={beat(p, 2)} batter={s.batter} />;
+    marks = fixed([L3.POT.pot, L3.POT.blender, L3.POT.mould]);
+  } else if (obj === "infuse") {
+    body = <L3.InfuseScene f={f} heat={beat(p, 0)} bottle={beat(p, 1)} herb={s.herb} oil={s.oil} />;
+    marks = fixed([L3.INF.bath, L3.INF.jar, L3.INF.bottles]);
+  } else if (obj === "phases") {
+    body = <L3.PhasesScene f={f} heat={beat(p, 0)} join={beat(p, 1)} blend={beat(p, 2)} cream={s.cream} />;
+    marks = fixed([L3.PHA.water, L3.PHA.oil, L3.PHA.cream]);
+    if (s.temp) marks = [...marks, { label: s.temp, c: "#FF5A1F", p: [0, 0.3, 4.2], seg: s.beats?.[0] !== undefined ? (Array.isArray(s.beats[0]) ? s.beats[0][0] : s.beats[0]) : 0, x: 0.3 }];
+  } else if (obj === "emulsion") {
+    body = <L3.EmulsionScene f={f} shake={beat(p, 0)} emul={beat(p, 1)} cream={s.cream} />;
+    marks = [{ label: s.left || "[r:✗ শুধু তেল + পানি]", c: "r", p: [L3.EMU.left[0], -1.0, 3.2], seg: 0 }, { label: s.right || "[g:✓ ইমালসিফায়ারসহ]", c: "g", p: [L3.EMU.right[0], -1.0, 3.2], seg: 0 }];
+  } else if (obj === "strip") {
+    const ph = typeof s.ph === "number" ? s.ph : 7;
+    body = <L3.StripScene f={f} dip={beat(p, 0)} read={beat(p, 1)} ph={ph} liquid={s.liquid} />;
+    const cp = L3.chartPos(ph), b1 = s.beats?.[1];
+    marks = [{ label: s.readLabel || `pH ≈ ${bn(ph)}`, c: L3.phColor(ph), p: [cp[0], cp[1] + 1.6, cp[2]], seg: b1 === undefined ? Math.max(0, n0 - 1) : Array.isArray(b1) ? b1[0] : b1, x: Array.isArray(b1) ? b1[1] + 0.3 : 0.5 }];
+  } else if (obj === "rack") {
+    const a0 = beat(p, 0), a1 = beat(p, 1);
+    body = <L3.RackScene f={f} from={a0} to={a1} color={s.color} />;
+    const d = Math.round(interpolate(f, [a0, a1], [1, s.days || 28], clamp));
+    (p as any)._days = { d, on: f >= a0 - 10 };
+  }
+  const ro = (p as any)._readout, days = (p as any)._days;
   const hero = obj.startsWith("hero");
   return (
     <AbsoluteFill>
       <Backdrop />
       {fonts && <L3.Stage cam={cam} k={k} w={SW} h={CH} left={SX}>{body}</L3.Stage>}
       <Marks proj={proj} marks={marks} p={p} />
+      {days && days.on && <div style={{ position: "absolute", right: 120, top: 150, fontFamily: BN, fontSize: 46, fontWeight: 800, color: C.ink, background: "#fff", padding: "12px 30px", borderRadius: 22, border: `3px solid ${C.acc}`, boxShadow: "0 14px 34px rgba(20,21,27,.10)" }}>দিন <span style={{ color: C.acc }}>{bn(days.d)}</span></div>}
       {ro && <div style={{ position: "absolute", left: ro.x, top: ro.y, transform: "translate(-50%,-50%)", fontFamily: MONO, fontSize: 40, color: "#7CFFB0", background: "#0B1F14", padding: "4px 18px", borderRadius: 10, border: "2px solid #1F9D55", minWidth: 210, textAlign: "right" }}>{ro.g.toFixed(0)} g</div>}
       <div style={{ position: "absolute", left: 100, top: hero ? 230 : 150, width: s.lw || 640, bottom: 60, display: "flex", flexDirection: "column", justifyContent: hero ? "flex-start" : "center" }}>
         {hero ? (
@@ -428,6 +473,31 @@ const SGear: React.FC<P> = (p) => {
   );
 };
 
+// generic table
+const STable: React.FC<P> = (p) => {
+  const cols: string[] = p.s.cols || [], rows: string[][] = p.s.rows || [], n = rows.length, ns = p.s.seq.length;
+  const tpl = cols.map((_, i) => (i ? "1fr" : "1.25fr")).join(" ");
+  return (
+    <AbsoluteFill>
+      <Backdrop />
+      <div style={{ position: "absolute", left: 140, right: 140, top: 140 }}>
+        <Head t={p.s.head} kicker={p.s.kicker} size={50} />
+        <Card style={{ padding: "18px 30px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: tpl, gap: 18, padding: "6px 8px 12px", fontFamily: BN, fontSize: 28, fontWeight: 700, color: C.acc }}>{cols.map((c, i) => <span key={i}><Rich t={c} /></span>)}</div>
+          {rows.map((r, i) => (
+            <Fade key={i} at={when(p, { seg: p.s.rowsAt?.[i] ?? Math.min(ns - 1, Math.floor((i * ns) / Math.max(1, n))) }, 0) + 8} x={-20} y={0}>
+              <div style={{ display: "grid", gridTemplateColumns: tpl, gap: 18, alignItems: "center", padding: "14px 8px", borderTop: `1px solid ${C.line}` }}>
+                {r.map((c, j) => <span key={j} style={{ fontFamily: BN, fontSize: j ? 30 : 32, fontWeight: j ? 500 : 700, color: C.ink, lineHeight: 1.32 }}><Rich t={c} /></span>)}
+              </div>
+            </Fade>
+          ))}
+        </Card>
+        {p.s.note && <Fade at={v(p, 0.8)} style={{ marginTop: 18 }}><div style={{ fontFamily: BN, fontSize: 27, color: C.dim, lineHeight: 1.4, borderLeft: `5px solid ${C.acc}`, paddingLeft: 16 }}><Rich t={p.s.note} /></div></Fade>}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const SQuiz: React.FC<P & { answer?: boolean }> = (p) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
   const o: string[] = p.s.o || [], ans = p.answer, a = p.s.a;
@@ -514,12 +584,13 @@ const SOutro: React.FC<P> = (p) => (
       <Fade at={12}><div style={{ fontFamily: BN, fontSize: 32, color: C.dim, marginTop: 18 }}>AI University of Bangladesh · শিখবে তুমি, দেখবে দেশ</div></Fade>
       <Fade at={22}><div style={{ fontFamily: BN, fontSize: 70, fontWeight: 800, color: C.ink, margin: "40px 0 12px" }}>{p.s.head || "পরের পাঠে দেখা হবে"}</div></Fade>
       {p.spec.next && <Fade at={32}><div style={{ fontFamily: BN, fontSize: 40, color: C.ink }}>পরের পাঠ: <span style={{ color: C.acc, fontWeight: 700 }}>{p.spec.next}</span></div></Fade>}
-      <Fade at={44}><div style={{ fontFamily: BN, fontSize: 27, color: C.dim, marginTop: 40, lineHeight: 1.5 }}>{p.s.note || "শিক্ষামূলক পাঠ — চিকিৎসা নয়, রোগ সারানোর দাবি নয়।"} <span style={{ color: C.ink, fontWeight: 700 }}>aiuniversitybd.com</span></div></Fade>
+      <Fade at={44}><div style={{ fontFamily: BN, fontSize: 27, color: C.dim, marginTop: 40, lineHeight: 1.5 }}>{p.s.note || "শিক্ষামূলক পাঠ — কসমেটিক কেমিস্টের যাচাই চলছে। চিকিৎসা নয়, রোগ সারানোর দাবি নয়।"} <span style={{ color: C.ink, fontWeight: 700 }}>aiuniversitybd.com</span></div></Fade>
     </div>
   </AbsoluteFill>
 );
 
 const MAP: Record<string, React.FC<any>> = {
+  bench: S3D, pot: S3D, infuse: S3D, emulsion: S3D, strip: S3D, rack: S3D, phases: S3D, lineup: S3D, table: STable,
   hero: S3D, xray: S3D, molecule: S3D, micelle: S3D, cuticle: S3D, jars: S3D, reaction: S3D, oils: S3D, scale: S3D, beakers: S3D,
   label: SLabel, curve: SCurve, ph: SPh, calc: SCalc, superfat: SSuperfat, gear: SGear, recap: SRecap, homework: SHomework, outro: SOutro,
   quizQ: SQuiz, quizA: (q: P) => <SQuiz {...q} answer />,
