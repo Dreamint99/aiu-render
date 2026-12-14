@@ -283,7 +283,8 @@ const BOX = new THREE.BoxGeometry(1, 1, 1);
 const PLA = (i: number, c: string) => { const col = new THREE.Color(c); col.offsetHSL(0, 0, (i % 2 ? -0.035 : 0.02)); return col; };
 export const NameStand: React.FC<{ upto: number; color?: string; fault?: string; hot?: boolean; k?: number }> = ({ upto, color = C.pink, fault, hot = true, k = 1 }) => {
   const n = Math.floor(upto), part = upto - n;
-  const mats = useMemo(() => STAND.layers.map((_, i) => new THREE.MeshStandardMaterial({ color: PLA(i, color), roughness: 0.42, metalness: 0.02 })), [color]);
+  const mats = useMemo(() => STAND.layers.map((_, i) => { const c = fault === "fine" ? new THREE.Color(color) : fault === "coarse" ? (() => { const q = new THREE.Color(color); q.offsetHSL(0, 0, Math.floor(i / 2) % 2 ? -0.13 : 0.06); return q; })() : PLA(i, color);
+    return new THREE.MeshStandardMaterial({ color: c, roughness: fault === "coarse" ? 0.8 : fault === "fine" ? 0.25 : 0.42, metalness: 0.02 }); }), [color, fault]);
   const hotM = useMemo(() => new THREE.MeshStandardMaterial({ color: "#FFB27A", emissive: "#FF7A2A", emissiveIntensity: 0.9 }), []);
   const out: React.ReactNode[] = [];
   const warp = fault === "warping" ? k : 0;
@@ -652,18 +653,22 @@ const Press: React.FC<P> = (p) => {
 /* compare: three mugs side by side (wrong / right / wrong) */
 const Compare: React.FC<P> = (p) => {
   const { s } = p; const f = useCurrentFrame(); const k = sceneK(p, f);
-  const mugs: any[] = s.mugs || [];
-  const xs = mugs.length === 2 ? [-6.5, 6.5] : [-11.5, 0, 11.5];
-  const cam: Cam = s.cam || { t: [0, 4.7, 0], az: [0, 0], el: [9, 7], d: [mugs.length === 2 ? 46 : 60, mugs.length === 2 ? 42 : 55], fov: 30 };
+  const st = !!s.stands; const mugs: any[] = s.stands || s.mugs || [];
+  const xs = st ? (mugs.length === 2 ? [-13, 13] : [-25, 0, 25]) : mugs.length === 2 ? [-6.5, 6.5] : [-11.5, 0, 11.5];
+  const cam: Cam = s.cam || (st ? { t: [0, 5, 0], az: [0, 0], el: [16, 13], d: [mugs.length === 2 ? 50 : 70, mugs.length === 2 ? 47 : 66], fov: 30 }
+    : { t: [0, 4.7, 0], az: [0, 0], el: [9, 7], d: [mugs.length === 2 ? 46 : 60, mugs.length === 2 ? 42 : 55], fov: 30 });
   return (
     <AbsoluteFill>
       <Backdrop />
       <Stage cam={cam} k={k}>
         {mugs.map((m, i) => { const a = at(p, m.at ?? i); const o = interpolate(f, [a - 6, a + 10], [0, 1], clamp);
-          return <group key={i} position={[0, (1 - o) * -3, 0]} scale={0.3 + 0.7 * o}><Mug kind={m.kind} pos={[xs[i], 0, 0]} rotY={-0.25 + Math.sin(f / 60 + i) * 0.22} tint={m.kind === "burnt" ? 0.35 : 0} /></group>; })}
+          return st ? <group key={i} position={[xs[i], (1 - o) * -3, 0]} rotation={[0, -0.35 + Math.sin(f / 70 + i) * 0.2, 0]} scale={0.3 + 0.7 * o}>
+              <mesh position={[0, -0.31, 0]} receiveShadow><boxGeometry args={[22, 0.6, 12]} /><meshPhysicalMaterial color="#20232B" roughness={0.35} metalness={0.4} clearcoat={0.6} /></mesh>
+              <NameStand upto={m.kind === "first-layer" ? 4 : STAND.total} hot={false} fault={m.kind === "good" ? undefined : m.kind} k={1} /></group>
+            : <group key={i} position={[0, (1 - o) * -3, 0]} scale={0.3 + 0.7 * o}><Mug kind={m.kind} pos={[xs[i], 0, 0]} rotY={-0.25 + Math.sin(f / 60 + i) * 0.22} tint={m.kind === "burnt" ? 0.35 : 0} /></group>; })}
       </Stage>
       <div style={{ position: "absolute", left: 90, top: 50, right: 90 }}><Head t={s.head} kicker={s.kicker || "পাশাপাশি তুলনা"} size={48} /></div>
-      {mugs.map((m, i) => { const q = project(cam, k, [xs[i], -0.4, 4]); const tone = m.tone === "g" ? C.good : m.tone === "w" ? C.warn : C.bad;
+      {mugs.map((m, i) => { const q = project(cam, k, st ? [xs[i], -1, 7] : [xs[i], -0.4, 4]); const tone = m.tone === "g" ? C.good : m.tone === "w" ? C.warn : C.bad;
         return (
           <Fade key={i} at={at(p, m.at ?? i) + 6} style={{ position: "absolute", left: q.x - 220, top: Math.min(q.y + 20, CH - 210), width: 440, textAlign: "center" }}>
             <div style={{ display: "inline-block", fontFamily: BN, fontSize: 34, fontWeight: 800, color: "#fff", background: tone, borderRadius: 14, padding: "4px 20px" }}>{m.label}</div>
