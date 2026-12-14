@@ -499,7 +499,8 @@ const PRESET_CAM: Record<string, Cam> = {
 };
 
 const Hero: React.FC<P> = (p) => {
-  const { s, spec } = p; const f = useCurrentFrame(); const k = sceneK(p, f); const cam = s.cam || CAMS[s.model || "studio"];
+  const { s, spec } = p; const f = useCurrentFrame(); const k = sceneK(p, f); const HB = CAMS[s.model || "studio"]; const HX = ({ printer: { t: [-17, 22, 0], m: 1.3 }, mugs: { t: [-21, 4.6, 0], m: 1.2 }, tees: { t: [-42, 0, 0], m: 1.2 } } as any)[s.model || ""];
+  const cam = s.cam || (HX ? { ...HB, t: HX.t, d: HB.d.map((x: number) => x * HX.m) } : HB);
   return (
     <AbsoluteFill>
       <Backdrop />
