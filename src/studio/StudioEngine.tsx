@@ -799,8 +799,8 @@ const Quiz: React.FC<P> = (p) => {
 /* optional 3D model on the right of a card scene (points / steps / table): s.model */
 const SideModel: React.FC<{ p: P }> = ({ p }) => {
   const { s } = p; const f = useCurrentFrame(); if (!s.model || !CAMS[s.model]) return null;
-  const b = CAMS[s.model]; const m = ({ printer: 1.6, mugs: 0.62, tees: 0.78, press: 1.2, flatpress: 1.15, studio: 1.45 } as any)[s.model] ?? 1.3;
-  const cam = { ...b, t: s.model === "printer" ? [0, 22, 0] as V3 : s.model === "tees" ? [0, 0, 2] as V3 : b.t, el: s.model === "tees" ? [48, 42] as any : b.el, d: (b.d || [40]).map((x: number) => x * m) };
+  const b = CAMS[s.model]; const m = ({ printer: 1.6, mugs: 0.62, tees: 0.78, press: 1.2, flatpress: 1.0, studio: 1.45 } as any)[s.model] ?? 1.3;
+  const cam = { ...b, t: s.model === "printer" ? [0, 22, 0] as V3 : s.model === "tees" ? [0, 0, 2] as V3 : s.model === "flatpress" ? [0, 10, 2] as V3 : b.t, el: s.model === "tees" ? [48, 42] as any : b.el, d: (b.d || [40]).map((x: number) => x * m) };
   return <Stage cam={cam} k={sceneK(p, f)} w={780} left={W - 780}><Model model={s.model} f={f} s={{ ...s, one: true }} /></Stage>;
 };
 const sideR = (s: Scene) => (s.model && CAMS[s.model] ? 800 : 110);
