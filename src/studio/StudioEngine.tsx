@@ -458,6 +458,8 @@ const Label3D: React.FC<{ x: number; y: number; n: number | string; name: string
 const Model: React.FC<{ model: string; f: number; s: Scene }> = ({ model, f, s }) => {
   if (model === "press") return <group position={[-2.5, 0, 0]}><MugPress open={s.open ?? 0.15} heat={s.heat ?? 0} temp={s.temp ?? 190} secs={s.time ?? 180} on mug={<Mug kind="blank" />} /></group>;
   if (model === "printer") { const up = s.upto ?? STAND.total * 0.65; return <Printer upto={up} nozzleX={Math.sin(f / 9) * 4} />; }
+  if (model === "mugs" && s.one) return <Mug kind="good" pos={[0, 0, 0]} rotY={-0.5 + Math.sin(f / 50) * 0.5} />;
+  if (model === "tees" && s.one) return <group rotation={[0, Math.sin(f / 70) * 0.25, 0]}><Tee kind="good" pos={[0, 0.4, 0]} /></group>;
   if (model === "mugs") return <group>{[-11, 0, 11].map((x, i) => <Mug key={i} kind={(["pale", "good", "burnt"] as MugKind[])[i]} pos={[x, 0, 0]} rotY={-0.4 + Math.sin(f / 50 + i) * 0.25} />)}</group>;
   if (model === "flatpress") return <FlatPress open={s.open ?? 0.85} heat={s.heat ?? 0} temp={s.temp ?? 155} secs={s.time ?? 12} shirt={<Tee kind="blank" />} />;
   if (model === "tees") return <group>{[-22, 0, 22].map((x, i) => <Tee key={i} kind={(["weak", "good", "crack"] as TeeKind[])[i]} pos={[x, 0.4, 0]} />)}</group>;
@@ -789,11 +791,20 @@ const Quiz: React.FC<P> = (p) => {
   );
 };
 
+/* optional 3D model on the right of a card scene (points / steps / table): s.model */
+const SideModel: React.FC<{ p: P }> = ({ p }) => {
+  const { s } = p; const f = useCurrentFrame(); if (!s.model || !CAMS[s.model]) return null;
+  const b = CAMS[s.model]; const m = ({ printer: 1.6, mugs: 0.62, tees: 0.78, press: 1.2, flatpress: 1.15, studio: 1.45 } as any)[s.model] ?? 1.3;
+  const cam = { ...b, t: s.model === "printer" ? [0, 22, 0] as V3 : s.model === "tees" ? [0, 0, 2] as V3 : b.t, el: s.model === "tees" ? [48, 42] as any : b.el, d: (b.d || [40]).map((x: number) => x * m) };
+  return <Stage cam={cam} k={sceneK(p, f)} w={780} left={W - 780}><Model model={s.model} f={f} s={{ ...s, one: true }} /></Stage>;
+};
+const sideR = (s: Scene) => (s.model && CAMS[s.model] ? 800 : 110);
 const Points: React.FC<P> = (p) => {
-  const { s } = p; const items: any[] = s.items || []; const two = items.length > 3;
+  const { s } = p; const items: any[] = s.items || []; const two = items.length > 3 && !s.model;
   return (
     <AbsoluteFill style={{ background: C.bg, height: CH }}>
-      <div style={{ position: "absolute", left: 110, top: 60, right: 110 }}>
+      {s.model && <><Backdrop /><SideModel p={p} /></>}
+      <div style={{ position: "absolute", left: 110, top: 60, right: sideR(s) }}>
         <Head t={s.head} kicker={s.kicker} size={50} />
         <div style={{ display: "grid", gridTemplateColumns: two ? "1fr 1fr" : "1fr", gap: 18 }}>
           {items.map((it, i) => (
@@ -889,11 +900,12 @@ const Tees: React.FC<P> = (p) => {
 /* steps: a numbered process, one card per segment */
 const Steps: React.FC<P> = (p) => {
   const { s } = p; const f = useCurrentFrame(); const items: any[] = s.items || []; const off = s.offset ?? 0; const now = segNow(p, f) - off;
-  const n = items.length, wide = n <= 4;
+  const n = items.length, wide = n <= 4 && !s.model;
   return (
     <AbsoluteFill style={{ background: C.bg, height: CH }}>
-      <div style={{ position: "absolute", left: 110, top: 60, right: 110 }}><Head t={s.head} kicker={s.kicker || "ধাপে ধাপে"} size={50} /></div>
-      <div style={{ position: "absolute", left: 110, right: 110, top: 250, display: "grid", gridTemplateColumns: wide ? `repeat(${n}, 1fr)` : "1fr 1fr", gap: 20 }}>
+      {s.model && <><Backdrop /><SideModel p={p} /></>}
+      <div style={{ position: "absolute", left: 110, top: 60, right: sideR(s) }}><Head t={s.head} kicker={s.kicker || "ধাপে ধাপে"} size={50} /></div>
+      <div style={{ position: "absolute", left: 110, right: sideR(s), top: s.model ? 220 : 250, display: "grid", gridTemplateColumns: wide ? `repeat(${n}, 1fr)` : "1fr 1fr", gap: 20 }}>
         {items.map((it, i) => { const a = at(p, Math.min(i + off, p.s.seq.length - 1)); const on = i === now;
           return (<Fade key={i} at={a} y={30}><Card style={{ padding: "20px 22px", minHeight: wide ? 300 : 0, borderColor: on ? C.acc : C.line, borderWidth: on ? 3 : 1.5, transform: on ? "translateY(-8px)" : "none" }}>
             <Num n={i + 1} c={on ? C.acc : C.ink} s={52} />
@@ -910,8 +922,9 @@ const Table: React.FC<P> = (p) => {
   const { s } = p; const rows: any[][] = s.rows || []; const cols: string[] = s.cols || [];
   return (
     <AbsoluteFill style={{ background: C.bg, height: CH }}>
-      <div style={{ position: "absolute", left: 110, top: 60, right: 110 }}><Head t={s.head} kicker={s.kicker} size={48} /></div>
-      <Card style={{ position: "absolute", left: 110, right: 110, top: 240, padding: "10px 30px" }}>
+      {s.model && <><Backdrop /><SideModel p={p} /></>}
+      <div style={{ position: "absolute", left: 110, top: 60, right: sideR(s) }}><Head t={s.head} kicker={s.kicker} size={48} /></div>
+      <Card style={{ position: "absolute", left: 110, right: sideR(s), top: 240, padding: "10px 30px" }}>
         <div style={{ display: "grid", gridTemplateColumns: `1.3fr repeat(${Math.max(1, cols.length - 1)}, 1fr)`, fontFamily: BN, fontSize: 26, fontWeight: 700, color: C.dim, padding: "12px 0", borderBottom: `2px solid ${C.ink}` }}>{cols.map((c, i) => <div key={i}>{c}</div>)}</div>
         {rows.map((r, i) => (<Fade key={i} at={at(p, Math.min(i * (s.seq.length - 1) / Math.max(1, rows.length) | 0, s.seq.length - 1)) + i * 4} x={24} y={0}>
           <div style={{ display: "grid", gridTemplateColumns: `1.3fr repeat(${Math.max(1, cols.length - 1)}, 1fr)`, fontFamily: BN, fontSize: rows.length > 6 ? 26 : 30, color: C.ink, padding: "12px 0", borderBottom: `1px dashed ${C.line}` }}>{r.map((c, j) => <div key={j} style={{ fontWeight: j ? 600 : 700 }}><Rich t={String(c)} /></div>)}</div>
