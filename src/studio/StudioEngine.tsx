@@ -365,6 +365,75 @@ export const Printer: React.FC<{ upto: number; nozzleX: number; color?: string; 
   );
 };
 
+
+/* =====================================================================================
+   Flat (clamshell) heat press 38×38 + T-shirt with the design (DTF / sublimation)
+   ===================================================================================== */
+export type TeeKind = "blank" | "good" | "weak" | "crack" | "nomirror" | "faded";
+const TEE_SHAPE = (() => {
+  const sh = new THREE.Shape(); const pts: [number, number][] = [[-7, 17], [-3, 18.5], [0, 17], [3, 18.5], [7, 17], [17, 10], [13.5, 5.5], [10.5, 7.5], [10.5, -18], [-10.5, -18], [-10.5, 7.5], [-13.5, 5.5], [-17, 10]];
+  pts.forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y))); sh.closePath();
+  const hole = new THREE.Path(); hole.absarc(0, 17.6, 2.6, 0, Math.PI, true); return sh;
+})();
+const TEE_GEO = new THREE.ExtrudeGeometry(TEE_SHAPE, { depth: 0.35, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.3, bevelSegments: 3, curveSegments: 6 });
+const TEEDES = new Map<string, THREE.CanvasTexture>();
+const teeTexture = (kind: TeeKind) => {
+  if (TEEDES.has(kind)) return TEEDES.get(kind)!;
+  const w = 1024, h = 640, cv = document.createElement("canvas"); cv.width = w; cv.height = h; const ctx = cv.getContext("2d")!;
+  const art = document.createElement("canvas"); art.width = w; art.height = h; const a = art.getContext("2d")!;
+  a.textAlign = "center"; a.textBaseline = "middle";
+  const g = a.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#E8457A"); g.addColorStop(1, "#F26A1B");
+  a.fillStyle = g; a.beginPath(); a.arc(w / 2, h * 0.42, h * 0.3, 0, 7); a.fill();
+  a.fillStyle = "#fff"; a.font = `800 ${h * 0.26}px Anek`; a.fillText("রিমা", w / 2, h * 0.43);
+  a.fillStyle = "#14151B"; a.font = `700 ${h * 0.1}px JBMono`; a.fillText("BIRTHDAY SQUAD", w / 2, h * 0.86);
+  ctx.save();
+  if (kind === "nomirror") { ctx.translate(w, 0); ctx.scale(-1, 1); }
+  if (kind === "weak") { ctx.globalAlpha = 0.8; }
+  if (kind === "faded") { ctx.filter = "saturate(0.3) brightness(1.35) contrast(0.6)"; ctx.globalAlpha = 0.55; }
+  if (kind !== "blank") ctx.drawImage(art, 0, 0);
+  ctx.restore();
+  if (kind === "weak") { ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.85)"; for (let i = 0; i < 26; i++) { ctx.beginPath(); const ang = rnd(i) * 6.28; ctx.ellipse(w / 2 + Math.cos(ang) * h * 0.31, h * 0.42 + Math.sin(ang) * h * 0.31, 26, 12, ang, 0, 7); ctx.fill(); } ctx.globalCompositeOperation = "source-over"; }
+  if (kind === "crack") { ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3; for (let i = 0; i < 40; i++) { ctx.beginPath(); let x = w * (0.3 + rnd(i) * 0.4), y = h * (0.15 + rnd(i, 2) * 0.6); ctx.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rnd(i * 9 + k, 3) - 0.5) * 60; y += (rnd(i * 9 + k, 4) - 0.3) * 40; ctx.lineTo(x, y); } ctx.stroke(); } }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; TEEDES.set(kind, tex); return tex;
+};
+export const Tee: React.FC<{ kind?: TeeKind; color?: string; reveal?: number; film?: number; pos?: V3 }> = ({ kind = "good", color = "#F7F7F9", reveal = 1, film = 0, pos = [0, 0, 0] }) => {
+  const ok = useFonts(); const tex = useMemo(() => (ok && kind !== "blank" ? teeTexture(kind) : null), [ok, kind]);
+  return (
+    <group position={pos} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh geometry={TEE_GEO} castShadow receiveShadow><meshStandardMaterial color={color} roughness={0.95} /></mesh>
+      {tex && reveal > 0 && <mesh position={[0, 3, 0.62]}><planeGeometry args={[19, 11.9]} /><meshBasicMaterial map={tex} toneMapped={false} transparent opacity={reveal * 0.96} depthWrite={false} /></mesh>}
+      {film > 0 && <group position={[0, 3 - 5 + 0, 0.66]} rotation={[-film * 1.2, 0, 0]}><mesh position={[0, 5, 0]}><planeGeometry args={[17.5, 11]} /><meshPhysicalMaterial color="#ffffff" transparent opacity={0.35} roughness={0.15} clearcoat={1} side={THREE.DoubleSide} /></mesh></group>}
+    </group>
+  );
+};
+const FLCD = (() => { if (typeof document === "undefined") return null as any; const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; return { cv, tex: new THREE.CanvasTexture(cv) }; })();
+export const FlatPress: React.FC<{ open: number; heat: number; temp: number; secs: number; on?: boolean; shirt?: React.ReactNode }> = ({ open, heat, temp, secs, on = true, shirt }) => {
+  useFonts();
+  if (FLCD) { const x = FLCD.cv.getContext("2d")!; x.fillStyle = "#0E1014"; x.fillRect(0, 0, 512, 256); x.textAlign = "right"; x.textBaseline = "middle";
+    x.fillStyle = on ? "#FF5A36" : "#5B2A20"; x.font = "700 104px JBMono"; x.fillText(String(Math.round(temp)), 360, 74); x.font = "700 52px JBMono"; x.fillText("°C", 470, 84);
+    x.fillStyle = on ? "#38E28A" : "#1F4A33"; x.font = "700 92px JBMono"; x.fillText(String(Math.max(0, Math.round(secs))), 360, 186); x.font = "700 52px JBMono"; x.fillText("s", 450, 196);
+    FLCD.tex.colorSpace = THREE.SRGBColorSpace; FLCD.tex.needsUpdate = true; }
+  const black = <meshStandardMaterial color="#1B1D24" metalness={0.3} roughness={0.55} />;
+  const steel = <meshStandardMaterial color="#C9CDD4" metalness={0.85} roughness={0.3} />;
+  const ang = -open * 1.05; // upper platen swings up around the back hinge
+  return (
+    <group>
+      <mesh position={[0, 1, 0]} castShadow receiveShadow><boxGeometry args={[46, 2, 52]} />{black}</mesh>
+      <mesh position={[0, 2.6, 2]} castShadow receiveShadow><boxGeometry args={[40, 1.2, 40]} /><meshStandardMaterial color="#5A5D66" roughness={0.95} /></mesh>
+      {shirt && <group position={[0, 3.3, 3]} scale={0.95}>{shirt}</group>}
+      <mesh position={[0, 8, -22]} castShadow><boxGeometry args={[8, 12, 5]} />{steel}</mesh>
+      <group position={[0, 9.5, -21]} rotation={[ang, 0, 0]}>
+        <group position={[0, -5.4, 23]}>
+          <mesh castShadow><boxGeometry args={[40, 2.4, 40]} />{steel}</mesh>
+          <mesh position={[0, -1.25, 0]}><boxGeometry args={[39.4, 0.1, 39.4]} /><meshStandardMaterial color="#3A3C44" emissive="#FF4A12" emissiveIntensity={heat * 1.4} /></mesh>
+          <mesh position={[0, 1.6, 21.5]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.9, 0.9, 30, 20]} />{black}</mesh>
+          {FLCD && <group position={[14, 2.4, 10]} rotation={[-Math.PI / 2 + 0.5, 0, 0]}><mesh position={[0, 0, -0.6]}><boxGeometry args={[9, 5, 1]} />{black}</mesh><mesh><planeGeometry args={[7.6, 3.8]} /><meshBasicMaterial map={FLCD.tex} toneMapped={false} /></mesh></group>}
+        </group>
+      </group>
+      {heat > 0.05 && <pointLight position={[0, 4, 2]} color="#FF6A2A" intensity={heat * 60} distance={30} />}
+    </group>
+  );
+};
 /* =====================================================================================
    scenes
    ===================================================================================== */
@@ -390,6 +459,8 @@ const Model: React.FC<{ model: string; f: number; s: Scene }> = ({ model, f, s }
   if (model === "press") return <group position={[-2.5, 0, 0]}><MugPress open={s.open ?? 0.15} heat={s.heat ?? 0} temp={s.temp ?? 190} secs={s.time ?? 180} on mug={<Mug kind="blank" />} /></group>;
   if (model === "printer") { const up = s.upto ?? STAND.total * 0.65; return <Printer upto={up} nozzleX={Math.sin(f / 9) * 4} />; }
   if (model === "mugs") return <group>{[-11, 0, 11].map((x, i) => <Mug key={i} kind={(["pale", "good", "burnt"] as MugKind[])[i]} pos={[x, 0, 0]} rotY={-0.4 + Math.sin(f / 50 + i) * 0.25} />)}</group>;
+  if (model === "flatpress") return <FlatPress open={s.open ?? 0.85} heat={s.heat ?? 0} temp={s.temp ?? 155} secs={s.time ?? 12} shirt={<Tee kind="blank" />} />;
+  if (model === "tees") return <group>{[-22, 0, 22].map((x, i) => <Tee key={i} kind={(["weak", "good", "crack"] as TeeKind[])[i]} pos={[x, 0.4, 0]} />)}</group>;
   if (model === "studio") return (
     <group>
       <group position={[-16, 0, 0]} scale={0.95}><MugPress open={0.9} heat={0} temp={190} secs={180} on={false} /></group>
@@ -405,6 +476,19 @@ const CAMS: Record<string, Cam> = {
   printer: { t: [0, 18, 0], az: [30, 12], el: [14, 10], d: [118, 96], fov: 30 },
   mugs: { t: [0, 4.6, 0], az: [0, 0], el: [10, 8], d: [62, 54], fov: 30 },
   studio: { t: [-17, 9, 4], az: [-14, 10], el: [18, 13], d: [96, 82], fov: 30 },
+  flatpress: { t: [-10, 14, 0], az: [30, 14], el: [26, 20], d: [160, 140], fov: 30 },
+  tees: { t: [0, 0, 0], az: [0, 0], el: [62, 56], d: [118, 106], fov: 30 },
+};
+// fixed label anchors per model (specs give only names/descs, in this order)
+export const PRESETS: Record<string, { p: V3; side?: "l" | "r" }[]> = {
+  press: [{ p: [0.2, 9, 3.2] }, { p: [-2.5, 13.4, 5] }, { p: [-2.5, 15.6, -6.2] }, { p: [-9.5, 2.9, 6.7] }, { p: [0, 4.5, 0] }],
+  printer: [{ p: [4, 44, -4], side: "r" }, { p: [3, 9.5, 0], side: "r" }, { p: [-12, 10.9, -4], side: "l" }, { p: [-9, 6.6, 9], side: "l" }, { p: [11, 2.3, 17.2], side: "r" }],
+  flatpress: [{ p: [0, 14, 2.5], side: "r" }, { p: [-15, 3.2, 16], side: "l" }, { p: [-10, 26.4, 20.3], side: "l" }, { p: [14, 21.8, 9.7], side: "r" }],
+};
+const PRESET_CAM: Record<string, Cam> = {
+  press: { t: [-1, 8, 0], az: [34, 20], el: [18, 14], d: [56, 50], fov: 30 },
+  printer: { t: [0, 24, 0], az: [30, 20], el: [8, 8], d: [128, 120], fov: 30 },
+  flatpress: { t: [0, 13, 2], az: [34, 24], el: [22, 18], d: [140, 128], fov: 30 },
 };
 
 const Hero: React.FC<P> = (p) => {
@@ -425,14 +509,14 @@ const Hero: React.FC<P> = (p) => {
 };
 
 const Parts: React.FC<P> = (p) => {
-  const { s } = p; const f = useCurrentFrame(); const k = sceneK(p, f); const cam: Cam = s.cam || CAMS[s.model];
-  const kk = Math.min(1, k * 1.0);
+  const { s } = p; const f = useCurrentFrame(); const k = sceneK(p, f); const cam: Cam = s.cam || PRESET_CAM[s.model] || CAMS[s.model];
+  const kk = Math.min(1, k * 1.0); const pre = PRESETS[s.model] || [];
   return (
     <AbsoluteFill>
       <Backdrop />
-      <Stage cam={cam} k={kk}><Model model={s.model} f={f} s={s} /></Stage>
+      <Stage cam={cam} k={kk}><Model model={s.model} f={f} s={{ open: s.model === "press" ? 0.55 : s.model === "flatpress" ? 0.45 : undefined, upto: s.model === "printer" ? 22 : undefined, ...s }} /></Stage>
       <div style={{ position: "absolute", left: 90, top: 60, width: 900 }}><Head t={s.head} kicker={s.kicker || "মেশিন চিনে নিই"} size={50} /></div>
-      {(s.parts || []).map((pt: any, i: number) => { const q = project(cam, kk, pt.p); return <Label3D key={i} x={q.x} y={q.y} n={i + 1} name={pt.name} desc={pt.desc} a={at(p, pt.at ?? i + 1)} side={pt.side || (q.x > W * 0.62 ? "l" : "r")} />; })}
+      {(s.parts || []).slice(0, Math.max(pre.length, (s.parts || []).filter((x: any) => x.p).length)).map((pt0: any, i: number) => { const pt = { ...pre[i], ...pt0 }; if (!pt.p) return null; const q = project(cam, kk, pt.p); return <Label3D key={i} x={q.x} y={q.y} n={i + 1} name={pt.name} desc={pt.desc} a={at(p, pt.at ?? i + 1)} side={pt.side || (q.x > W * 0.62 ? "l" : "r")} />; })}
     </AbsoluteFill>
   );
 };
@@ -747,7 +831,120 @@ const Outro: React.FC<P> = (p) => {
   );
 };
 
-const MAP: Record<string, React.FC<P>> = { hero: Hero, parts: Parts, buy: Buy, mirror: Mirror, why: Why, press: Press, compare: Compare, print: Print, fault: Fault, cost: Cost, quiz: Quiz, points: Points, outro: Outro };
+
+/* tee press: shirt on the platen → close → heat & count down → open → peel the film → result */
+const TeePress: React.FC<P> = (p) => {
+  const { s } = p; const f = useCurrentFrame(); const L = p.len;
+  const tClose = L * 0.14, tHeat = L * 0.2, tOpen = L * 0.62, tPeel = L * 0.7;
+  const open = f < tClose ? 0.85 : f < tClose + 20 ? 0.85 * (1 - interpolate(f, [tClose, tClose + 20], [0, 1], { ...clamp, easing: io })) : f < tOpen ? 0 : 0.85 * interpolate(f, [tOpen, tOpen + 24], [0, 1], { ...clamp, easing: io });
+  const prog = interpolate(f, [tHeat, tOpen], [0, 1], clamp); const secsLeft = f < tHeat ? s.time : f < tOpen ? s.time * (1 - prog) : 0;
+  const heat = f < tClose + 10 ? 0.2 : f < tOpen ? 0.5 + 0.5 * Math.min(1, (s.temp - 120) / 60) : Math.max(0, 0.5 - (f - tOpen) / 40);
+  const film = s.film === false ? 0 : interpolate(f, [tPeel, tPeel + 40], [0, 1], { ...clamp, easing: io });
+  const showFilm = s.film !== false && f < tPeel + 42;
+  const cam: Cam = s.cam || { t: [-3, 7, 2], az: [24, 8], el: [52, 60], d: [150, 118], fov: 30 };
+  const tone = s.result === "good" ? C.good : s.result === "weak" || s.result === "faded" ? C.warn : C.bad;
+  return (
+    <AbsoluteFill>
+      <Backdrop />
+      <Stage cam={cam} k={f / L}><FlatPress open={open} heat={heat} temp={s.temp} secs={secsLeft} shirt={<Tee kind={s.result} color={s.color || "#F7F7F9"} film={showFilm ? Math.max(0.001, film) : 0} />} /></Stage>
+      <div style={{ position: "absolute", left: 90, top: 60, width: 760 }}><Head t={s.head} kicker={s.kicker || "হিট প্রেস চালাই"} size={46} /></div>
+      <div style={{ position: "absolute", right: 90, top: 120, width: 420 }}>
+        <Card style={{ padding: 26 }}>
+          {[["তাপমাত্রা", `${bn(s.temp)}°C`], ["সময়", `${bn(s.time)} সেকেন্ড`], ["প্রেশার", s.pressure || "মিডিয়াম"], ...(s.peel ? [["ফিল্ম তোলা", s.peel]] : [])].map(([a, b], i, arr) => (
+            <div key={i} style={{ display: "flex", justifyContent: "space-between", fontFamily: BN, fontSize: 30, padding: "8px 0", borderBottom: i < arr.length - 1 ? `1px solid ${C.line}` : "none" }}><span style={{ color: C.dim }}>{a}</span><b style={{ color: C.ink }}>{b}</b></div>
+          ))}
+          <svg width={368} height={200} style={{ marginTop: 10 }}>
+            <circle cx={184} cy={100} r={82} fill="none" stroke="#ECECF0" strokeWidth={16} />
+            <circle cx={184} cy={100} r={82} fill="none" stroke={C.acc} strokeWidth={16} strokeDasharray={`${prog * 515} 600`} transform="rotate(-90 184 100)" strokeLinecap="round" />
+            <text x={184} y={113} textAnchor="middle" fontFamily={BN} fontWeight={800} fontSize={54} fill={C.ink}>{bn(Math.ceil(secsLeft))}</text>
+            <text x={184} y={150} textAnchor="middle" fontFamily={BN} fontSize={24} fill={C.dim}>সেকেন্ড বাকি</text>
+          </svg>
+        </Card>
+        {s.verdict && <Fade at={tPeel + 44}><div style={{ marginTop: 18, fontFamily: BN, fontSize: 34, fontWeight: 800, color: "#fff", background: tone, borderRadius: 16, padding: "12px 22px", textAlign: "center" }}><Rich t={s.verdict} /></div></Fade>}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* tees: shirts side by side (results) */
+const Tees: React.FC<P> = (p) => {
+  const { s } = p; const f = useCurrentFrame(); const k = sceneK(p, f); const items: any[] = s.tees || [];
+  const xs = items.length === 2 ? [-19, 19] : [-37, 0, 37];
+  const cam: Cam = { t: [0, 0, 2], az: [0, 0], el: [66, 60], d: [items.length === 2 ? 100 : 140, items.length === 2 ? 94 : 132], fov: 30 };
+  return (
+    <AbsoluteFill>
+      <Backdrop />
+      <Stage cam={cam} k={k}>{items.map((m, i) => { const a = at(p, m.at ?? i); const o = interpolate(f, [a - 6, a + 10], [0, 1], clamp); return <group key={i} scale={0.4 + 0.6 * o}><Tee kind={m.kind} color={m.color || "#F7F7F9"} pos={[xs[i], 0.4, 0]} /></group>; })}</Stage>
+      <div style={{ position: "absolute", left: 90, top: 50, right: 90 }}><Head t={s.head} kicker={s.kicker || "পাশাপাশি তুলনা"} size={46} /></div>
+      {items.map((m, i) => { const q = project(cam, k, [xs[i], 0, 22]); const tone = m.tone === "g" ? C.good : m.tone === "w" ? C.warn : C.bad;
+        return (<Fade key={i} at={at(p, m.at ?? i) + 6} style={{ position: "absolute", left: q.x - 230, top: Math.min(q.y, CH - 200), width: 460, textAlign: "center" }}>
+          <div style={{ display: "inline-block", fontFamily: BN, fontSize: 32, fontWeight: 800, color: "#fff", background: tone, borderRadius: 14, padding: "4px 20px" }}>{m.label}</div>
+          <div style={{ fontFamily: BN, fontSize: 26, color: C.ink, marginTop: 8 }}><Rich t={m.set || ""} /></div>
+          {m.why && <div style={{ fontFamily: BN, fontSize: 22, color: C.dim, marginTop: 2, lineHeight: 1.35 }}>{m.why}</div>}
+        </Fade>); })}
+    </AbsoluteFill>
+  );
+};
+
+/* steps: a numbered process, one card per segment */
+const Steps: React.FC<P> = (p) => {
+  const { s } = p; const f = useCurrentFrame(); const items: any[] = s.items || []; const off = s.offset ?? 0; const now = segNow(p, f) - off;
+  const n = items.length, wide = n <= 4;
+  return (
+    <AbsoluteFill style={{ background: C.bg, height: CH }}>
+      <div style={{ position: "absolute", left: 110, top: 60, right: 110 }}><Head t={s.head} kicker={s.kicker || "ধাপে ধাপে"} size={50} /></div>
+      <div style={{ position: "absolute", left: 110, right: 110, top: 250, display: "grid", gridTemplateColumns: wide ? `repeat(${n}, 1fr)` : "1fr 1fr", gap: 20 }}>
+        {items.map((it, i) => { const a = at(p, Math.min(i + off, p.s.seq.length - 1)); const on = i === now;
+          return (<Fade key={i} at={a} y={30}><Card style={{ padding: "20px 22px", minHeight: wide ? 300 : 0, borderColor: on ? C.acc : C.line, borderWidth: on ? 3 : 1.5, transform: on ? "translateY(-8px)" : "none" }}>
+            <Num n={i + 1} c={on ? C.acc : C.ink} s={52} />
+            <div style={{ fontFamily: BN, fontSize: wide ? 34 : 31, fontWeight: 800, color: C.ink, marginTop: 14, lineHeight: 1.25 }}><Rich t={it.t} /></div>
+            {it.d && <div style={{ fontFamily: BN, fontSize: wide ? 25 : 23, color: C.dim, marginTop: 10, lineHeight: 1.45 }}><Rich t={it.d} /></div>}
+          </Card></Fade>); })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* table: header + rows revealed with the segments */
+const Table: React.FC<P> = (p) => {
+  const { s } = p; const rows: any[][] = s.rows || []; const cols: string[] = s.cols || [];
+  return (
+    <AbsoluteFill style={{ background: C.bg, height: CH }}>
+      <div style={{ position: "absolute", left: 110, top: 60, right: 110 }}><Head t={s.head} kicker={s.kicker} size={48} /></div>
+      <Card style={{ position: "absolute", left: 110, right: 110, top: 240, padding: "10px 30px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: `1.3fr repeat(${Math.max(1, cols.length - 1)}, 1fr)`, fontFamily: BN, fontSize: 26, fontWeight: 700, color: C.dim, padding: "12px 0", borderBottom: `2px solid ${C.ink}` }}>{cols.map((c, i) => <div key={i}>{c}</div>)}</div>
+        {rows.map((r, i) => (<Fade key={i} at={at(p, Math.min(i * (s.seq.length - 1) / Math.max(1, rows.length) | 0, s.seq.length - 1)) + i * 4} x={24} y={0}>
+          <div style={{ display: "grid", gridTemplateColumns: `1.3fr repeat(${Math.max(1, cols.length - 1)}, 1fr)`, fontFamily: BN, fontSize: rows.length > 6 ? 26 : 30, color: C.ink, padding: "12px 0", borderBottom: `1px dashed ${C.line}` }}>{r.map((c, j) => <div key={j} style={{ fontWeight: j ? 600 : 700 }}><Rich t={String(c)} /></div>)}</div>
+        </Fade>))}
+        {s.note && <div style={{ fontFamily: BN, fontSize: 22, color: C.dim, padding: "12px 0 6px" }}><Rich t={s.note} /></div>}
+      </Card>
+    </AbsoluteFill>
+  );
+};
+
+/* chat: a phone with a customer conversation (order, advance payment) */
+const Chat: React.FC<P> = (p) => {
+  const { s } = p; const f = useCurrentFrame(); const msgs: any[] = s.msgs || [];
+  const shown = msgs.filter((m, i) => f >= at(p, Math.min(m.at ?? i, s.seq.length - 1)) + (m.at == null ? 0 : 0));
+  return (
+    <AbsoluteFill style={{ background: C.bg, height: CH }}>
+      <div style={{ position: "absolute", left: 820, top: 90, right: 110 }}><Head t={s.head} kicker={s.kicker || "অর্ডার নেওয়া"} size={50} />
+        {s.note && <Fade at={at(p, s.seq.length - 1)}><Card style={{ padding: "16px 22px", marginTop: 10 }}><div style={{ fontFamily: BN, fontSize: 28, color: C.ink, lineHeight: 1.45 }}><Rich t={s.note} /></div></Card></Fade>}
+      </div>
+      <div style={{ position: "absolute", left: 180, top: 40, width: 520, height: 860, borderRadius: 60, background: "#14151B", padding: 18, boxShadow: "0 30px 60px rgba(0,0,0,.25)" }}>
+        <div style={{ width: "100%", height: "100%", borderRadius: 44, background: "#EEF0F4", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+          <div style={{ background: "#fff", padding: "40px 24px 16px", fontFamily: BN, fontSize: 26, fontWeight: 700, color: C.ink, borderBottom: `1px solid ${C.line}` }}>{s.who || "কাস্টমার"}<div style={{ fontSize: 18, color: C.dim, fontWeight: 400 }}>পেজের ইনবক্স</div></div>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 10, padding: 18 }}>
+            {shown.slice(-7).map((m, i) => (<Pop key={msgs.indexOf(m)} at={at(p, Math.min(m.at ?? msgs.indexOf(m), s.seq.length - 1))} style={{ alignSelf: m.from === "s" ? "flex-end" : "flex-start", maxWidth: "82%" }}>
+              <div style={{ fontFamily: BN, fontSize: 23, lineHeight: 1.4, padding: "10px 16px", borderRadius: 20, background: m.from === "s" ? C.acc : "#fff", color: m.from === "s" ? "#fff" : C.ink, boxShadow: "0 2px 6px rgba(0,0,0,.06)" }}>{m.t}</div>
+            </Pop>))}
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+const MAP: Record<string, React.FC<P>> = { hero: Hero, parts: Parts, buy: Buy, mirror: Mirror, why: Why, press: Press, compare: Compare, print: Print, fault: Fault, cost: Cost, quiz: Quiz, points: Points, outro: Outro, teepress: TeePress, tees: Tees, steps: Steps, table: Table, chat: Chat };
 
 /* chrome: logo + lesson chip (top), subtitles in their own band (bottom) */
 const Chrome: React.FC<{ spec: Spec; type: string }> = ({ spec, type }) => {
