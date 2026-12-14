@@ -761,11 +761,14 @@ const Cost: React.FC<P> = (p) => {
       <Card style={{ position: "absolute", left: 110, top: 250, width: 900, padding: "20px 34px" }}>
         {rows.map((r, i) => (
           <Fade key={i} at={at(p, r.at ?? Math.min(i, p.s.seq.length - 2))} x={20} y={0}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontFamily: BN, fontSize: 32, padding: "10px 0", borderBottom: `1px dashed ${C.line}` }}><span>{r.n}{r.d && <span style={{ fontSize: 22, color: C.dim }}> · {r.d}</span>}</span><b>৳{bn(cnt(r.v, at(p, r.at ?? Math.min(i, p.s.seq.length - 2))))}</b></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontFamily: BN, fontSize: 32, padding: "10px 0", borderBottom: `1px dashed ${C.line}` }}><span>{r.n}{r.d && <span style={{ fontSize: 22, color: C.dim }}> · {r.d}</span>}</span>{r.v ? <b>৳{bn(cnt(r.v, at(p, r.at ?? Math.min(i, p.s.seq.length - 2))))}</b> : <b style={{ color: C.acc, fontSize: 26 }}>{/বিনামূল্যে|খরচ নেই/.test(r.d || "") ? "খরচ নেই" : "নিজে বসান"}</b>}</div>
           </Fade>
         ))}
-        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: BN, fontSize: 40, fontWeight: 800, paddingTop: 14 }}><span>মোট খরচ</span><span>৳{bn(cnt(total, at(p, p.s.seq.length - 2)))}</span></div>
+        {total > 0 && <div style={{ display: "flex", justifyContent: "space-between", fontFamily: BN, fontSize: 40, fontWeight: 800, paddingTop: 14 }}><span>মোট খরচ</span><span>৳{bn(cnt(total, at(p, p.s.seq.length - 2)))}</span></div>}
       </Card>
+      {!s.sell && s.note && <Pop at={at(p, p.s.seq.length - 1)} style={{ position: "absolute", left: 1080, top: 270, width: 720 }}>
+        <Card style={{ padding: 30, borderColor: C.acc, borderWidth: 3 }}><div style={{ fontFamily: BN, fontSize: 30, color: C.ink, lineHeight: 1.5 }}><Rich t={s.note} /></div></Card>
+      </Pop>}
       {s.sell && <Pop at={at(p, p.s.seq.length - 1)} style={{ position: "absolute", left: 1080, top: 270, width: 720 }}>
         <Card style={{ padding: 30, borderColor: C.good, borderWidth: 3 }}>
           <div style={{ fontFamily: BN, fontSize: 30, color: C.dim }}>বাজারে বিক্রি হচ্ছে</div>
