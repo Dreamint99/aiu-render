@@ -1,0 +1,81 @@
+# aiu-render PLC engine test render.
+# Mirrors render.yml (temporary in-<id> release with spec+voice tar, Remotion render with
+# --gl=swangle, loudnorm merge, out-<id> artifact) but self-contained for a short engine test:
+# the test spec and placeholder voice are generated on the runner, nothing is committed.
+# The finished MP4 is also attached to a temporary out-<id> release so it can be downloaded
+# and verified; the cleanup workflow deletes it afterwards. No secrets, no course content.
+name: plc-test
+run-name: plc-test render
+on:
+  push:
+    paths:
+      - "src/plc/**"
+      - ".github/workflows/plc-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    env:
+      ID: plc-test
+      GH_TOKEN: "${{ github.token }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: fonts
+        run: mkdir -p ~/.local/share/fonts && cp assets/fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f >/dev/null
+      - name: tools
+        run: |
+          for i in 1 2 3; do (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg espeak-ng >/dev/null) && break; echo apt retry $i; sleep 15; done
+          command -v ffmpeg; espeak-ng --voices=bn || true
+      - name: make test spec + voice, upload temporary in-release
+        run: |
+          mkdir -p "in/plc/$ID/vo"
+          cat > "in/plc/$ID/props.json" <<'JSON'
+          {"spec":{"id":"plc-test","course":"PLC ভার্চুয়াল ফ্যাক্টরি ল্যাব","module":"টেস্ট","lessonNo":"০","title":"PLC টেস্ট রেন্ডার","next":"মোটর স্টার্ট-স্টপ","scenes":[
+            {"type":"intro","vo":"আসসালামু আলাইকুম। আমি AI University-এর শিক্ষক। আজ PLC ল্যাবের টেস্ট রেন্ডার দেখছি।","frames":150,"hold":10},
+            {"type":"panel3d","vo":"এই হলো মোটর আর কন্ট্রোল প্যানেল। সবুজ বাতি জ্বলছে মানে মোটর চলছে, খেয়াল করো।","frames":270,"hold":10},
+            {"type":"ladder","vo":"এবার একই কাজ PLC ল্যাডারে দেখো। স্টার্ট দিলেই কয়েল চালু, তারপর মোটর ঘুরতে থাকে।","frames":240,"hold":10},
+            {"type":"outro","vo":"আজ এতটুকুই। বাড়িতে এই ধাপগুলো আবার ভেবে দেখো। শিখবে তুমি, দেখবে দেশ।","frames":150,"hold":10}
+          ]}}
+          JSON
+          python3 - <<'EOF'
+          import json, subprocess, os
+          spec = json.load(open(f"in/plc/{os.environ['ID']}/props.json"))["spec"]
+          for i, s in enumerate(spec["scenes"], 1):
+              dur = s["frames"] / 30
+              wav = f"/tmp/vo{i}.wav"; mp3 = f"in/plc/{os.environ['ID']}/vo/{i:02d}.mp3"
+              r = subprocess.run(["espeak-ng", "-v", "bn", "-s", "150", "-w", wav, s["vo"]])
+              if r.returncode != 0 or not os.path.exists(wav):
+                  subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(dur), wav], check=True)
+              subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-af", f"apad=whole_dur={dur}", "-t", str(dur),
+                              "-ar", "48000", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "160k", mp3], check=True)
+              print(mp3, dur)
+          EOF
+          tar czf "in-$ID.tar.gz" -C in plc
+          gh release delete "in-$ID" -R "$GITHUB_REPOSITORY" -y --cleanup-tag || true
+          gh release create "in-$ID" "in-$ID.tar.gz" -R "$GITHUB_REPOSITORY" -t "temporary render input $ID" -n "temporary, deleted after render"
+      - name: download inputs like render.yml
+        run: |
+          gh release download "in-$ID" -p "in-$ID.tar.gz" -D /tmp -R "$GITHUB_REPOSITORY"
+          tar xzf "/tmp/in-$ID.tar.gz" -C public
+          ls -R "public/plc/$ID"
+      - name: render
+        run: |
+          mkdir -p out
+          npx remotion render src/plc/cloud.ts PlcLesson out/raw.mp4 --props="public/plc/$ID/props.json" --gl=swangle --concurrency=100% --crf=18 --log=error
+          ffmpeg -v error -i out/raw.mp4 -map 0:v -map 0:a -c:v copy -af loudnorm=I=-14:TP=-1:LRA=11 -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart "$ID.mp4"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,channels,sample_rate -of default=noprint_wrappers=1 "$ID.mp4"
+      - uses: actions/upload-artifact@v4
+        with: { name: "out-plc-test", path: "plc-test.mp4", retention-days: 1 }
+      - name: publish temporary out-release, delete in-release
+        run: |
+          gh release delete "out-$ID" -R "$GITHUB_REPOSITORY" -y --cleanup-tag || true
+          gh release create "out-$ID" "$ID.mp4" -R "$GITHUB_REPOSITORY" -t "temporary test render $ID" -n "temporary, deleted after verification"
+          gh release delete "in-$ID" -R "$GITHUB_REPOSITORY" -y --cleanup-tag || true

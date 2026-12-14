@@ -1,0 +1,29 @@
+# Deletes the temporary plc-test releases and artifact after verification.
+# Triggered by pushing .github/plc-test-cleanup.txt (or manually).
+name: plc-test-cleanup
+on:
+  push:
+    paths:
+      - ".github/plc-test-cleanup.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: "${{ github.token }}"
+    steps:
+      - name: delete temporary releases and artifacts
+        run: |
+          gh release delete "out-plc-test" -R "$GITHUB_REPOSITORY" -y --cleanup-tag || true
+          gh release delete "in-plc-test" -R "$GITHUB_REPOSITORY" -y --cleanup-tag || true
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name=="out-plc-test") | .id' \
+            | while read -r aid; do
+                [ -n "$aid" ] && gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$aid" || true
+              done
+          echo "cleanup done"
