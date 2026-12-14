@@ -764,7 +764,7 @@ const Sub: React.FC<P> = (p) => {
   const a = LEAD + p.st[k], b = a + segF(g); const o = interpolate(f, [a - 2, a + 6, b, b + 6], [0, 1, 1, 0], clamp);
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: CH, height: H - CH, background: C.ink, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 160px" }}>
-      <div style={{ fontFamily: BN, fontSize: 40, fontWeight: 500, color: "#fff", textAlign: "center", lineHeight: 1.4, opacity: o }}>{g.sv || g.c}</div>
+      <div style={{ fontFamily: BN, fontSize: (g.sv || g.c).length > 150 ? 31 : (g.sv || g.c).length > 105 ? 35 : 40, fontWeight: 500, color: "#fff", textAlign: "center", lineHeight: 1.35, opacity: o }}>{g.sv || g.c}</div>
       <div style={{ position: "absolute", left: 0, top: 0, height: 4, width: `${((f / p.len) * 100).toFixed(2)}%`, background: C.acc }} />
     </div>
   );
