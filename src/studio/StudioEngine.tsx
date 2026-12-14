@@ -913,7 +913,7 @@ const Steps: React.FC<P> = (p) => {
       <div style={{ position: "absolute", left: 110, right: sideR(s), top: s.model ? 220 : 250, display: "grid", gridTemplateColumns: wide ? `repeat(${n}, 1fr)` : "1fr 1fr", gap: 20 }}>
         {items.map((it, i) => { const a = at(p, Math.min(i + off, p.s.seq.length - 1)); const on = i === now;
           return (<Fade key={i} at={a} y={30}><Card style={{ padding: "20px 22px", minHeight: wide ? 300 : 0, borderColor: on ? C.acc : C.line, borderWidth: on ? 3 : 1.5, transform: on ? "translateY(-8px)" : "none" }}>
-            <Num n={i + 1} c={on ? C.acc : C.ink} s={52} />
+            <Num n={i + 1 + (s.start || 0)} c={on ? C.acc : C.ink} s={52} />
             <div style={{ fontFamily: BN, fontSize: wide ? 34 : 31, fontWeight: 800, color: C.ink, marginTop: 14, lineHeight: 1.25 }}><Rich t={it.t} /></div>
             {it.d && <div style={{ fontFamily: BN, fontSize: wide ? 25 : 23, color: C.dim, marginTop: 10, lineHeight: 1.45 }}><Rich t={it.d} /></div>}
           </Card></Fade>); })}
