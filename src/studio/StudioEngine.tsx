@@ -290,7 +290,12 @@ export const NameStand: React.FC<{ upto: number; color?: string; fault?: string;
   for (let i = 0; i <= Math.min(n, STAND.total - 1); i++) {
     const L = STAND.layers[i]; const cur = i === n; if (cur && part <= 0) break;
     if (fault === "first-layer" && i > 3) break;
+    if (fault === "clog" && i > STAND.total * (1 - 0.6 * k)) break;   // nozzle clogged: the print just stops
+    const dx = fault === "shift" && i > STAND.total * 0.45 ? 1.6 * k : 0;            // layer shift: the top half slid sideways
+    const ef = fault === "elephant" && i < 3 ? 0.55 * k * (1 - i / 3) : 0;            // elephant foot: first layers squashed outwards
+    const thin = fault === "under" && i % 3 !== 0 ? 0.55 : 1;                         // under-extrusion: thin, gappy layers
     L.forEach((b, j) => {
+      if (fault === "under" && rnd(i * 7 + j, 5) < 0.28 * k) return;
       let x0 = b.x0, x1 = b.x1;
       if (cur) { const span = L.reduce((m, q) => m + (q.x1 - q.x0), 0); let before = L.slice(0, j).reduce((m, q) => m + (q.x1 - q.x0), 0); const done = part * span - before; if (done <= 0) return; x1 = x0 + Math.min(x1 - x0, done); }
       const y = (i + 0.5) * DL;
@@ -301,7 +306,7 @@ export const NameStand: React.FC<{ upto: number; color?: string; fault?: string;
           out.push(<mesh key={`${i}-${j}-${s}`} geometry={BOX} material={cur && hot ? hotM : mats[i]} position={[m, y + lift(m), (b.z0 + b.z1) / 2]} scale={[c2 - a + 0.002, DL * 0.98, b.z1 - b.z0]} rotation={[0, 0, Math.sign(m) * Math.atan(lift(m) * 0.6)]} castShadow receiveShadow />); }
         return;
       }
-      out.push(<mesh key={`${i}-${j}`} geometry={BOX} material={cur && hot ? hotM : mats[i]} position={[(x0 + x1) / 2, y, (b.z0 + b.z1) / 2]} scale={[x1 - x0, DL * 0.98, b.z1 - b.z0]} castShadow receiveShadow />);
+      out.push(<mesh key={`${i}-${j}`} geometry={BOX} material={cur && hot ? hotM : mats[i]} position={[(x0 + x1) / 2 + dx, y, (b.z0 + b.z1) / 2]} scale={[x1 - x0 + ef * 2, DL * 0.98 * thin, (b.z1 - b.z0) * (fault === "under" ? 0.8 : 1) + ef * 2]} castShadow receiveShadow />);
     });
   }
   return <group position={fault === "first-layer" ? [0.9 * k, 0.05, 0.6 * k] : [0, 0, 0]} rotation={fault === "first-layer" ? [0, 0.35 * k, 0.04 * k] : [0, 0, 0]}>{out}</group>;
@@ -723,13 +728,13 @@ const Fault: React.FC<P> = (p) => {
         <group position={[0, 4.9, 0]}>
           <mesh position={[0, 1.4, 0]} receiveShadow><boxGeometry args={[23.5, 0.6, 23.5]} /><meshPhysicalMaterial color="#20232B" roughness={0.35} metalness={0.4} clearcoat={0.6} /></mesh>
           <group position={[0, 1.71, 0]}>
-            <NameStand upto={it?.kind === "first-layer" ? 4 : STAND.total} hot={false} fault={it?.kind} k={grow} />
+            <NameStand upto={it?.kind === "first-layer" ? 4 : STAND.total} hot={false} fault={it?.kind} k={["under", "elephant", "shift", "clog"].includes(it?.kind) ? 1 : grow} />
             {it?.kind === "stringing" && <Strings kind="stringing" color={C.pink} k={grow} />}
             {it?.kind === "first-layer" && <Strings kind="spaghetti" color={C.pink} k={grow} />}
           </group>
         </group>
       </Stage>
-      <div style={{ position: "absolute", left: 80, top: 50, width: 1000 }}><Head t={s.head} kicker={s.kicker || "৩টা কমন ভুল"} size={46} /></div>
+      <div style={{ position: "absolute", left: 80, top: 50, width: 1000 }}><Head t={s.head} kicker={s.kicker || "কমন ভুল ও সমাধান"} size={46} /></div>
       <div style={{ position: "absolute", left: 1120, right: 70, top: 120 }}>
         {items.map((x, j) => { const on = j === i && f >= at(p, j + (s.offset ?? 1)) - 4; const seen = f >= at(p, j + (s.offset ?? 1)) - 4;
           return (
