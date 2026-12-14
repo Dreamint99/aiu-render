@@ -333,9 +333,9 @@ const Ladder: React.FC<P> = (p) => {
 
 /* 3-phase power circuit: L1-L3 → MPCB → contactor → overload → motor; `swap` flips two phases and the motor reverses */
 const Power: React.FC<P> = (p) => {
-  const t = prog(p); const swap = p.s.swap !== undefined && t >= p.s.swap; const single = p.s.single !== undefined && t >= p.s.single;
-  const run = t >= (p.s.runAt ?? 0.15);
-  const dir = swap ? -1 : 1; const spin = run && !single ? p.f * 0.45 * dir : (single ? Math.sin(p.f) * 0.02 : 0);
+  const t = prog(p); const swap = p.s.swap !== undefined && t >= p.s.swap; const single = p.s.single !== undefined && t >= p.s.single; const trip = p.s.trip !== undefined && t >= p.s.trip;
+  const run = t >= (p.s.runAt ?? 0.15) && !trip;
+  const dir = swap ? -1 : 1; const spin = run && !single ? p.f * 0.45 * dir : (single && !trip ? Math.sin(p.f) * 0.02 : 0);
   const cols = ["#7c4a1d", "#111827", "#6b7280"]; const xs = [300, 380, 460];
   const steps: { at: number; text: string }[] = p.s.steps || []; const cur = [...steps].reverse().find((s) => t >= s.at);
   const box = (y: number, label: string, sub: string) => (<g><rect x={250} y={y} width={260} height={110} rx={14} fill="#f3f4f6" stroke={C.ink} strokeWidth={4} />
@@ -345,7 +345,7 @@ const Power: React.FC<P> = (p) => {
       <div style={{ position: "absolute", left: 180, top: 120, fontFamily: BN, fontSize: 44, fontWeight: 800, color: C.ink }}>{p.s.head || "পাওয়ার সার্কিট"}</div>
       <svg width={1000} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
         {xs.map((x, i) => <text key={i} x={x} y={215} textAnchor="middle" fontFamily={BN} fontSize={32} fontWeight={800} fill={cols[i]}>L{bn(i + 1)}</text>)}
-        {box(300, "Q1 MPCB", "1-2 · 3-4 · 5-6")}{box(470, "KM1 কন্টাক্টর", run ? "মেইন কন্টাক্ট বন্ধ" : "খোলা")}{box(640, "F2 ওভারলোড", "1-2 · 3-4 · 5-6")}
+        {box(300, "Q1 MPCB", "1-2 · 3-4 · 5-6")}{box(470, "KM1 কন্টাক্টর", run ? "মেইন কন্টাক্ট বন্ধ" : "খোলা")}{box(640, "F2 ওভারলোড", trip ? "ট্রিপ করেছে!" : "1-2 · 3-4 · 5-6")}
         {xs.map((x, i) => { const tx = swap && i < 2 ? xs[1 - i] : x; return (<g key={i}>
           <line x1={x} y1={230} x2={x} y2={760} stroke={single && i === 2 ? "#e5e7eb" : cols[i]} strokeWidth={8} strokeDasharray={single && i === 2 ? "10 14" : undefined} />
           <path d={`M ${x} 760 C ${x} 800, ${tx} 800, ${tx} 840`} stroke={cols[i]} strokeWidth={8} fill="none" />
@@ -353,17 +353,20 @@ const Power: React.FC<P> = (p) => {
         </g>); })}
         {["U", "V", "W"].map((u, i) => <g key={u}><circle cx={xs[i]} cy={860} r={26} fill="#fff" stroke={C.ink} strokeWidth={4} /><text x={xs[i]} y={871} textAnchor="middle" fontFamily={BN} fontSize={28} fontWeight={800}>{u}</text></g>)}
       </svg>
-      <div style={{ position: "absolute", left: 900, top: 150, width: 980, height: 720, borderRadius: 30, overflow: "hidden", background: "#dfe3e8" }}>
-        <ThreeCanvas width={980} height={720} camera={{ fov: 32, position: [7.6, 1.8, 6.4] }}>
+      <div style={{ position: "absolute", left: 900, top: 150, width: 980, height: 620, borderRadius: 30, overflow: "hidden", background: "#dfe3e8" }}>
+        <ThreeCanvas width={980} height={620} camera={{ fov: 32, position: [7.6, 1.8, 6.4] }}>
           <CamRig pos={new THREE.Vector3(MOTOR.x + 3.2, MOTOR.y + 1.6, MOTOR.z + 4.2)} tgt={new THREE.Vector3(MOTOR.x + 0.3, MOTOR.y, MOTOR.z)} />
           <ambientLight intensity={0.8} /><directionalLight position={[8, 6, 8]} intensity={1.6} />
           <mesh position={[MOTOR.x, MOTOR.y - 0.78, MOTOR.z]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[12, 12]} /><M c="#b9bec6" r={0.95} /></mesh>
           <Motor spin={spin} hum={single ? 1 : 0} />
         </ThreeCanvas>
+        {run && !single && <svg width={220} height={220} viewBox="-110 -110 220 220" style={{ position: "absolute", right: 40, top: 40, transform: `rotate(${p.f * 6 * dir}deg)` }}>
+          <path d="M 0 -80 A 80 80 0 1 1 -69 40" fill="none" stroke={swap ? C.blue : C.ok} strokeWidth={14} strokeLinecap="round" />
+          <polygon points={dir > 0 ? "-69,40 -98,20 -50,8" : "0,-80 -30,-104 -30,-56"} fill={swap ? C.blue : C.ok} /></svg>}
         <div style={{ position: "absolute", left: 30, top: 26, fontFamily: BN, fontSize: 34, fontWeight: 800, color: "#fff", background: single ? C.bad : run ? (swap ? C.blue : C.ok) : C.mute, padding: "10px 22px", borderRadius: 14 }}>
-          {single ? "গুনগুন করছে — ঘুরছে না" : run ? (swap ? "⟲ উল্টো দিকে ঘুরছে" : "⟳ সামনের দিকে ঘুরছে") : "বন্ধ"}</div>
+          {trip ? "ওভারলোড ট্রিপ — মোটর বন্ধ" : single ? "গুনগুন করছে — ঘুরছে না" : run ? (swap ? "⟲ উল্টো দিকে ঘুরছে" : "⟳ সামনের দিকে ঘুরছে") : "বন্ধ"}</div>
       </div>
-      {cur && <div style={{ position: "absolute", left: 900, width: 980, top: 890, display: "flex", justifyContent: "center" }}><div style={{ fontFamily: BN, fontSize: 34, fontWeight: 700, color: "#fff", background: C.ink, borderRadius: 16, padding: "12px 26px" }}>{cur.text}</div></div>}
+      {cur && <div style={{ position: "absolute", left: 900, width: 980, top: 792, display: "flex", justifyContent: "center" }}><div style={{ fontFamily: BN, fontSize: 34, fontWeight: 700, color: "#fff", background: C.ink, borderRadius: 16, padding: "12px 26px" }}>{cur.text}</div></div>}
     </AbsoluteFill>
   );
 };
@@ -432,6 +435,11 @@ const Outro: React.FC<P> = (p) => (
   </AbsoluteFill>
 );
 
+/** course cover / guru still: the 3D panel alone, everything running */
+export const PlcCover: React.FC<{ view?: string }> = ({ view = "all" }) => {
+  const f = useCurrentFrame();
+  return <AbsoluteFill style={{ background: "#dfe3e8" }}><Factory f={f + 20} W={1920} H={1080} from={view} to={view} t={1} orbit={view === "all" ? 0.12 : 0.05} on={{ H1: 1, KM1: 1, X0: 1, X1: 1, Y0: 1 }} live={["pw", "ctl", "dc"]} spin={f * 0.5 + 0.7} /></AbsoluteFill>;
+};
 const SCENES: Record<string, React.FC<P>> = { intro: Intro, part: PartScene, circuit: Circuit, ladder: Ladder, power: Power, points: Points, ask: Ask, recap: Recap, outro: Outro };
 const SFX: Record<string, string> = { ask: "chime", recap: "pop", outro: "swell" };
 
