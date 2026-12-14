@@ -440,7 +440,285 @@ export const PlcCover: React.FC<{ view?: string }> = ({ view = "all" }) => {
   const f = useCurrentFrame();
   return <AbsoluteFill style={{ background: "#dfe3e8" }}><Factory f={f + 20} W={1920} H={1080} from={view} to={view} t={1} orbit={view === "all" ? 0.12 : 0.05} on={{ H1: 1, KM1: 1, X0: 1, X1: 1, Y0: 1 }} live={["pw", "ctl", "dc"]} spin={f * 0.5 + 0.7} /></AbsoluteFill>;
 };
-const SCENES: Record<string, React.FC<P>> = { intro: Intro, part: PartScene, circuit: Circuit, ladder: Ladder, power: Power, points: Points, ask: Ask, recap: Recap, outro: Outro };
+
+/* ================= more animated scenes (batch lessons) ================= */
+type Ev = { at: number; set: Record<string, number> };
+/** inputs at progress t: last value set by `seq` before t */
+const inputsAt = (seq: Ev[], t: number) => { const v: Record<string, number> = {}; for (const e of [...seq].sort((a, b) => a.at - b.at)) if (t >= e.at) Object.assign(v, e.set); return v; };
+const Cap: React.FC<{ steps?: { at: number; text: string }[]; t: number; top?: number; dark?: boolean }> = ({ steps = [], t, top = 790, dark }) => {
+  const cur = [...steps].reverse().find((s) => t >= s.at); if (!cur) return null;
+  return <div style={{ position: "absolute", left: 120, right: 120, top, display: "flex", justifyContent: "center" }}><div style={{ fontFamily: BN, fontSize: 36, fontWeight: 700, color: dark ? C.ink : "#fff", background: dark ? "#fff" : C.ink, borderRadius: 16, padding: "12px 28px" }}>{cur.text}</div></div>;
+};
+const Head: React.FC<{ text?: string; dark?: boolean }> = ({ text, dark }) => text ? <div style={{ position: "absolute", left: 140, top: 118, fontFamily: BN, fontSize: 46, fontWeight: 800, color: dark ? "#fff" : C.ink }}>{text}</div> : null;
+
+/* generic ladder: rungs of contacts (NO / NC, one optional parallel branch on the first contact) → coil, SET, RST, TON, CTU.
+   seq sets inputs over the scene; the program is scanned every frame from the start so timers and counters are real. */
+type LItem = { a: string; nc?: boolean; note?: string };
+type Rung = { items: LItem[]; par?: LItem; out: { kind: "coil" | "set" | "rst" | "ton" | "ctu"; a: string; pre?: number; note?: string } };
+function scanLadder(rungs: Rung[], seq: Ev[], f: number, spoken: number) {
+  const mem: Record<string, number> = {}; const acc: Record<string, number> = {}; const prev: Record<string, number> = {};
+  const step = Math.max(1, Math.floor(f / 400));
+  let last: Record<string, number> = {};
+  for (let k = 0; k <= f; k += step) {
+    const t = interpolate(k, [LEAD, LEAD + Math.max(1, spoken)], [0, 1], clamp);
+    const inp = inputsAt(seq, t); const v = (a: string) => (a in inp ? inp[a] : mem[a] || 0);
+    for (const r of rungs) {
+      const c = (it: LItem) => (it.nc ? !v(it.a) : !!v(it.a));
+      let ok = r.items.length ? c(r.items[0]) || (r.par ? c(r.par) : false) : true;
+      for (const it of r.items.slice(1)) ok = ok && c(it);
+      const o = r.out;
+      if (o.kind === "coil") mem[o.a] = ok ? 1 : 0;
+      else if (o.kind === "set") { if (ok) mem[o.a] = 1; }
+      else if (o.kind === "rst") { if (ok) { mem[o.a] = 0; if (o.a in acc) acc[o.a] = 0; } }
+      else if (o.kind === "ton") { acc[o.a] = ok ? (acc[o.a] || 0) + step / 30 : 0; mem[o.a] = acc[o.a] >= (o.pre || 3) ? 1 : 0; }
+      else if (o.kind === "ctu") { const key = "_e" + o.a; if (ok && !prev[key]) acc[o.a] = (acc[o.a] || 0) + 1; prev[key] = ok ? 1 : 0; mem[o.a] = (acc[o.a] || 0) >= (o.pre || 10) ? 1 : 0; }
+    }
+    last = { ...mem, ...inp };
+  }
+  return { v: last, acc };
+}
+const Rungs: React.FC<P> = (p) => {
+  const t = prog(p); const rungs: Rung[] = p.s.rungs || []; const seq: Ev[] = p.s.seq || [];
+  const { v, acc } = scanLadder(rungs, seq, p.f, p.s.frames);
+  const L = 160, R = 1760; const hs = rungs.map((r) => 150 + (r.par ? 120 : 0)); const H = hs.reduce((x, y) => x + y, 0) + 80;
+  const ys = hs.map((_, i) => 110 + hs.slice(0, i).reduce((x, y) => x + y, 0)); const boxH = Math.min(500, H);
+  const g = (on: boolean) => (on ? "#22c55e" : "#5b6472");
+  const tags = Array.from(new Set(rungs.flatMap((r) => [...r.items.map((i) => i.a), ...(r.par ? [r.par.a] : []), r.out.a])));
+  return (
+    <AbsoluteFill style={{ background: "#0f1720" }}>
+      <Head text={p.s.head || "ল্যাডার প্রোগ্রাম"} dark />
+      <svg width={1920} height={boxH} viewBox={`0 0 1920 ${H}`} preserveAspectRatio="xMidYMin meet" style={{ position: "absolute", left: 0, top: 200 }}>
+        <line x1={L} y1={30} x2={L} y2={H - 10} stroke="#22c55e" strokeWidth={10} />
+        <line x1={R} y1={30} x2={R} y2={H - 10} stroke="#5b6472" strokeWidth={10} />
+        {rungs.map((r, ri) => {
+          const y = ys[ri]; const n = r.items.length; const xs = r.items.map((_, i) => 330 + i * Math.min(300, 880 / Math.max(1, n)));
+          const c = (it: LItem) => (it.nc ? !v[it.a] : !!v[it.a]);
+          let pass = true; const passes: boolean[] = [];
+          r.items.forEach((it, i) => { pass = i === 0 ? c(it) || (r.par ? c(r.par) : false) : pass && c(it); passes.push(pass); });
+          const okAll = n ? passes[n - 1] : true; const ox = 1380;
+          const Ct = ({ x, it, on }: { x: number; it: LItem; on: boolean }) => (<g>
+            <line x1={x} y1={y - 34} x2={x} y2={y + 34} stroke={g(on)} strokeWidth={7} /><line x1={x + 46} y1={y - 34} x2={x + 46} y2={y + 34} stroke={g(on)} strokeWidth={7} />
+            {it.nc && <line x1={x - 6} y1={y + 34} x2={x + 52} y2={y - 34} stroke={g(on)} strokeWidth={5} />}
+            <rect x={x + 8} y={y - 24} width={30} height={48} rx={5} fill={v[it.a] ? "rgba(34,197,94,.35)" : "transparent"} />
+            <text x={x + 23} y={y - 50} textAnchor="middle" fontFamily={BN} fontSize={34} fontWeight={800} fill="#fff">{it.a}</text>
+            {it.note && <text x={x + 23} y={y + 72} textAnchor="middle" fontFamily={BN} fontSize={24} fill="#cbd5e1">{it.note}</text>}</g>);
+          const o = r.out; const ov = !!v[o.a];
+          return (<g key={ri}>
+            <line x1={L} y1={y} x2={xs[0] || ox} y2={y} stroke="#22c55e" strokeWidth={6} />
+            {r.items.map((it, i) => (<g key={i}><Ct x={xs[i]} it={it} on={i === 0 ? c(it) : passes[i]} />
+              <line x1={xs[i] + 46} y1={y} x2={i < n - 1 ? xs[i + 1] : ox - 40} y2={y} stroke={g(passes[i])} strokeWidth={6} /></g>))}
+            {r.par && <g><line x1={xs[0] - 50} y1={y} x2={xs[0] - 50} y2={y + 120} stroke={g(true)} strokeWidth={5} /><line x1={xs[0] - 50} y1={y + 120} x2={xs[0]} y2={y + 120} stroke={g(true)} strokeWidth={5} />
+              <g transform={`translate(0 120)`}><Ct x={xs[0]} it={r.par} on={c(r.par)} /></g>
+              <line x1={xs[0] + 46} y1={y + 120} x2={xs[0] + 96} y2={y + 120} stroke={g(c(r.par))} strokeWidth={5} /><line x1={xs[0] + 96} y1={y + 120} x2={xs[0] + 96} y2={y} stroke={g(c(r.par))} strokeWidth={5} /></g>}
+            {o.kind === "coil" || o.kind === "set" || o.kind === "rst" ? (<g>
+              <path d={`M ${ox - 20} ${y - 40} Q ${ox - 48} ${y} ${ox - 20} ${y + 40} M ${ox + 60} ${y - 40} Q ${ox + 88} ${y} ${ox + 60} ${y + 40}`} fill="none" stroke={g(ov || (o.kind !== "coil" && okAll))} strokeWidth={7} />
+              {o.kind !== "coil" && <text x={ox + 20} y={y + 12} textAnchor="middle" fontFamily={BN} fontSize={34} fontWeight={800} fill="#fbbf24">{o.kind === "set" ? "S" : "R"}</text>}
+              <text x={ox + 20} y={y - 52} textAnchor="middle" fontFamily={BN} fontSize={34} fontWeight={800} fill="#fff">{o.a}</text>
+              {o.note && <text x={ox + 20} y={y + 72} textAnchor="middle" fontFamily={BN} fontSize={24} fill="#cbd5e1">{o.note}</text>}</g>)
+              : (<g><rect x={ox - 40} y={y - 56} width={200} height={112} rx={12} fill="#111827" stroke={g(ov)} strokeWidth={5} />
+                <text x={ox + 60} y={y - 18} textAnchor="middle" fontFamily={BN} fontSize={30} fontWeight={800} fill="#fff">{o.kind.toUpperCase()} {o.a}</text>
+                <text x={ox + 60} y={y + 22} textAnchor="middle" fontFamily={BN} fontSize={26} fill="#fbbf24">{o.kind === "ton" ? `${bn(Math.min(acc[o.a] || 0, o.pre || 3).toFixed(1))} / ${bn(o.pre || 3)} সে` : `${bn(acc[o.a] || 0)} / ${bn(o.pre || 10)}`}</text>
+                <rect x={ox - 26} y={y + 34} width={172 * Math.min(1, (acc[o.a] || 0) / (o.pre || (o.kind === "ton" ? 3 : 10)))} height={10} rx={5} fill="#22c55e" />
+                {o.note && <text x={ox + 60} y={y + 92} textAnchor="middle" fontFamily={BN} fontSize={24} fill="#cbd5e1">{o.note}</text>}</g>)}
+            <line x1={o.kind === "ton" || o.kind === "ctu" ? ox + 160 : ox + 70} y1={y} x2={R} y2={y} stroke={g(ov)} strokeWidth={6} />
+          </g>);
+        })}
+      </svg>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 720, display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap", padding: "0 140px" }}>
+        {tags.map((a) => <div key={a} style={{ fontFamily: BN, fontSize: 30, fontWeight: 800, color: "#fff", background: v[a] ? "#14532d" : "#1f2937", border: `3px solid ${v[a] ? "#22c55e" : "#374151"}`, borderRadius: 14, padding: "6px 18px" }}>{a} = {v[a] ? "১" : "০"}</div>)}
+      </div>
+      <Cap steps={p.s.steps} t={t} top={800} dark />
+    </AbsoluteFill>
+  );
+};
+
+/* PLC I/O wiring: +24 V → field devices → X inputs (LEDs), COM/S/S → 0 V; relay outputs: C → Y → load → N */
+const IoWiring: React.FC<P> = (p) => {
+  const t = prog(p); const v = inputsAt(p.s.seq || [], t);
+  const ins: { a: string; dev: string; nc?: boolean }[] = p.s.ins || []; const outs: { a: string; dev: string }[] = p.s.outs || [];
+  const px = 760, pw = 400, py = 230, ph = 520;
+  return (
+    <AbsoluteFill style={{ background: "#fff" }}>
+      <Head text={p.s.head || "PLC-র ইনপুট আর আউটপুট ওয়্যারিং"} />
+      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
+        <rect x={px} y={py} width={pw} height={ph} rx={22} fill="#eef0f3" stroke={C.ink} strokeWidth={5} />
+        <text x={px + pw / 2} y={py + 60} textAnchor="middle" fontFamily={BN} fontSize={40} fontWeight={800} fill={C.ink}>PLC</text>
+        <line x1={150} y1={250} x2={150} y2={720} stroke={C.bad} strokeWidth={8} /><text x={150} y={232} textAnchor="middle" fontFamily={BN} fontSize={30} fontWeight={800} fill={C.bad}>+২৪V</text>
+        {ins.map((it, i) => { const y = 320 + i * 100; const on = !!v[it.a]; const closed = on;
+          return (<g key={i}>
+            <line x1={150} y1={y} x2={300} y2={y} stroke={closed ? C.acc : C.ink} strokeWidth={5} />
+            <line x1={300} y1={y} x2={360} y2={closed ? y : y - 30} stroke={closed ? C.acc : C.ink} strokeWidth={6} strokeLinecap="round" />
+            {it.nc && <line x1={344} y1={y - 22} x2={356} y2={y + 10} stroke={C.ink} strokeWidth={4} />}
+            <line x1={362} y1={y} x2={px} y2={y} stroke={on ? C.acc : C.ink} strokeWidth={5} />
+            {on && <path d={`M 150 ${y} H ${px}`} stroke="#FFE08A" strokeWidth={5} strokeDasharray="12 22" strokeDashoffset={-p.f * 4} fill="none" />}
+            <text x={330} y={y + 46} textAnchor="middle" fontFamily={BN} fontSize={24} fill={C.mute}>{it.dev}</text>
+            <circle cx={px + 50} cy={y} r={16} fill={on ? "#22c55e" : "#cbd5e1"} stroke={C.ink} strokeWidth={3} />
+            <text x={px + 80} y={y + 11} fontFamily={BN} fontSize={30} fontWeight={800} fill={C.ink}>{it.a}</text></g>); })}
+        <text x={px + 50} y={py + ph - 30} fontFamily={BN} fontSize={26} fontWeight={800} fill={C.blue}>S/S · COM → ০V</text>
+        <line x1={px} y1={py + ph - 40} x2={150} y2={py + ph - 40} stroke={C.blue} strokeWidth={5} strokeDasharray="10 8" />
+        <line x1={1800} y1={250} x2={1800} y2={720} stroke={C.blue} strokeWidth={8} /><text x={1800} y={232} textAnchor="middle" fontFamily={BN} fontSize={30} fontWeight={800} fill={C.blue}>N</text>
+        {outs.map((o, i) => { const y = 320 + i * 130; const on = !!v[o.a];
+          return (<g key={i}>
+            <text x={px + pw - 130} y={y + 11} fontFamily={BN} fontSize={30} fontWeight={800} fill={C.ink}>{o.a}</text>
+            <circle cx={px + pw - 40} cy={y} r={16} fill={on ? "#f97316" : "#cbd5e1"} stroke={C.ink} strokeWidth={3} />
+            <line x1={px + pw} y1={y} x2={1440} y2={y} stroke={on ? C.acc : C.ink} strokeWidth={5} />
+            <circle cx={1500} cy={y} r={56} fill={on ? C.accs : "#fff"} stroke={on ? C.acc : C.ink} strokeWidth={6} />
+            <text x={1500} y={y + 10} textAnchor="middle" fontFamily={BN} fontSize={26} fontWeight={800} fill={C.ink}>{o.dev.split(" ")[0]}</text>
+            <text x={1500} y={y + 90} textAnchor="middle" fontFamily={BN} fontSize={24} fill={C.mute}>{o.dev.split(" ").slice(1).join(" ")}</text>
+            <line x1={1556} y1={y} x2={1800} y2={y} stroke={on ? C.acc : C.ink} strokeWidth={5} />
+            {on && <path d={`M ${px + pw} ${y} H 1800`} stroke="#FFE08A" strokeWidth={5} strokeDasharray="12 22" strokeDashoffset={-p.f * 4} fill="none" />}</g>); })}
+      </svg>
+      <Cap steps={p.s.steps} t={t} top={790} />
+    </AbsoluteFill>
+  );
+};
+
+/* VFD: keypad display ramps the frequency, 3D motor + conveyor speed follow it */
+const Vfd: React.FC<P> = (p) => {
+  const t = prog(p); const ramp: { at: number; hz: number; key?: string; rev?: boolean }[] = (p.s.ramp || [{ at: 0.1, hz: 50 }]).slice().sort((a: any, b: any) => a.at - b.at);
+  let hz = 0, key = "", rev = false;
+  for (let i = 0; i < ramp.length; i++) { const a = ramp[i], b = ramp[i + 1]; const prevHz = i ? ramp[i - 1].hz : 0;
+    if (t >= a.at) { key = a.key || key; rev = a.rev ?? rev; const dur = p.s.accSpan ?? 0.12; hz = prevHz + (a.hz - prevHz) * Math.min(1, (t - a.at) / dur); }
+    if (b && t < b.at) break; }
+  const f30 = p.f; let angle = 0; // integrate speed for a smooth spin
+  for (let k = 0; k < f30; k += 3) { const tk = interpolate(k, [LEAD, LEAD + Math.max(1, p.s.frames)], [0, 1], clamp); let h = 0;
+    for (let i = 0; i < ramp.length; i++) { const a = ramp[i]; const prevHz = i ? ramp[i - 1].hz : 0; if (tk >= a.at) h = prevHz + (a.hz - prevHz) * Math.min(1, (tk - a.at) / (p.s.accSpan ?? 0.12)); }
+    angle += (h / 50) * 0.45 * 3 * (rev ? -1 : 1); }
+  const pct = Math.round((hz / 50) * 100);
+  return (
+    <AbsoluteFill style={{ background: "#fff" }}>
+      <Head text={p.s.head || "VFD দিয়ে মোটরের গতি"} />
+      <div style={{ position: "absolute", left: 140, top: 200, width: 560, height: 600, background: "#30343d", borderRadius: 30, boxShadow: "0 20px 50px rgba(0,0,0,.25)", padding: 34 }}>
+        <div style={{ background: "#0b2a1a", borderRadius: 16, height: 190, display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", padding: "0 30px", fontFamily: "monospace", color: "#4ade80" }}>
+          <div style={{ fontSize: 96, fontWeight: 800 }}>{hz.toFixed(1)}</div><div style={{ fontSize: 34, fontFamily: BN }}>Hz {hz > 0.1 ? (rev ? "REV" : "FWD") : "STOP"}</div></div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginTop: 34 }}>
+          {["RUN", "STOP", "MODE", "▲", "▼", "ENTER"].map((k) => <div key={k} style={{ height: 88, borderRadius: 16, display: "grid", placeItems: "center", fontFamily: BN, fontSize: 30, fontWeight: 800, color: "#fff",
+            background: key === k && ramp.some((r) => r.key === k && t >= r.at && t < r.at + 0.05) ? C.acc : k === "RUN" ? "#166534" : k === "STOP" ? "#991b1b" : "#4b5563" }}>{k}</div>)}
+        </div>
+        <div style={{ marginTop: 30, fontFamily: BN, fontSize: 30, color: "#e5e7eb" }}>পূর্ণ গতির {bn(pct)}%</div>
+        <div style={{ marginTop: 10, height: 18, borderRadius: 9, background: "#4b5563" }}><div style={{ width: `${Math.min(100, pct)}%`, height: 18, borderRadius: 9, background: C.acc }} /></div>
+      </div>
+      <div style={{ position: "absolute", left: 780, top: 170, width: 1000, height: 610, borderRadius: 30, overflow: "hidden", background: "#dfe3e8" }}>
+        <ThreeCanvas width={1000} height={610} camera={{ fov: 32, position: [7.6, 1.8, 6.4] }}>
+          <CamRig pos={new THREE.Vector3(MOTOR.x + 2.6, MOTOR.y + 2.4, MOTOR.z + 6.4)} tgt={new THREE.Vector3(MOTOR.x + 2.0, MOTOR.y + 0.2, MOTOR.z)} />
+          <ambientLight intensity={0.8} /><directionalLight position={[8, 6, 8]} intensity={1.6} />
+          <mesh position={[MOTOR.x + 2, MOTOR.y - 0.78, MOTOR.z]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[16, 12]} /><M c="#b9bec6" r={0.95} /></mesh>
+          <Motor spin={angle} />
+          <mesh position={[8.2, -1.25, 0.8]}><boxGeometry args={[4.4, 0.18, 1.1]} /><M c="#2a2d33" r={0.8} /></mesh>
+          {[0, 1, 2].map((i) => <mesh key={i} position={[6.6 + ((((i * 1.4 + angle * 0.25) % 4.2) + 4.2) % 4.2), -1.0, 0.8]}><boxGeometry args={[0.55, 0.38, 0.5]} /><M c="#c69c6d" r={0.9} /></mesh>)}
+        </ThreeCanvas>
+      </div>
+      <Cap steps={p.s.steps} t={t} top={800} />
+    </AbsoluteFill>
+  );
+};
+
+/* HMI touch screen: a finger taps buttons; motor lamp, speed, count, alarm follow; PLC tags on the right */
+const Hmi: React.FC<P> = (p) => {
+  const t = prog(p); const taps: { at: number; btn: string }[] = (p.s.taps || []).slice().sort((a: any, b: any) => a.at - b.at);
+  let run = false, alarm = false, count = p.s.count0 ?? 0, speed = p.s.speed0 ?? 40; let last: { at: number; btn: string } | null = null;
+  for (const k of taps) if (t >= k.at) { last = k; if (k.btn === "start" && !alarm) run = true; if (k.btn === "stop") run = false; if (k.btn === "up") speed = Math.min(50, speed + 5); if (k.btn === "down") speed = Math.max(0, speed - 5);
+    if (k.btn === "alarm") { alarm = true; run = false; } if (k.btn === "reset") { alarm = false; count = 0; } if (k.btn === "count") count += 1; }
+  const BTN: Record<string, [number, number, string, string]> = { start: [80, 330, "চালু", "#16a34a"], stop: [330, 330, "বন্ধ", "#dc2626"], up: [740, 150, "▲", "#374151"], down: [740, 290, "▼", "#374151"], reset: [580, 470, "রিসেট", "#2563eb"] };
+  const nxt = taps.find((k) => k.at > t - 0.04 && BTN[k.btn]); const fb = nxt ? BTN[nxt.btn] : null; const pressing = last && t - last.at < 0.03 && BTN[last.btn];
+  return (
+    <AbsoluteFill style={{ background: "#eef0f3" }}>
+      <Head text={p.s.head || "HMI — অপারেটরের টাচ স্ক্রিন"} />
+      <div style={{ position: "absolute", left: 140, top: 200, width: 1000, height: 620, background: "#1f2937", borderRadius: 34, padding: 30, boxShadow: "0 24px 60px rgba(0,0,0,.3)" }}>
+        <div style={{ position: "relative", width: 940, height: 560, background: "#f8fafc", borderRadius: 14, overflow: "hidden", fontFamily: BN }}>
+          <div style={{ height: 70, background: C.ink, color: "#fff", fontSize: 32, fontWeight: 800, display: "flex", alignItems: "center", padding: "0 26px" }}>কনভেয়র লাইন ১</div>
+          <div style={{ position: "absolute", left: 80, top: 145, display: "flex", alignItems: "center", gap: 18, fontSize: 34, fontWeight: 800 }}>
+            <div style={{ width: 54, height: 54, borderRadius: 27, background: run ? "#22c55e" : "#9ca3af", boxShadow: run ? "0 0 26px #22c55e" : "none" }} />মোটর: {run ? "চলছে" : "বন্ধ"}</div>
+          <div style={{ position: "absolute", left: 300, top: 225, fontSize: 32 }}>স্পিড: <b>{bn(speed)} Hz</b></div>
+          <div style={{ position: "absolute", left: 80, top: 470, fontSize: 32 }}>গণনা: <b>{bn(count)}</b></div>
+          {Object.entries(BTN).map(([k, [x, y, lab, col]]) => <div key={k} style={{ position: "absolute", left: x, top: y, width: k === "up" || k === "down" ? 110 : 200, height: 100, borderRadius: 18, background: col, color: "#fff", fontSize: 38, fontWeight: 800, display: "grid", placeItems: "center",
+            transform: pressing && pressing[0] === x && pressing[1] === y ? "scale(.93)" : "none" }}>{lab}</div>)}
+          {alarm && <div style={{ position: "absolute", left: 0, right: 0, top: 70, background: C.bad, color: "#fff", fontSize: 30, fontWeight: 800, padding: "10px 26px", opacity: 0.6 + 0.4 * Math.abs(Math.sin(p.f / 8)) }}>⚠ অ্যালার্ম: {p.s.alarmText || "ওভারলোড ট্রিপ"}</div>}
+          {fb && <div style={{ position: "absolute", left: fb[0] + 70, top: fb[1] + 40, width: 64, height: 64, borderRadius: 32, background: "rgba(249,115,22,.35)", border: `5px solid ${C.acc}`, transform: `scale(${pressing ? 0.8 : 1})` }} />}
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 1220, top: 200, width: 560, background: "#fff", borderRadius: 24, padding: "26px 30px", boxShadow: "0 10px 30px rgba(0,0,0,.1)", fontFamily: BN }}>
+        <div style={{ fontSize: 32, fontWeight: 800, color: C.ink, marginBottom: 16 }}>PLC-র ভেতরে</div>
+        {(p.s.tags || [["M0", "চালু বোতাম"], ["M1", "বন্ধ বোতাম"], ["Y0", "মোটর"]]).map(([a, d]: string[]) => { const on = a === "Y0" ? run : last ? (a === "M0" && last.btn === "start" && t - last.at < 0.05) || (a === "M1" && last.btn === "stop" && t - last.at < 0.05) : false;
+          return <div key={a} style={{ display: "flex", justifyContent: "space-between", fontSize: 30, padding: "12px 0", borderBottom: `2px solid ${C.line}` }}><span><b>{a}</b> · {d}</span><b style={{ color: on ? C.ok : C.mute }}>{on ? "১" : "০"}</b></div>; })}
+      </div>
+      <Cap steps={p.s.steps} t={t} top={850} />
+    </AbsoluteFill>
+  );
+};
+
+/* multimeter on a terminal strip: probes jump between points, the display shows each reading */
+const Meter: React.FC<P> = (p) => {
+  const t = prog(p); const pts: string[] = p.s.pts || ["L", "95", "96", "A1", "A2", "N"];
+  const reads: { at: number; a: string; b: string; mode?: string; val: string; ok?: boolean; bad?: boolean; note?: string }[] = (p.s.reads || []).slice().sort((a: any, b: any) => a.at - b.at);
+  const cur = [...reads].reverse().find((r) => t >= r.at);
+  const x0 = 180, dx = Math.min(240, 1560 / Math.max(1, pts.length)); const ty = 640;
+  const px = (a: string) => x0 + Math.max(0, pts.indexOf(a)) * dx + 40;
+  const k = cur ? interpolate(t, [cur.at, cur.at + 0.03], [0, 1], clamp) : 0;
+  const mx = 960, my = 470;
+  return (
+    <AbsoluteFill style={{ background: "#f3f4f6" }}>
+      <Head text={p.s.head || "মিটার দিয়ে মাপা"} />
+      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
+        {pts.map((a, i) => (<g key={a}><rect x={x0 + i * dx} y={ty} width={80} height={110} rx={8} fill="#c7a64a" stroke={C.ink} strokeWidth={3} />
+          <circle cx={x0 + i * dx + 40} cy={ty + 36} r={16} fill="#9aa0a8" stroke={C.ink} strokeWidth={2} />
+          <text x={x0 + i * dx + 40} y={ty + 150} textAnchor="middle" fontFamily={BN} fontSize={32} fontWeight={800} fill={C.ink}>{a}</text></g>))}
+        {cur && <><path d={`M ${mx - 60} ${my + 160} C ${mx - 60} ${my + 300}, ${px(cur.b)} ${ty - 160}, ${px(cur.b)} ${ty + 36 - 20 * (1 - k)}`} stroke="#111" strokeWidth={9} fill="none" />
+          <path d={`M ${mx + 60} ${my + 160} C ${mx + 60} ${my + 300}, ${px(cur.a)} ${ty - 160}, ${px(cur.a)} ${ty + 36 - 20 * (1 - k)}`} stroke={C.bad} strokeWidth={9} fill="none" />
+          <circle cx={px(cur.a)} cy={ty + 36} r={12} fill={C.bad} /><circle cx={px(cur.b)} cy={ty + 36} r={12} fill="#111" /></>}
+      </svg>
+      <div style={{ position: "absolute", left: mx - 170, top: 170, width: 340, height: 460, background: "#facc15", borderRadius: 34, border: `6px solid ${C.ink}`, boxShadow: "0 18px 40px rgba(0,0,0,.25)", padding: 24 }}>
+        <div style={{ background: "#d9e4d1", borderRadius: 12, height: 150, display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", padding: "0 20px", fontFamily: "monospace", color: "#111" }}>
+          <div style={{ fontSize: 64, fontWeight: 800 }}>{cur && k > 0.6 ? cur.val : "----"}</div><div style={{ fontSize: 26 }}>{cur?.mode || p.s.mode || "V~"}</div></div>
+        <div style={{ width: 170, height: 170, borderRadius: 85, background: "#1f2937", margin: "30px auto 0", display: "grid", placeItems: "center", color: "#fff", fontFamily: BN, fontSize: 34, fontWeight: 800 }}>{cur?.mode || p.s.mode || "V~"}</div>
+      </div>
+      {cur && k > 0.6 && <div style={{ position: "absolute", right: 120, top: 200, width: 520, background: "#fff", borderRadius: 22, padding: "22px 28px", borderLeft: `10px solid ${cur.bad ? C.bad : cur.ok ? C.ok : C.acc}`, boxShadow: "0 10px 26px rgba(0,0,0,.1)", fontFamily: BN }}>
+        <div style={{ fontSize: 34, fontWeight: 800, color: C.ink }}>{cur.a} ↔ {cur.b}: {cur.val}</div>
+        {cur.note && <div style={{ fontSize: 30, color: C.txt, marginTop: 10, lineHeight: 1.35 }}>{cur.note}</div>}</div>}
+      <Cap steps={p.s.steps} t={t} top={860} />
+    </AbsoluteFill>
+  );
+};
+
+/* table: rows slide in (prices as sourced ranges, salaries, comparisons) */
+const Table: React.FC<P> = (p) => {
+  const cols: string[] = p.s.cols || []; const rows: string[][] = p.s.rows || [];
+  return (
+    <AbsoluteFill style={{ background: C.bg }}>
+      <div style={{ position: "absolute", left: 140, right: 140, top: 130 }}>
+        <Rise d={2}><div style={{ fontFamily: BN, fontSize: 52, fontWeight: 800, color: C.ink }}>{p.s.head}</div></Rise>
+        <div style={{ marginTop: 30, background: "#fff", borderRadius: 24, overflow: "hidden", boxShadow: "0 10px 30px rgba(20,21,27,.08)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols.length}, 1fr)`, background: C.ink, color: "#fff", fontFamily: BN, fontSize: 32, fontWeight: 800 }}>{cols.map((c) => <div key={c} style={{ padding: "16px 24px" }}>{c}</div>)}</div>
+          {rows.map((r, i) => { const a = i / Math.max(1, rows.length); const op = interpolate(prog(p), [a * 0.85, a * 0.85 + 0.05], [0, 1], clamp);
+            return <div key={i} style={{ opacity: op, transform: `translateX(${(1 - op) * 50}px)`, display: "grid", gridTemplateColumns: `repeat(${cols.length}, 1fr)`, fontFamily: BN, fontSize: 32, color: C.txt, borderTop: `2px solid ${C.line}` }}>
+              {r.map((c, j) => <div key={j} style={{ padding: "16px 24px", fontWeight: j === 0 ? 700 : 400, color: j === r.length - 1 && cols.length > 2 ? C.ink : C.txt }}>{c}</div>)}</div>; })}
+        </div>
+        {p.s.note && <div style={{ fontFamily: BN, fontSize: 30, color: C.mute, marginTop: 22 }}>{p.s.note}</div>}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* flow: numbered steps light up left → right (fault-finding method, career path) */
+const FlowSteps: React.FC<P> = (p) => {
+  const items: { t: string; d?: string }[] = p.s.items || []; const t = prog(p); const n = items.length;
+  const act = Math.min(n - 1, Math.floor(t * n * 1.02));
+  return (
+    <AbsoluteFill style={{ background: "#fff" }}>
+      <Head text={p.s.head} />
+      <div style={{ position: "absolute", left: 120, right: 120, top: 280, display: "flex", gap: 18, alignItems: "stretch" }}>
+        {items.map((it, i) => { const on = i <= act; const now = i === act;
+          return <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+            <div style={{ width: 96, height: 96, borderRadius: 48, display: "grid", placeItems: "center", fontFamily: BN, fontSize: 46, fontWeight: 800, color: "#fff", background: on ? C.acc : "#d1d5db", transform: `scale(${now ? 1 + 0.06 * Math.sin(p.f / 6) : 1})`, boxShadow: now ? "0 0 0 12px rgba(249,115,22,.18)" : "none" }}>{bn(i + 1)}</div>
+            <div style={{ background: on ? "#fff" : "#f3f4f6", border: `3px solid ${now ? C.acc : on ? C.line : "#e5e7eb"}`, borderRadius: 20, padding: "18px 18px", minHeight: 220, width: "100%", boxSizing: "border-box", opacity: on ? 1 : 0.5 }}>
+              <div style={{ fontFamily: BN, fontSize: 32, fontWeight: 800, color: C.ink, lineHeight: 1.3 }}>{it.t}</div>
+              {it.d && <div style={{ fontFamily: BN, fontSize: 26, color: C.mute, marginTop: 10, lineHeight: 1.35 }}>{it.d}</div>}</div></div>; })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const SCENES: Record<string, React.FC<P>> = { rungs: Rungs, io: IoWiring, vfd: Vfd, hmi: Hmi, meter: Meter, table: Table, flow: FlowSteps, intro: Intro, part: PartScene, circuit: Circuit, ladder: Ladder, power: Power, points: Points, ask: Ask, recap: Recap, outro: Outro };
 const SFX: Record<string, string> = { ask: "chime", recap: "pop", outro: "swell" };
 
 /* subtitles: the scene's text, split into sentences, each shown for a share of the voice time by its length */
