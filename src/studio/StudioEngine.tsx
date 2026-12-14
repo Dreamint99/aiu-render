@@ -526,7 +526,7 @@ const Buy: React.FC<P> = (p) => {
   return (
     <AbsoluteFill>
       <Backdrop />
-      <Stage cam={(() => { const b = s.cam || CAMS[s.model]; return { ...b, d: (b.d || [40]).map((x: number) => x * 1.45) }; })()} k={k} w={760}><Model model={s.model} f={f} s={s} /></Stage>
+      <Stage cam={(() => { const b = s.cam || CAMS[s.model]; const m = s.cam ? 1 : s.model === "printer" ? 1.9 : 1.45; return { ...b, t: s.model === "printer" && !s.cam ? [0, 22, 0] : b.t, d: (b.d || [40]).map((x: number) => x * m) }; })()} k={k} w={760}><Model model={s.model} f={f} s={s} /></Stage>
       <div style={{ position: "absolute", left: 800, right: 90, top: 70 }}>
         <Head t={s.head || "কোথায় কিনবেন, কত দাম"} kicker={s.kicker || "বাংলাদেশে কেনা"} size={50} />
         {(s.items || []).map((it: any, i: number) => (
