@@ -50,7 +50,7 @@ const bn = (s: string | number) => String(s).replace(/\d/g, (d) => "০১২৩
 const COVERS = ["physics", "chemistry", "biology", "accounting", "math", "english-1", "bangla-2", "ict", "bgs", "agriculture", "geography", "economics"];
 const UI = ["tick", "mcq-ok", "card-front", "card-back", "progress", "routine", "timer"];
 const BP = [9, 10, 11, 12, 13, 14, 16, 20];
-const AF = ["scan", "khata", "solve", "exam", "adm", "ssc", "guides", "jobs", "boighor"]; // academy-free promo (Film4)
+const AF = ["scan", "khata", "solve", "exam", "adm", "ssc", "guides", "jobs", "boighor", "app-guru", "app-library", "app-academy", "app-home-guest", "app-tests"]; // academy-free promo (Film4)
 const TEX_FILES = [...COVERS.map((c) => `img/cv-${c}.webp`), "img/pg-lesson.webp", "img/scan-view.webp", ...AF.map((n) => `img/af-${n}.webp`), ...UI.map((u) => `img/ui-${u}.png`), ...BP.map((n) => `img/bp-${n}.webp`)];
 const texCache: Record<string, THREE.Texture> = {};
 let texOnce = false, texDone = false, texHandle: number | null = null;
