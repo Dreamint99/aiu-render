@@ -137,30 +137,31 @@ function Panel({ file, w = 3.2, ar = 16 / 9, pos = [0, 0, 0], rot = [0, 0, 0], e
   );
 }
 
-function Floor({ y = -1.7, op = 0.32 }) {
-  const grid = useMemo(() => { const g = new THREE.GridHelper(60, 60, SKY, "#1c3f86"); (g.material as any).transparent = true; (g.material as any).opacity = op; return g; }, [op]);
+export const LightCtx = React.createContext(false);
+function Floor({ y = -1.7, op = 0.32, light = false }) {
+  const grid = useMemo(() => { const g = new THREE.GridHelper(60, 60, light ? "#E4E4DF" : SKY, light ? "#ECECE8" : "#1c3f86"); (g.material as any).transparent = true; (g.material as any).opacity = light ? 0 : op; return g; }, [op, light]);
   return (
     <group>
       <primitive object={grid} position={[0, y, 0]} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.01, 0]}><planeGeometry args={[80, 80]} /><meshStandardMaterial color="#03122e" roughness={0.9} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 0.01, 0]}><planeGeometry args={[80, 80]} /><meshStandardMaterial color={light ? "#F4F4F1" : "#03122e"} roughness={0.9} /></mesh>
     </group>
   );
 }
 
-function Dust({ f, n = 260 }: { f: number; n?: number }) {
+function Dust({ f, n = 260, light = false }: { f: number; n?: number; light?: boolean }) {
   const geo = useMemo(() => {
     const a = new Float32Array(n * 3); let s = 7;
     const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < n; i++) { a[i * 3] = (r() - 0.5) * 22; a[i * 3 + 1] = (r() - 0.3) * 9; a[i * 3 + 2] = (r() - 0.8) * 16; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(a, 3)); return g;
   }, [n]);
-  return <points geometry={geo} rotation={[0, f * 0.0015, 0]} position={[0, Math.sin(f / 90) * 0.15, 0]}><pointsMaterial color="#9cc0ff" size={0.035} transparent opacity={0.7} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></points>;
+  return <points geometry={geo} rotation={[0, f * 0.0015, 0]} position={[0, Math.sin(f / 90) * 0.15, 0]}><pointsMaterial color={light ? "#14151B" : "#9cc0ff"} size={0.03} transparent opacity={light ? 0.12 : 0.7} blending={light ? THREE.NormalBlending : THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></points>;
 }
 
-function Lights({ warm = false }) {
+function Lights({ warm = false, light = false }) {
   return (
     <>
-      <ambientLight intensity={warm ? 0.35 : 0.55} />
+      <ambientLight intensity={light ? 1.1 : warm ? 0.35 : 0.55} />
       <directionalLight position={[4, 6, 6]} intensity={warm ? 1.2 : 1.6} color={warm ? "#ffd9a0" : "#ffffff"} />
       <pointLight position={[-5, 2, 3]} intensity={30} color={BLUE} distance={18} />
       <pointLight position={[5, -1, 2]} intensity={14} color={GOLD} distance={14} />
@@ -169,13 +170,14 @@ function Lights({ warm = false }) {
 }
 
 function Stage({ cam, f, warm, children, floor = true }: any) {
+  const light = React.useContext(LightCtx);
   return (
     <ThreeCanvas width={W} height={H} gl={{ antialias: true, alpha: true }} style={{ position: "absolute", inset: 0 }}>
       <CamRig c={cam} />
-      <fog attach="fog" args={["#020f2b", 9, 30]} />
-      <Lights warm={warm} />
-      {floor && <Floor />}
-      <Dust f={f} />
+      <fog attach="fog" args={[light ? "#FFFFFF" : "#020f2b", 12, 34]} />
+      <Lights warm={warm} light={light} />
+      {floor && <Floor light={light} />}
+      <Dust f={f} light={light} />
       {children}
     </ThreeCanvas>
   );
@@ -191,15 +193,17 @@ function Head({ f, a = 6, children, size = 78, y = 120, x, align = "center", col
   );
 }
 function Sub({ f, len, text }: { f: number; len: number; text: string }) {
+  const light = React.useContext(LightCtx);
   const o = ein(f, 4, 14) * (1 - ein(f, len - 6, len));
   return (
     <div style={{ position: "absolute", left: 0, right: 0, bottom: V ? 150 : 46, display: "flex", justifyContent: "center", opacity: o }}>
-      <div style={{ ...T, fontSize: V ? 40 : 34, fontWeight: 500, padding: "12px 28px", borderRadius: 16, background: "rgba(1,14,40,.78)", border: "1px solid rgba(120,160,255,.25)", maxWidth: V ? 940 : 1500, textAlign: "center", lineHeight: 1.35 }}>{text}</div>
+      <div style={{ ...T, fontSize: V ? 40 : 34, fontWeight: 500, padding: "12px 28px", borderRadius: 16, background: light ? "#14151B" : "rgba(1,14,40,.78)", color: "#fff", borderRadius: light ? 999 : 16, padding: light ? "12px 34px" : "12px 28px", boxShadow: "none", border: light ? "none" : "1px solid rgba(120,160,255,.25)", maxWidth: V ? 940 : 1500, textAlign: "center", lineHeight: 1.35 }}>{text}</div>
     </div>
   );
 }
 function Chip({ children, c = SKY, style }: any) {
-  return <div style={{ ...T, display: "inline-flex", alignItems: "center", gap: 12, fontSize: 30, fontWeight: 700, padding: "12px 26px", borderRadius: 999, background: "rgba(8,30,80,.78)", border: `2px solid ${c}`, boxShadow: `0 0 30px ${c}55`, ...style }}>{children}</div>;
+  const light = React.useContext(LightCtx);
+  return <div style={{ ...T, display: "inline-flex", alignItems: "center", gap: 12, fontSize: 30, fontWeight: 700, padding: "12px 26px", borderRadius: 999, background: light ? "#ffffff" : "rgba(8,30,80,.78)", color: light ? "#14151B" : "#fff", border: light ? "1.5px solid #E4E4DF" : `2px solid ${c}`, boxShadow: light ? "0 6px 18px rgba(20,21,27,.07)" : `0 0 30px ${c}55`, ...style }}>{children}</div>;
 }
 function Label({ x, y, o, k, name, c }: any) {
   return (
@@ -281,7 +285,7 @@ function Rec({ rec, f, play = 0, rate = 1 }: any) {
 }
 const fit = (rec: string, frames: number) => Math.max(1, recLen(rec) / Math.max(30, frames));
 
-function Phone3D({ rec, img, f, play = 6, rate = 1, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, glow = 0.3, gc = SKY }: any) {
+function Phone3D({ rec, img, f, play = 6, rate = 1, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, glow = 0.3, gc = SKY, light = false }: any) {
   const t = useTex(img || "");
   const body = useMemo(() => { const g = new THREE.ExtrudeGeometry(rrShape(PW, PH, 0.14), { depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 5, curveSegments: 18 }); g.translate(0, 0, -0.035); return g; }, []);
   const scr = useMemo(() => uvFit(new THREE.ShapeGeometry(rrShape(SW, SH, 0.1), 18), SW, SH), []);
@@ -290,20 +294,22 @@ function Phone3D({ rec, img, f, play = 6, rate = 1, pos = [0, 0, 0], rot = [0, 0
       <mesh geometry={body}><meshStandardMaterial color="#0b1020" metalness={0.8} roughness={0.25} /></mesh>
       <mesh geometry={scr} position={[0, 0, 0.063]}>{rec ? <Rec rec={rec} f={f} play={play} rate={rate} /> : t && <meshBasicMaterial map={t} toneMapped={false} />}</mesh>
       <mesh geometry={scr} position={[0, 0, 0.066]}><meshBasicMaterial color="#ffffff" transparent opacity={0.05} toneMapped={false} blending={THREE.AdditiveBlending} /></mesh>
-      <mesh position={[0, 0, -0.08]}><planeGeometry args={[PW * 2.8, PH * 1.8]} /><meshBasicMaterial map={glowMap()} color={gc} transparent opacity={0.25 + glow * 0.6} toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      {light ? <mesh position={[0.25, -PH / 2 - 0.06, 0.15]} rotation={[-Math.PI / 2 + 0.25, 0, 0]}><planeGeometry args={[PW * 2.2, 0.7]} /><meshBasicMaterial map={glowMap()} color="#000000" transparent opacity={0.28} toneMapped={false} depthWrite={false} /></mesh>
+        : <mesh position={[0, 0, -0.08]}><planeGeometry args={[PW * 2.8, PH * 1.8]} /><meshBasicMaterial map={glowMap()} color={gc} transparent opacity={0.25 + glow * 0.6} toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>}
     </group>
   );
 }
-function Laptop3D({ rec, f, play = 6, rate = 1, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, open = 1 }: any) {
+function Laptop3D({ rec, f, play = 6, rate = 1, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, open = 1, light = false }: any) {
   const w = 3.6, h = w / 1.6;
   return (
     <group position={pos} rotation={rot} scale={scale}>
       <group rotation={[(1 - open) * 1.45 - 0.08, 0, 0]}>
         <mesh position={[0, h / 2 + 0.05, -0.04]}><boxGeometry args={[w + 0.18, h + 0.2, 0.06]} /><meshStandardMaterial color="#141a2b" metalness={0.75} roughness={0.3} /></mesh>
         <mesh position={[0, h / 2 + 0.05, 0]}><planeGeometry args={[w, h]} /><Rec rec={rec} f={f} play={play} rate={rate} /></mesh>
-        <mesh position={[0, h / 2 + 0.05, -0.1]}><planeGeometry args={[w * 2.4, h * 2.2]} /><meshBasicMaterial map={glowMap()} color={SKY} transparent opacity={0.35} toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+        {!light && <mesh position={[0, h / 2 + 0.05, -0.1]}><planeGeometry args={[w * 2.4, h * 2.2]} /><meshBasicMaterial map={glowMap()} color={SKY} transparent opacity={0.35} toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>}
       </group>
-      <mesh position={[0, -0.03, 1.25]}><boxGeometry args={[w + 0.4, 0.07, 2.5]} /><meshStandardMaterial color="#b9c3d8" metalness={0.85} roughness={0.28} /></mesh>
+      <mesh position={[0, -0.03, 1.25]}><boxGeometry args={[w + 0.4, 0.07, 2.5]} /><meshStandardMaterial color={light ? "#d9d9d4" : "#b9c3d8"} metalness={light ? 0.5 : 0.85} roughness={0.28} /></mesh>
+      {light && <mesh position={[0, -0.08, 1.3]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[w * 1.5, 3.4]} /><meshBasicMaterial map={glowMap()} color="#000000" transparent opacity={0.22} toneMapped={false} depthWrite={false} /></mesh>}
       <mesh position={[0, 0.006, 1.05]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[w - 0.2, 1.4]} /><meshStandardMaterial color="#1b2234" roughness={0.6} /></mesh>
     </group>
   );

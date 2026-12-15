@@ -3,7 +3,7 @@
 // End card: aiuniversitybd.com/free-academy + store badges. Never ask for an app review.
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, OffthreadVideo, interpolate, useCurrentFrame, useVideoConfig, Easing } from "remotion";
-import { SC, useStage, Sub, T, ein, clamp, lerp, P, GOLD, SKY, GREEN, NAVY, BLUE, XF, Phone3D, Laptop3D, Stage, cam3, Lbl, Book, COVERS, Burst, Chip, fit } from "./Film";
+import { SC, useStage, Sub, T, ein, clamp, lerp, P, GOLD, SKY, GREEN, NAVY, BLUE, XF, Phone3D, Laptop3D, Stage, cam3, Lbl, Book, COVERS, Burst, Chip, fit, LightCtx } from "./Film";
 import { spring } from "remotion";
 import DURS from "./durs5.json";
 import SCRIPT from "./script5.json";
@@ -78,37 +78,36 @@ function ClipScene({ s, f, V, W, H }: any) {
   );
 }
 
-// ---------- scenes of the academy-free cut ----------
+// ---------- scenes of the academy-free cut — brand C "Caret": white canvas, ink #14151B, signal orange only for the caret/progress ----------
+const INK = "#14151B", GREY = "#5D606C", LINE = "#E4E4DF", SURF = "#F4F4F1", SIG = "#FF5A1F";
 const useV = () => { const c = useVideoConfig(); return c.height > c.width; };
-const Big = ({ children, style }: any) => <div style={{ ...T, fontWeight: 800, lineHeight: 1.15, textAlign: "center", textShadow: "0 6px 0 #0b2f7a, 0 18px 50px rgba(0,0,0,.65)", ...style }}>{children}</div>;
-const orbit = (f: number, V: boolean, n = 10, r = 7, y = 0.4) => COVERS.slice(0, n).map((c, i) => { const a = f / 120 + (i * Math.PI * 2) / n;
-  return <Book key={c} cover={c} pos={[Math.sin(a) * (V ? r * 0.55 : r), y + Math.sin(a * 2) * 0.4, Math.cos(a) * 2.6 - 6]} rot={[0, -Math.sin(a) * 0.7, 0]} scale={0.9} />; });
+const HL: React.CSSProperties = { ...T, color: INK, fontWeight: 700, fontVariationSettings: '"wdth" 115', lineHeight: 1.12, textAlign: "center" };
+const Big = ({ children, style }: any) => <div style={{ ...HL, ...style }}>{children}</div>;
+// the brand caret: blinks in 1.1 s steps (33 frames), never fades
+const Caret = ({ f, h = "0.92em" }: any) => <span style={{ display: "inline-block", width: "0.085em", height: h, background: SIG, marginLeft: "0.14em", verticalAlign: "-0.1em", opacity: Math.floor(f / 16.5) % 2 ? 0 : 1 }} />;
+const bnd = (n: number) => n.toLocaleString("en-US").replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
+const rise = (f: number, a: number, d = 14) => { const k = ein(f, a, a + d); return { opacity: k, transform: `translateY(${(1 - k) * 26}px)` }; };
 
-function VAL({ f, len }: any) { // the value line: more than ৳10,000 worth — for one share
-  const V = useV(), cam = cam3([0, 0.3, V ? 13 : 10], [0, 0.2, -4], V ? 54 : 36, f, 0.03);
-  const k = spring({ frame: f - 8, fps: FPS, config: { damping: 11 } }), st = spring({ frame: f - Math.round(len * 0.55), fps: FPS, config: { damping: 9, stiffness: 160 } });
-  return (<>
-    <Stage cam={cam} f={f} floor={false}>{orbit(f, V)}<Burst f={f} at={12} pos={[0, 0.4, 0]} c={GOLD} /></Stage>
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(1,14,40,.85) 0%, rgba(1,14,40,.35) 45%, transparent 75%)" }} />
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", padding: "0 50px" }}>
-      <Big style={{ fontSize: V ? 58 : 54, fontWeight: 700, color: "#dbe6ff", opacity: ein(f, 2, 14) }}>পুরো একাডেমির মূল্য</Big>
-      <Big style={{ fontSize: V ? 150 : 150, color: GOLD, transform: `scale(${0.6 + 0.4 * Math.min(1, k)})`, opacity: Math.min(1, k), margin: "6px 0" }}>১০,০০০+ টাকা</Big>
-      <div style={{ marginTop: 18, opacity: Math.min(1, st), transform: `scale(${2 - Math.min(1, st)}) rotate(-4deg)`, ...T, fontSize: V ? 64 : 60, fontWeight: 800, color: NAVY, background: `linear-gradient(180deg,#ffd979,${GOLD})`, padding: "10px 46px", borderRadius: 22, boxShadow: `0 0 60px ${GOLD}aa, 0 10px 0 #b67a12` }}>একটি শেয়ারেই — ফ্রি</div>
-    </AbsoluteFill></>);
+function VAL({ f, len }: any) { // more than ৳10,000 worth — for one share (counts up, then the ink stamp)
+  const V = useV(), k = ein(f, 6, 40), n = Math.round(10000 * (1 - Math.pow(1 - k, 3)) / 100) * 100;
+  const st = spring({ frame: f - Math.round(len * 0.5), fps: FPS, config: { damping: 12, stiffness: 170 } });
+  return (<AbsoluteFill style={{ background: "#fff", alignItems: "center", justifyContent: "center", flexDirection: "column", padding: "0 60px" }}>
+    <div style={{ ...T, color: GREY, fontSize: V ? 52 : 46, fontWeight: 500, ...rise(f, 0) }}>পুরো একাডেমির মূল্য</div>
+    <Big style={{ fontSize: V ? 124 : 176, margin: "10px 0 6px", whiteSpace: "nowrap" }}>{bnd(n)}{k >= 1 ? "+" : ""} টাকা</Big>
+    <div style={{ width: V ? 640 : 760, height: 8, borderRadius: 99, background: SURF, overflow: "hidden", marginBottom: 34 }}><div style={{ width: `${k * 100}%`, height: "100%", background: SIG }} /></div>
+    <div style={{ ...T, opacity: Math.min(1, st), transform: `scale(${1.35 - 0.35 * Math.min(1, st)})`, fontSize: V ? 60 : 58, fontWeight: 700, fontVariationSettings: '"wdth" 115', color: "#fff", background: INK, padding: V ? "16px 46px" : "14px 50px", borderRadius: 999 }}>একটি শেয়ারেই — ফ্রি</div>
+  </AbsoluteFill>);
 }
-function LOGO({ f, len }: any) { // "জি, আমরা AI University"
-  const V = useV(), cam = cam3([Math.sin(f / 60) * 0.6, 0.4, V ? 12 : 9], [0, 0.2, -4], V ? 54 : 36, f, 0.02);
-  const k = spring({ frame: f - 10, fps: FPS, config: { damping: 12 } });
-  return (<>
-    <Stage cam={cam} f={f}>{orbit(f + 200, V, 10, 6, 0.8)}<Burst f={f} at={16} pos={[0, 0.5, 0]} c={SKY} /></Stage>
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 48%, rgba(1,14,40,.9) 0%, rgba(1,14,40,.4) 40%, transparent 70%)" }} />
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
-      <Big style={{ fontSize: V ? 64 : 58, fontWeight: 700, color: "#dbe6ff", opacity: ein(f, 2, 12), marginBottom: 18 }}>জি, আমরা</Big>
-      <img src={P("logo-dark.png")} style={{ height: V ? 150 : 140, transform: `scale(${0.7 + 0.3 * Math.min(1, k)})`, opacity: Math.min(1, k), filter: `drop-shadow(0 0 ${30 * Math.min(1, k)}px rgba(94,151,255,.6))` }} />
-      <Big style={{ fontSize: V ? 52 : 46, fontWeight: 600, marginTop: 20, opacity: ein(f, 24, 38) }}>এআই ইউনিভার্সিটি অব বাংলাদেশ</Big>
-    </AbsoluteFill></>);
+function LOGO({ f }: any) { // "জি, আমরা AI University" — the lockup, its caret blinks
+  const V = useV(), k = spring({ frame: f - 8, fps: FPS, config: { damping: 14 } });
+  return (<AbsoluteFill style={{ background: "#fff", alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
+    <div style={{ ...T, color: GREY, fontSize: V ? 58 : 52, fontWeight: 500, marginBottom: 26, ...rise(f, 0) }}>জি, আমরা</div>
+    <div style={{ position: "relative", opacity: Math.min(1, k), transform: `scale(${0.9 + 0.1 * Math.min(1, k)})` }}>
+      <img src={P("lockup-bn.svg")} style={{ width: V ? 900 : 1120 }} />
+    </div>
+  </AbsoluteFill>);
 }
-function Row({ f, len, items, head }: any) { // phones with real pages, camera walks along with the voice
+function Row({ f, len, items, head }: any) { // phones with real pages on a white set; the camera walks with the voice
   const V = useV(), n = items.length, at = items.map((it: any) => Math.round(it.at * len));
   const act = at.reduce((a: number, x: number, i: number) => (f >= x ? i : a), 0);
   const gap = V ? 2.4 : (n > 3 ? 3.5 : 3.2), xs = items.map((_: any, i: number) => (i - (n - 1) / 2) * gap);
@@ -118,67 +117,60 @@ function Row({ f, len, items, head }: any) { // phones with real pages, camera w
     <Stage cam={cam} f={f}>
       {items.map((it: any, i: number) => { const s = spring({ frame: f - 2 - i * 4, fps: FPS, config: { damping: 15 } });
         const foc = i === act ? ein(f, at[i], at[i] + 12) : 0;
-        return it.laptop ? <Laptop3D key={i} rec={it.laptop} f={f} play={4} rate={fit(it.laptop, len)} pos={[xs[i] - (V ? 0 : 0.6), -1.2 + (1 - s) * -5, -0.6]} rot={[0, (cx - xs[i]) * 0.1 + 0.15, 0]} scale={V ? 0.62 : 0.78} />
-          : <Phone3D key={i} img={`img/af-${it.img}.webp`} f={f} pos={[xs[i], -0.1 + (1 - s) * -5, -Math.abs(i - act) * 0.6]} rot={[-0.03, (cx - xs[i]) * 0.14, 0]} scale={(V ? 1.35 : 1.3) * (1 + foc * 0.06)} glow={foc * 0.9} gc={it.c} />; })}
+        return it.laptop ? <Laptop3D key={i} light rec={it.laptop} f={f} play={4} rate={fit(it.laptop, len)} pos={[xs[i] - (V ? 0 : 0.6), -1.2 + (1 - s) * -5, -0.6]} rot={[0, (cx - xs[i]) * 0.1 + 0.15, 0]} scale={V ? 0.62 : 0.78} />
+          : <Phone3D key={i} light img={`img/af-${it.img}.webp`} f={f} pos={[xs[i], -0.1 + (1 - s) * -5, -Math.abs(i - act) * 0.6]} rot={[-0.03, (cx - xs[i]) * 0.14, 0]} scale={(V ? 1.35 : 1.3) * (1 + foc * 0.06)} />; })}
     </Stage>
-    {items.map((it: any, i: number) => <Lbl key={i} cam={cam} p={[xs[i], V ? 1.95 : 1.85, 0]} o={i <= act ? ein(f, at[i], at[i] + 10) * (i === act ? 1 : (V ? 0 : 0.55)) : 0} c={it.c}>{it.label}</Lbl>)}
-    {head && <div style={{ position: "absolute", left: 0, right: 0, top: V ? 150 : 40, textAlign: "center" }}><Big style={{ fontSize: V ? 62 : 56, opacity: ein(f, 2, 14) }}>{head}</Big></div>}
+    {items.map((it: any, i: number) => { const on = i === act; const o = i <= act ? ein(f, at[i], at[i] + 10) * (on ? 1 : (V ? 0 : 0.6)) : 0;
+      return <Lbl key={i} cam={cam} p={[xs[i], V ? 1.95 : 1.85, 0]} o={o}><span style={on ? { color: INK } : { color: GREY }}>{it.label}</span></Lbl>; })}
+    {head && <div style={{ position: "absolute", left: 0, right: 0, top: V ? 150 : 44, textAlign: "center", ...rise(f, 2) }}><Big style={{ fontSize: V ? 64 : 58 }}>{head}</Big></div>}
   </>);
 }
-const PROG = ({ f, len }: any) => <Row f={f} len={len} head={<>আমাদের <span style={{ color: GOLD }}>একাডেমিতে</span></>} items={[
-  { img: "ssc", label: "🎓 SSC", c: GREEN, at: 0.08 }, { img: "adm", label: "🏛 HSC ও ভর্তি প্রস্তুতি", c: SKY, at: 0.27 },
-  { img: "boighor", label: "📚 ৬ষ্ঠ–৮ম শ্রেণি", c: "#f59e0b", at: 0.5 }, { img: "jobs", label: "💼 BCS ও সরকারি চাকরি", c: "#a78bfa", at: 0.7 }]} />;
-
+const PROG = ({ f, len }: any) => <Row f={f} len={len} head="আমাদের একাডেমিতে" items={[
+  { img: "ssc", label: "SSC", at: 0.08 }, { img: "adm", label: "HSC ও ভর্তি প্রস্তুতি", at: 0.27 },
+  { img: "boighor", label: "৬ষ্ঠ–৮ম শ্রেণি", at: 0.5 }, { img: "jobs", label: "BCS ও সরকারি চাকরি", at: 0.7 }]} />;
 const FEAT1 = ({ f, len }: any) => <Row f={f} len={len} items={[
-  { laptop: "lesson", label: "▶ ভিডিও ক্লাস", c: GOLD, at: 0.02 }, { img: "guides", label: "📘 ফ্রি গাইড", c: SKY, at: 0.42 }, { img: "app-library", label: "📚 বইঘর — সব পাঠ্যবই", c: GREEN, at: 0.66 }]} />;
+  { laptop: "lesson", label: "ভিডিও ক্লাস", at: 0.02 }, { img: "guides", label: "ফ্রি গাইড", at: 0.42 }, { img: "app-library", label: "বইঘর — সব পাঠ্যবই", at: 0.66 }]} />;
 const FEAT2 = ({ f, len }: any) => <Row f={f} len={len} items={[
-  { img: "scan", label: "📷 বই স্ক্যান → পাঠ", c: SKY, at: 0.02 }, { img: "khata", label: "✍️ খাতা চেক", c: GREEN, at: 0.38 }, { img: "solve", label: "🧠 প্রশ্নের সমাধান", c: "#f97316", at: 0.66 }]} />;
+  { img: "scan", label: "বই স্ক্যান করলেই পাঠ", at: 0.02 }, { img: "khata", label: "এআই খাতা চেক", at: 0.38 }, { img: "solve", label: "প্রশ্নের সমাধান", at: 0.66 }]} />;
 const FEAT3 = ({ f, len }: any) => <Row f={f} len={len} items={[
-  { img: "exam", label: "🗂 প্রশ্নব্যাংক", c: "#f97316", at: 0.02 }, { img: "app-tests", label: "🏆 মডেল টেস্ট ও লিডারবোর্ড", c: GOLD, at: 0.22 }, { img: "app-guru", label: "🤖 ২৪ ঘণ্টার এআই শিক্ষক", c: SKY, at: 0.58 }]} />;
-const APP = ({ f, len }: any) => { const V = useV(); return <Row f={f} len={len} head={<div style={{ display: "flex", flexDirection: V ? "column" : "row", alignItems: "center", justifyContent: "center", gap: V ? 14 : 34 }}><div>সবকিছু <span style={{ color: GOLD }}>এক অ্যাপে</span></div><Badges V={V} o={ein(f, 20, 34)} /></div>} items={[
-  { img: "app-home-guest", label: "🤖 Android", c: GREEN, at: 0.02 }, { img: "app-academy", label: " iPhone", c: SKY, at: 0.45 }]} />; };
-const URL = "aiuniversitybd.com/free-academy";
+  { img: "exam", label: "প্রশ্নব্যাংক", at: 0.02 }, { img: "app-tests", label: "মডেল টেস্ট ও লিডারবোর্ড", at: 0.22 }, { img: "app-guru", label: "২৪ ঘণ্টার এআই শিক্ষক", at: 0.58 }]} />;
 const Badges = ({ V, o = 1 }: any) => <div style={{ display: "flex", gap: 18, justifyContent: "center", opacity: o }}>
-  <img src={P("badges/google-play.png")} style={{ height: V ? 104 : 76 }} /><img src={P("badges/app-store.svg")} style={{ height: V ? 104 : 76 }} /></div>;
-function STEPS({ f, len }: any) { // share → app → form → comment
-  const V = useV(), cam = cam3([0, 0.3, 12], [0, 0, -4], V ? 54 : 36, f, 0.02);
-  const at = [0, 10, Math.round(len * 0.24), Math.round(len * 0.44)];
-  const step = (i: number) => spring({ frame: f - at[i], fps: FPS, config: { damping: 14 } });
-  const card = (i: number, icon: string, title: any, extra?: any) => { const k = Math.min(1, step(i)), on = i === [...at].reverse().findIndex((x) => f >= x) * -1 + 3;
-    return <div key={i} style={{ display: "flex", gap: 22, alignItems: "center", padding: V ? "20px 26px" : "18px 28px", borderRadius: 26, background: on ? "rgba(0,80,237,.32)" : "rgba(1,14,40,.72)", border: `2px solid ${on ? SKY : "rgba(120,160,255,.25)"}`,
-      opacity: k, transform: `translateX(${(1 - k) * -60}px) scale(${on ? 1.03 : 1})`, boxShadow: on ? `0 0 40px rgba(94,151,255,.45)` : "none" }}>
-      <div style={{ ...T, flex: "none", width: V ? 74 : 66, height: V ? 74 : 66, borderRadius: 99, background: on ? GOLD : "rgba(255,255,255,.12)", color: on ? NAVY : "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: V ? 40 : 36, fontWeight: 800 }}>{icon}</div>
-      <div style={{ textAlign: "left" }}><div style={{ ...T, fontSize: V ? 46 : 42, fontWeight: 800, lineHeight: 1.2 }}>{title}</div>{extra}</div></div>; };
+  <img src={P("badges/google-play.png")} style={{ height: V ? 96 : 76 }} /><img src={P("badges/app-store.svg")} style={{ height: V ? 96 : 76 }} /></div>;
+const APP = ({ f, len }: any) => { const V = useV(); return <Row f={f} len={len} head={<div style={{ display: "flex", flexDirection: V ? "column" : "row", alignItems: "center", justifyContent: "center", gap: V ? 18 : 34 }}><div>সবকিছু এক অ্যাপে</div><Badges V={V} o={ein(f, 20, 34)} /></div>} items={[
+  { img: "app-home-guest", label: "Android", at: 0.02 }, { img: "app-academy", label: "iPhone", at: 0.45 }]} />; };
+
+const URL = "aiuniversitybd.com/free-academy";
+function STEPS({ f, len }: any) { // share → app → form → comment; orange = progress only
+  const V = useV(), at = [0, 10, Math.round(len * 0.24), Math.round(len * 0.44)];
+  const cur = at.reduce((a, x, i) => (f >= x ? i : a), 0), prog = ein(f, 0, len - 10);
   const chips = ["SSC", "HSC", "ক্লাস ৬–৮", "BCS"];
-  return (<>
-    <Stage cam={cam} f={f} floor={false}>{orbit(f + 400, V, 8, 7, 1.6)}</Stage>
-    <AbsoluteFill style={{ background: "rgba(1,10,30,.55)" }} />
-    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: V ? "0 54px" : "0 330px" }}>
-      <Big style={{ fontSize: V ? 66 : 58, marginBottom: 30, opacity: ein(f, 0, 10) }}>ফ্রি পেতে <span style={{ color: GOLD }}>৪টি ধাপ</span></Big>
-      <div style={{ display: "flex", flexDirection: "column", gap: V ? 24 : 18, width: "100%" }}>
-        {card(0, "১", <>ভিডিওটি <span style={{ color: GOLD }}>শেয়ার</span> করুন</>)}
-        {card(1, "২", <>আমাদের <span style={{ color: GOLD }}>অ্যাপ</span> ডাউনলোড করুন</>)}
-        {card(2, "৩", <>ওয়েবসাইটে <span style={{ color: GOLD }}>ফর্ম</span> পূরণ করুন</>, <div style={{ ...T, fontSize: V ? 32 : 28, color: "#a9c4ff", marginTop: 4 }}>{URL}</div>)}
-        {card(3, "৪", <><span style={{ color: GOLD }}>কমেন্টে</span> লিখুন কোন কোর্স চান</>, <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap" }}>{chips.map((c, i) => <div key={c} style={{ opacity: ein(f, at[3] + 30 + i * 14, at[3] + 42 + i * 14) }}><Chip c={[GREEN, SKY, "#f59e0b", "#a78bfa"][i]}>{c}</Chip></div>)}</div>)}
-      </div>
-    </AbsoluteFill></>);
+  const card = (i: number, title: any, extra?: any) => { const k = ein(f, at[i], at[i] + 12), on = i === cur, done = i < cur;
+    return <div key={i} style={{ display: "flex", gap: 24, alignItems: "center", padding: V ? "22px 28px" : "20px 30px", borderRadius: 16, background: "#fff", border: `${on ? 2 : 1.5}px solid ${on ? INK : LINE}`,
+      opacity: k, transform: `translateY(${(1 - k) * 24}px)` }}>
+      <div style={{ ...T, flex: "none", width: V ? 72 : 64, height: V ? 72 : 64, borderRadius: 99, background: on || done ? INK : SURF, color: on || done ? "#fff" : INK, display: "flex", alignItems: "center", justifyContent: "center", fontSize: V ? 38 : 34, fontWeight: 700 }}>{done ? "✓" : "১২৩৪"[i]}</div>
+      <div style={{ textAlign: "left" }}><div style={{ ...T, color: INK, fontSize: V ? 46 : 42, fontWeight: 700, lineHeight: 1.2 }}>{title}</div>{extra}</div></div>; };
+  return (<AbsoluteFill style={{ background: "#fff", justifyContent: "center", alignItems: "center", padding: V ? "0 60px" : "0 360px" }}>
+    <Big style={{ fontSize: V ? 70 : 62, marginBottom: 18, ...rise(f, 0) }}>ফ্রি পেতে ৪টি ধাপ</Big>
+    <div style={{ width: "100%", height: 8, borderRadius: 99, background: SURF, overflow: "hidden", marginBottom: V ? 34 : 26 }}><div style={{ width: `${prog * 100}%`, height: "100%", background: SIG }} /></div>
+    <div style={{ display: "flex", flexDirection: "column", gap: V ? 22 : 16, width: "100%" }}>
+      {card(0, "ভিডিওটি শেয়ার করুন")}
+      {card(1, "আমাদের অ্যাপ ডাউনলোড করুন")}
+      {card(2, "ওয়েবসাইটে ফর্ম পূরণ করুন", <div style={{ ...T, fontSize: V ? 32 : 28, color: GREY, marginTop: 4 }}>{URL}</div>)}
+      {card(3, "কমেন্টে লিখুন কোন কোর্স চান", <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>{chips.map((c, i) => <div key={c} style={{ ...T, fontSize: V ? 30 : 26, fontWeight: 600, color: INK, padding: "6px 22px", borderRadius: 999, border: `1.5px solid ${LINE}`, background: SURF, opacity: ein(f, at[3] + 30 + i * 14, at[3] + 42 + i * 14) }}>{c}</div>)}</div>)}
+    </div>
+  </AbsoluteFill>);
 }
-function END4({ f, len }: any) {
-  const V = useV(), cam = cam3([Math.sin(f / 90) * 0.8, 0.6, V ? 15 : 12], [0, -0.6, 0], V ? 52 : 34, f, 0.015);
-  const pop = spring({ frame: f - 4, fps: FPS, config: { damping: 12 } });
-  const card = (o: number) => ({ opacity: o, transform: `translateY(${(1 - o) * 30}px)` });
-  return (<>
-    <Stage cam={cam} f={f}>{orbit(f, V, 10, 7, 2.6)}<Phone3D img="img/af-ssc.webp" f={f} pos={V ? [2.3, -4.8, 0] : [5.2, -1.8, 0]} rot={[-0.03, -0.4, 0]} scale={V ? 1.1 : 1.15} gc={GREEN} />
-      <Phone3D img="img/af-scan.webp" f={f} pos={V ? [-2.3, -4.8, 0] : [-5.2, -1.8, 0]} rot={[-0.03, 0.4, 0]} scale={V ? 1.1 : 1.15} gc={SKY} /></Stage>
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(1,14,40,.92) 0%, rgba(1,14,40,.6) 42%, transparent 72%)" }} />
-    <div style={{ position: "absolute", left: 0, right: 0, top: V ? 330 : 70, textAlign: "center", padding: "0 40px", transform: `scale(${0.85 + 0.15 * Math.min(1, pop)})`, opacity: Math.min(1, pop) }}>
-      <img src={P("logo-dark.png")} style={{ height: V ? 84 : 64 }} />
-      <Big style={{ fontSize: V ? 104 : 84, marginTop: 14 }}>পুরো একাডেমি — <span style={{ color: GOLD }}>ফ্রি</span></Big>
-      <div style={{ ...T, ...card(ein(f, 10, 24)), fontSize: V ? 46 : 36, fontWeight: 500, color: "#dbe6ff", marginTop: 12 }}>যাচাই করে আমরা ফ্রি অ্যাক্সেস দিয়ে দেব</div>
-      <div style={{ ...card(ein(f, 18, 32)), display: "inline-block", marginTop: V ? 40 : 28, ...T, fontSize: V ? 46 : 44, fontWeight: 800, padding: V ? "20px 34px" : "16px 40px", borderRadius: 999, background: BLUE, boxShadow: `0 0 50px ${BLUE}, 0 0 0 3px #8db4ff inset` }}>🌐 {URL}</div>
-      <div style={{ ...card(ein(f, 28, 42)), marginTop: V ? 40 : 26 }}><Badges V={V} /></div>
-      <div style={{ ...card(ein(f, 40, 54)), ...T, marginTop: V ? 36 : 24, fontSize: V ? 46 : 34, fontWeight: 700, color: GOLD }}>↗ শেয়ার করুন · ✍️ কমেন্টে কোর্সের নাম লিখুন</div>
-    </div></>);
+function END4({ f }: any) { // end card: the URL box carries the one caret — that is where the viewer acts next
+  const V = useV();
+  return (<AbsoluteFill style={{ background: "#fff", alignItems: "center", justifyContent: "center", flexDirection: "column", textAlign: "center", padding: "0 50px" }}>
+    <img src={P("lockup-bn.svg")} style={{ width: V ? 660 : 600, ...rise(f, 0) }} />
+    <Big style={{ fontSize: V ? 112 : 100, marginTop: V ? 60 : 40, whiteSpace: "nowrap", ...rise(f, 6) }}>{V ? <>পুরো একাডেমি<br />এখন ফ্রি</> : "পুরো একাডেমি — ফ্রি"}</Big>
+    <div style={{ ...T, color: GREY, fontSize: V ? 44 : 36, fontWeight: 500, marginTop: 14, ...rise(f, 12) }}>যাচাই করে আমরা ফ্রি অ্যাক্সেস দিয়ে দেব</div>
+    <div style={{ ...rise(f, 18), display: "inline-flex", alignItems: "center", gap: 16, marginTop: V ? 60 : 40, ...T, color: INK, fontSize: V ? 44 : 44, fontWeight: 600, padding: V ? "24px 40px" : "20px 48px", borderRadius: 999, background: "#fff", border: `2px solid ${INK}` }}>
+      {URL}<Caret f={f} /></div>
+    <div style={{ ...rise(f, 28), marginTop: V ? 50 : 32 }}><Badges V={V} /></div>
+    <div style={{ ...rise(f, 40), ...T, marginTop: V ? 44 : 28, fontSize: V ? 40 : 34, fontWeight: 600, color: INK }}>শেয়ার করুন, কমেন্টে কোর্সের নাম লিখুন</div>
+  </AbsoluteFill>);
 }
 const LOCAL: Record<string, React.FC<any>> = { VAL, LOGO, PROG, FEAT1, FEAT2, FEAT3, APP, STEPS, END4 };
 
@@ -192,14 +184,14 @@ function Wrap({ s, V, W, H }: any) {
   const inK = 1 - ein(f, 0, XF), outK = interpolate(f, [s.len, s.len + XF], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
   const dx = inK * W * 0.22 - outK * W * 0.22, blur = (inK + outK) * 46, id = "m3" + s.id;
   return (
-    <AbsoluteFill style={{ opacity: Math.min(1 - inK * 0.7, 1 - outK * 0.7), background: `radial-gradient(ellipse at 50% 35%, #0a2a6e 0%, #031437 45%, #010a1e 100%)` }}>
+    <AbsoluteFill style={{ opacity: Math.min(1 - inK * 0.7, 1 - outK * 0.7), background: "#FFFFFF" }}><LightCtx.Provider value={true}>
       <svg width="0" height="0" style={{ position: "absolute" }}><filter id={id} x="-10%" y="0" width="120%" height="100%"><feGaussianBlur stdDeviation={`${blur} 0`} /></filter></svg>
       <AbsoluteFill style={{ transform: `translateX(${dx}px)`, filter: blur > 0.5 ? `url(#${id})` : undefined }}>
         <C f={f} len={s.len} noWait />
       </AbsoluteFill>
       {!["S10", "STEPS", "END4"].includes(s.scene) && <Sub f={f} len={s.len} text={s.cap} />}
-      {!["S10", "END4", "LOGO"].includes(s.scene) && <div style={{ position: "absolute", left: V ? 0 : 50, right: V ? 0 : undefined, textAlign: V ? "center" : "left", top: V ? 60 : 40, opacity: 0.85 }}><img src={P("logo-dark.png")} style={{ height: V ? 48 : 40 }} /></div>}
-    </AbsoluteFill>
+      {!["S10", "END4", "LOGO", "VAL"].includes(s.scene) && <div style={{ position: "absolute", left: V ? 0 : 50, right: V ? 0 : undefined, textAlign: V ? "center" : "left", top: V ? 60 : 40, opacity: 0.85 }}><img src={P("logo-c.svg")} style={{ height: V ? 46 : 38 }} /></div>}
+    </LightCtx.Provider></AbsoluteFill>
   );
 }
 
