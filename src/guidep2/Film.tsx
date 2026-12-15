@@ -50,7 +50,8 @@ const bn = (s: string | number) => String(s).replace(/\d/g, (d) => "০১২৩
 const COVERS = ["physics", "chemistry", "biology", "accounting", "math", "english-1", "bangla-2", "ict", "bgs", "agriculture", "geography", "economics"];
 const UI = ["tick", "mcq-ok", "card-front", "card-back", "progress", "routine", "timer"];
 const BP = [9, 10, 11, 12, 13, 14, 16, 20];
-const TEX_FILES = [...COVERS.map((c) => `img/cv-${c}.webp`), "img/pg-lesson.webp", "img/scan-view.webp", ...UI.map((u) => `img/ui-${u}.png`), ...BP.map((n) => `img/bp-${n}.webp`)];
+const AF = ["scan", "khata", "solve", "exam", "adm", "ssc", "guides", "jobs", "boighor"]; // academy-free promo (Film4)
+const TEX_FILES = [...COVERS.map((c) => `img/cv-${c}.webp`), "img/pg-lesson.webp", "img/scan-view.webp", ...AF.map((n) => `img/af-${n}.webp`), ...UI.map((u) => `img/ui-${u}.png`), ...BP.map((n) => `img/bp-${n}.webp`)];
 const texCache: Record<string, THREE.Texture> = {};
 let texOnce = false, texDone = false, texHandle: number | null = null;
 const texWait: (() => void)[] = [];
@@ -631,7 +632,7 @@ export function useStage() {
   return ready;
 }
 export const SC: Record<string, React.FC<any>> = { S02, S04, S05, S06, S07, S08, S10 };
-export { Sub, Head, Chip, T, ein, clamp, P, GOLD, SKY, GREEN, NAVY, BLUE, XF };
+export { Sub, Head, Chip, T, ein, clamp, lerp, P, GOLD, SKY, GREEN, NAVY, BLUE, XF, FPS, Phone3D, Laptop3D, Stage, cam3, Lbl, Book, COVERS, Burst, fit };
 
 export const Film: React.FC = () => {
   const cfg = useVideoConfig();
