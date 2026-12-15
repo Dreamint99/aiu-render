@@ -543,7 +543,7 @@ function Local({ s }: any) { const f = useCurrentFrame(); const C = COMP[s.id]; 
 export const Film: React.FC = () => {
   setBase(RID);
   const g = useCurrentFrame(), total = totalFrames();
-  const mv = interpolate(g, [0, 40, total - 110, total - 6], [0, 0.11, 0.11, 0], clamp);
+  const mv = interpolate(g, [0, 40, total - 110, total - 6], [0, 0.06, 0.06, 0], clamp);
   return (
     <AbsoluteFill style={{ background: INK }}>
       <Fonts />
@@ -552,7 +552,7 @@ export const Film: React.FC = () => {
         <Sequence key={s.id} from={s.from} durationInFrames={s.len} name={`S${s.id}`}>
           <Local s={s} />
           <Sequence from={LEAD}><Audio src={P(`vo/${s.id}.mp3`)} /></Sequence>
-          {s.from > 0 && <Audio src={P("sfx/whoosh.mp3")} volume={0.16} />}
+          {s.from > 0 && <Audio src={P("sfx/whoosh.mp3")} volume={0.09} />}
         </Sequence>
       ))}
       <Audio src={P("music.mp3")} loop volume={() => mv} />

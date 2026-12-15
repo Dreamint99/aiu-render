@@ -277,7 +277,7 @@ function Local({ s }: any) {
 export const Promo: React.FC = () => {
   setBase(PID);
   const g = useCurrentFrame(), total = promoFrames();
-  const mv = interpolate(g, [0, 20, total - 50, total - 4], [0, 0.13, 0.13, 0], clamp);
+  const mv = interpolate(g, [0, 20, total - 50, total - 4], [0, 0.075, 0.075, 0], clamp);
   const last = PSCENES[PSCENES.length - 1];
   return (
     <AbsoluteFill style={{ background: INK }}>
@@ -287,7 +287,7 @@ export const Promo: React.FC = () => {
         <Sequence key={s.id} from={s.from} durationInFrames={s.len} name={s.id}>
           <Local s={s} />
           <Sequence from={LEAD}><Audio src={P(`vo/${s.id}.mp3`)} /></Sequence>
-          {s.from > 0 && <Audio src={P("sfx/whoosh.mp3")} volume={0.16} />}
+          {s.from > 0 && <Audio src={P("sfx/whoosh.mp3")} volume={0.09} />}
         </Sequence>
       ))}
       <Audio src={P("music.mp3")} loop volume={() => mv} />
