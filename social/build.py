@@ -45,10 +45,26 @@ ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv4
 FIT = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1"
 
 
+def vshort(b, d, out):
+    """9:16 Short: a cut of a free lesson (16:9) in the middle of a 1080×1920 frame + the brand overlay PNG (transparent window)"""
+    v = b["vshort"]
+    sh("gh", "release", "download", "social-cards", "-R", REPO, "-p", v["card"], "-D", d, "--clobber")
+    fade = max(0.0, float(v["dur"]) - 0.6)
+    sh("ffmpeg", "-y", "-v", "error", "-user_agent", "Lavf/60", "-ss", str(v.get("start", 0)), "-t", str(v["dur"]), "-i", best_variant(v["hls"]),
+       "-i", d / v["card"], "-filter_complex",
+       "[0:v]scale=1080:608:force_original_aspect_ratio=decrease,pad=1080:608:(ow-iw)/2:(oh-ih)/2,setsar=1[m];"
+       "color=c=0x14151B:s=1080x1920:r=30[bg];[bg][m]overlay=0:656:shortest=1[x];[x][1:v]overlay=0:0,"
+       f"fade=t=in:st=0:d=0.3,fade=t=out:st={fade}:d=0.6[v];[0:a]afade=t=out:st={fade}:d=0.6[a]",
+       "-map", "[v]", "-map", "[a]", *ENC, "-movflags", "+faststart", out)
+    return out
+
+
 def build(b):
     d = W / b["key"]
     d.mkdir(parents=True, exist_ok=True)
     out = W / b["file"]
+    if b.get("vshort"):
+        return vshort(b, d, out)
     parts = b["parts"]
     if len(parts) == 1 and parts[0].get("hls"):  # a promo: copy as it is
         sh("ffmpeg", "-y", "-v", "error", "-user_agent", "Lavf/60", "-i", best_variant(parts[0]["hls"]), "-c", "copy", "-bsf:a", "aac_adtstoasc",
@@ -89,7 +105,7 @@ def main():
                 print(f"built {b['key']} {float(dur or 0) / 60:.1f} min", flush=True)
             built[b["key"]] = TODAY.isoformat()
             built_p.write_text(json.dumps(built, indent=1), encoding="utf-8")
-            for p in b["parts"]:  # cards are not needed any more
+            for p in b.get("parts", []) + ([b["vshort"]] if b.get("vshort") else []):  # cards are not needed any more
                 if p.get("card"):
                     subprocess.run(["gh", "release", "delete-asset", "social-cards", p["card"], "-R", REPO, "-y"], capture_output=True)
         except Exception as e:
