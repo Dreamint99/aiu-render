@@ -12,7 +12,9 @@ export const RID = "welcome-v1";
 const FPS = 30, W = 1920, H = 1080, LEAD = 10, TAIL = 14;
 const EXTRA: Record<string, number> = { "01": 24, "02": 10, "03": 30, "04": 10, "05": 16, "06": 14, "07": 12, "08": 12, "09": 40, "10": 30, "11": 16, "12": 16, "13": 12, "13b": 12, "14": 14, "14b": 10, "15": 20, "16": 80 };
 const INK = "#14151B", INK2 = "#1C1E27", LINE = "rgba(255,255,255,.10)", OR = "#FF5A1F", MUT = "#A4A9B6", GRN = "#3DDC84";
-const P = (f: string) => staticFile(`atw/${RID}/${f}`);
+let BASE = RID;
+export const setBase = (b: string) => { BASE = b; };
+const P = (f: string) => staticFile(`atw/${BASE}/${f}`);
 const D: Record<string, number> = DURS as any;
 const LINES: { id: string; t: string }[] = (SCRIPT as any).lines;
 const TXT: Record<string, string> = Object.fromEntries(LINES.map((l) => [l.id, l.t]));
@@ -90,7 +92,7 @@ function Bg({ g }: { g: number }) {
     <AbsoluteFill style={{ background: INK }}>
       <div style={{ position: "absolute", inset: 0, background: `radial-gradient(1200px 700px at ${50 + Math.sin(g / 260) * 16}% ${28 + Math.cos(g / 310) * 8}%, rgba(255,255,255,.075), transparent 70%)` }} />
       <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(rgba(255,255,255,.085) 1.6px, transparent 1.7px)", backgroundSize: "54px 54px", backgroundPosition: `${-(g * 0.12) % 54}px ${-(g * 0.05) % 54}px`, maskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 85%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 85%)" }} />
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
+      <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
         <path d="M -80 860 Q 900 120 2000 640" fill="none" stroke="rgba(255,255,255,.07)" strokeWidth={2} />
         <path d="M -80 860 Q 900 120 2000 640" fill="none" stroke={OR} strokeOpacity={0.5} strokeWidth={2.5} strokeDasharray={`90 ${dash * 2}`} strokeDashoffset={off} strokeLinecap="round" />
         <path d="M -60 300 Q 1100 1180 2000 380" fill="none" stroke="rgba(255,255,255,.05)" strokeWidth={2} />
@@ -539,6 +541,7 @@ function Fonts() {
 function Local({ s }: any) { const f = useCurrentFrame(); const C = COMP[s.id]; return <Sc f={f} len={s.len}><C f={f} len={s.len} /></Sc>; }
 
 export const Film: React.FC = () => {
+  setBase(RID);
   const g = useCurrentFrame(), total = totalFrames();
   const mv = interpolate(g, [0, 40, total - 110, total - 6], [0, 0.11, 0.11, 0], clamp);
   return (
@@ -558,3 +561,5 @@ export const Film: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+export { Caret, Rise, Head, Tag, Chip, Card, Logo, Lab, Bg, Fonts, P, ein, sp, lerp, bn, clamp, lc, BN, MONO, INK, INK2, LINE, OR, MUT, T_TERM, FPS };
