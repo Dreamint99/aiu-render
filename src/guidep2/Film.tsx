@@ -373,11 +373,11 @@ function S01({ f, len }: any) { // hook: fly through floating guides, the questi
   );
 }
 
-function S02({ f, len }: any) { // the guide book flies in and opens; free stamp; "how? wait a minute"
+function S02({ f, len, noWait }: any) { // the guide book flies in and opens; free stamp; "how? wait a minute"
   const fly = ein(f, 0, 40), open = ein(f, 46, 96);
   const cam = cam3([lerp(2.2, 0.75, fly), lerp(1.4, 0.0, fly), lerp(10, V ? 9.6 : 7.4, ein(f, 0, len * 0.6))], [0.75 * open, -0.25, 0], V ? 52 : 34, f, 0.02);
   const stamp = spring({ frame: f - Math.round(len * 0.42), fps: FPS, config: { damping: 10, stiffness: 170 } });
-  const wait = ein(f, Math.round(len * 0.7), Math.round(len * 0.7) + 12);
+  const wait = noWait ? 0 : ein(f, Math.round(len * 0.7), Math.round(len * 0.7) + 12);
   const ring = interpolate(f, [len * 0.7, len], [0, 1], clamp);
   return (
     <>
@@ -621,12 +621,21 @@ function SceneWrap({ s }: any) {
   );
 }
 
-export const Film: React.FC = () => {
+// shared with Film3 (v3 cinematic cut): sizes, fonts, textures, and the 3D scenes
+export function useStage() {
   const cfg = useVideoConfig(); W = cfg.width; H = cfg.height; V = H > W;
   useFonts(); preloadTex();
   const [ready, setReady] = React.useState(texDone);
   React.useEffect(() => { if (!texDone) texWait.push(() => setReady(true)); else setReady(true); }, []);
   React.useEffect(() => { if (ready && texHandle !== null) { const h = texHandle; texHandle = null; requestAnimationFrame(() => requestAnimationFrame(() => continueRender(h))); } }, [ready]);
+  return ready;
+}
+export const SC: Record<string, React.FC<any>> = { S02, S04, S05, S06, S07, S08, S10 };
+export { Sub, Head, Chip, T, ein, clamp, P, GOLD, SKY, GREEN, NAVY, BLUE, XF };
+
+export const Film: React.FC = () => {
+  const cfg = useVideoConfig();
+  const ready = useStage();
   const f = useCurrentFrame(), { durationInFrames } = cfg;
   const last = SCENES[SCENES.length - 1];
   const leak = SCENES.reduce((m, s) => Math.max(m, 1 - Math.min(1, Math.abs(f - s.from - XF / 2) / 10)), 0);

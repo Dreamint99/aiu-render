@@ -2,9 +2,12 @@
 import React from "react";
 import { Composition } from "remotion";
 import { Film, totalFrames } from "./Film";
+import { Film3, totalFrames3 } from "./Film3";
 export const CloudRoot: React.FC = () => (
   <>
     <Composition id="GuidesPromo2" component={Film} fps={30} width={1920} height={1080} durationInFrames={totalFrames()} />
     <Composition id="GuidesPromo2V" component={Film} fps={30} width={1080} height={1920} durationInFrames={totalFrames()} />
+    <Composition id="GuidesPromo3" component={Film3} fps={30} width={1920} height={1080} durationInFrames={totalFrames3()} />
+    <Composition id="GuidesPromo3V" component={Film3} fps={30} width={1080} height={1920} durationInFrames={totalFrames3()} />
   </>
 );
