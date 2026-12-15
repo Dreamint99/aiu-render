@@ -2,14 +2,14 @@
 // Everything important sits inside y 290…1560 so a centre 4:5 crop (feed) keeps it. Price = assets/pricing.js (৳1,999, regular ৳10,000).
 import React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, useCurrentFrame } from "remotion";
-import { Building2, Globe, Store, Plane, BookOpen, Smartphone, Award, Calculator, FolderOpen, Timer, Briefcase, ArrowRight } from "lucide-react";
+import { Building2, Globe, Store, Plane, BookOpen, Smartphone, Award, Calculator, FolderOpen, Timer, Briefcase, ArrowRight, Star } from "lucide-react";
 import DURS from "./promo-durs.json";
 import SCRIPT from "./promo.json";
 import { Caret, Rise, Head, Tag, Chip, Card, Logo, Lab, Bg, Fonts, P, ein, sp, lerp, clamp, BN, MONO, INK, INK2, LINE, OR, MUT, FPS, setBase } from "./Film";
 
 export const PID = "fbsale-v1";
 const W = 1080, H = 1920, LEAD = 8, TAIL = 10, X = 60;
-const EX: Record<string, number> = { p01: 6, p02: 6, p03: 20, p04: 10, p05: 8, p06: 6, p07: 8, p08: 26, p09: 10, p10: 70 };
+const EX: Record<string, number> = { p01: 6, p02: 6, p03: 20, p04: 10, p05: 8, p06: 6, p07: 8, p07b: 34, p08: 26, p09: 10, p10: 70 };
 const D: Record<string, number> = DURS as any;
 const LINES: { id: string; t: string }[] = (SCRIPT as any).lines;
 const TXT: Record<string, string> = Object.fromEntries(LINES.map((l) => [l.id, l.t]));
@@ -180,6 +180,33 @@ function P07({ f }: any) {
     </AbsoluteFill>
   );
 }
+// p07b — real learner reviews (site /api/reviews, cid air-ticketing, checked 2026-12-15: 15 reviews, mean 4.73). Text is verbatim.
+const Stars = ({ n, size = 34 }: any) => <span style={{ display: "inline-flex", gap: 4 }}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} color={i <= n ? OR : "#4a4e5a"} fill={i <= n ? OR : "none"} strokeWidth={2} />)}</span>;
+function P07b({ f }: any) {
+  const id = "p07b", c1 = cue(id, "পনেরোটি"), c2 = cue(id, "গড়");
+  const R: [string, number, string][] = [["Tasnia", 5, "Clear, simple, easy, smart & informative"], ["Tahmid", 5, "আমার কাছে ভাল লাগছে, আর আমি প্রতিদিন শিখছি।"], ["MD", 4, "খুব ভালো। শিখতে অনেক সহজ।"], ["AL-AQSA", 5, "অনেক কিছুই শিখতে পারছি"]];
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", left: X, top: 300 }}><Tag f={f} at={2}>যাঁরা শিখছেন, তাঁরা বলছেন</Tag></div>
+      <div style={{ position: "absolute", left: X, top: 350, display: "flex", alignItems: "center", gap: 40 }}>
+        <div style={{ fontFamily: BN, fontWeight: 800, fontSize: 220, color: "#fff", lineHeight: 1.05, opacity: ein(f, c2, c2 + 10), transform: `scale(${0.7 + 0.3 * sp(f - c2, 11, 150)})`, transformOrigin: "left center" }}>৪.৭</div>
+        <div>
+          <div style={{ opacity: ein(f, c2 + 6, c2 + 16) }}><Stars n={5} size={56} /></div>
+          <Rise f={f} at={c1} style={{ fontFamily: BN, fontWeight: 700, fontSize: 50, color: "#fff", marginTop: 14 }}>১৫টি রিভিউর গড়</Rise>
+          <Rise f={f} at={c1 + 6} style={{ fontFamily: BN, fontWeight: 500, fontSize: 30, color: MUT, marginTop: 2 }}>৫-এর মধ্যে · সাইটের রিভিউ থেকে হুবহু</Rise>
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: X, right: X, top: 660, display: "flex", flexDirection: "column", gap: 18 }}>
+        {R.map(([name, n, t], i) => (
+          <Card key={i} f={f} at={LEAD + 10 + i * 14} style={{ padding: "24px 30px", borderRadius: 24 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}><span style={{ fontFamily: BN, fontWeight: 700, fontSize: 34, color: MUT }}>{name}</span><Stars n={n} size={30} /></div>
+            <div style={{ fontFamily: BN, fontWeight: 600, fontSize: 42, color: "#fff", marginTop: 10, lineHeight: 1.3 }}>“{t}”</div>
+          </Card>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+}
 // p08 — the price
 function P08({ f }: any) {
   const id = "p08", c2 = cue(id, "এখন"), c3 = cue(id, "মাত্র");
@@ -241,7 +268,7 @@ function P10({ f }: any) {
     </AbsoluteFill>
   );
 }
-const COMP: Record<string, React.FC<any>> = { p01: P01, p02: P02, p03: P03, p04: P04, p05: P05, p06: P06, p07: P07, p08: P08, p09: P09, p10: P10 };
+const COMP: Record<string, React.FC<any>> = { p01: P01, p02: P02, p03: P03, p04: P04, p05: P05, p06: P06, p07: P07, p07b: P07b, p08: P08, p09: P09, p10: P10 };
 function Local({ s }: any) {
   const f = useCurrentFrame(); const C = COMP[s.id];
   const o = Math.min(ein(f, 0, 7), 1 - ein(f, s.len - 6, s.len));
