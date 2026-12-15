@@ -4,6 +4,8 @@
 // (captured by scripts/gds_capture.mjs) prints line by line, then the camera zooms to each marked part with a numbered callout.
 // Spec: src/gds/specs/<id>.json, timed by scripts/gds_make.py. Scene types:
 // title · points · term · anatomy · gds3 · flow · vs · note · myth · recap · quizQ · quizA · outro
+// v2 (2026-12-15, GdsPlus.tsx): session (one continuous terminal take) · fix (ভুলের ক্লিনিক) · receipt (e-ticket receipt) and the look of
+// the three systems ("theme": amadeus | galileo | sabre on the spec or a scene). The classic scenes above are unchanged.
 import React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender } from "remotion";
 import { loadFont } from "@remotion/google-fonts/JetBrainsMono";
@@ -11,6 +13,7 @@ import {
   Target, Check, X, ArrowRight, Timer, CircleCheck, TriangleAlert, Lightbulb, Sparkles, Bot, Plane, List, Send, Search, Ticket, Users, Baby,
   RotateCcw, Banknote, FileText, Clock, Globe, ShieldCheck, Briefcase, Luggage, CreditCard, MousePointer2, Keyboard, CornerDownLeft, Monitor,
 } from "lucide-react";
+import { PLUS_MAP, plusLen, voiceSegs, termAsSession, SSession } from "./GdsPlus";
 
 const { fontFamily: MONO } = loadFont("normal", { weights: ["400", "700"], subsets: ["latin"] });
 const C = { bg: "#F4F7FC", card: "#FFFFFF", ink: "#0B1430", txt: "#1C2440", mute: "#5B6382", faint: "#8B92AD", line: "#E2E7F1", brand: "#0050ED", brand2: "#0090DB", navy: "#011835", soft: "#E9F1FF", green: "#12936A", gsoft: "#E7F8F0", amber: "#F59E0B", asoft: "#FDF3E1", red: "#D63C3C", rsoft: "#FDECEC",
@@ -34,9 +37,11 @@ const isBn = (s: string) => /[ঀ-৿]/.test(s);
 
 export type Mark = { line: number; find: string; label: string; at?: number };
 export type Scene = { type: string; vo: string; frames: number; hold?: number; [k: string]: any };
-export type Spec = { id: string; course: string; module: string; lessonNo: string; title: string; next: string; scenes: Scene[] };
+export type Spec = { id: string; course: string; module: string; lessonNo: string; title: string; next: string; scenes: Scene[]; theme?: string; signin?: boolean };
 const LEAD = 12, TAIL = 16;
-const sceneLen = (s: Scene) => LEAD + s.frames + (s.hold || 0) + TAIL + (s.type === "term" ? termExtra(s) : 0);
+// a "term" scene that carries the lab's coloured rows + its own "theme" is drawn as a one-step session (lab look); every other term = classic window
+const labTerm = (s: Scene) => s.type === "term" && !!s.rows && !!s.theme;
+const sceneLen = (s: Scene) => plusLen(labTerm(s) ? termAsSession(s) : s) ?? LEAD + s.frames + (s.hold || 0) + TAIL + (s.type === "term" ? termExtra(s) : 0);
 export const gdsLen = (spec: Spec) => spec.scenes.reduce((n, s) => n + sceneLen(s), 0) + 30;
 type P = { s: Scene; spec: Spec; vo: number };
 const v = (p: P, x: number) => LEAD + p.vo * x;
@@ -455,7 +460,7 @@ const SVs: React.FC<P> = (p) => {
   );
 };
 
-const MAP: Record<string, React.FC<any>> = { title: STitle, points: SPoints, term: STerm, anatomy: SAnatomy, gds3: SGds3, note: SNote, myth: SMyth, recap: SRecap, quizQ: SQuiz, quizA: (p: P) => <SQuiz {...p} answer />, outro: SOutro, flow: SFlow, vs: SVs };
+const MAP: Record<string, React.FC<any>> = { ...PLUS_MAP, title: STitle, points: SPoints, term: (p: P) => (labTerm(p.s) ? <SSession {...p} s={termAsSession(p.s)} /> : <STerm {...p} />), anatomy: SAnatomy, gds3: SGds3, note: SNote, myth: SMyth, recap: SRecap, quizQ: SQuiz, quizA: (p: P) => <SQuiz {...p} answer />, outro: SOutro, flow: SFlow, vs: SVs };
 export const SCENE_TYPES = Object.keys(MAP);
 
 /* ---------- frame chrome ---------- */
@@ -476,10 +481,13 @@ const Header: React.FC<{ spec: Spec; starts: number[] }> = ({ spec, starts }) =>
 const AiTag: React.FC = () => (
   <div style={{ position: "absolute", right: 40, bottom: 130, display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 30, background: "rgba(255,255,255,.9)", border: `1px solid ${C.line}`, fontFamily: BN, fontSize: 20, color: C.mute }}><Bot size={20} color={C.brand} /> এআই প্রশিক্ষক · এআই কণ্ঠ</div>
 );
-const subChunks = (spec: Spec, starts: number[]) => spec.scenes.flatMap((s, i) => {
-  const parts = s.vo.split(/(?<=[।?!,—])\s+/).reduce<string[]>((a, x) => { if (a.length && (a[a.length - 1].length < 24 || x.length < 10)) a[a.length - 1] += " " + x; else a.push(x); return a; }, []);
-  const total = parts.reduce((n, x) => n + x.length, 0); let acc = 0; const b = starts[i] + LEAD;
-  return parts.map((x) => { const from = b + (s.frames * acc) / total; acc += x.length; return { s: x, from, to: b + (s.frames * acc) / total }; });
+// narration pieces of the whole video: classic scenes have one (file NN = scene number); session scenes have one per narrated step
+export const voiceList = (spec: Spec, starts: number[]) => { let n = 0; return spec.scenes.flatMap((s, i) => voiceSegs(s).map((g) => ({ ...g, scene: i, at: starts[i] + g.from, file: ++n }))); };
+const subChunks = (spec: Spec, starts: number[]) => voiceList(spec, starts).flatMap((g) => {
+  if (!g.text) return [];
+  const parts = g.text.split(/(?<=[।?!,—])\s+/).reduce<string[]>((a, x) => { if (a.length && (a[a.length - 1].length < 24 || x.length < 10)) a[a.length - 1] += " " + x; else a.push(x); return a; }, []);
+  const total = parts.reduce((n, x) => n + x.length, 0); let acc = 0; const b = g.at;
+  return parts.map((x) => { const from = b + (g.frames * acc) / total; acc += x.length; return { s: x, from, to: b + (g.frames * acc) / total }; });
 });
 
 export const GdsVideo: React.FC<{ spec: Spec }> = ({ spec }) => {
@@ -489,7 +497,8 @@ export const GdsVideo: React.FC<{ spec: Spec }> = ({ spec }) => {
   const chunks = subChunks(spec, starts);
   const cur = chunks.find((x) => f >= x.from && f < x.to + 4);
   const total = gdsLen(spec);
-  const busy = (fr: number) => spec.scenes.some((s, i) => fr >= starts[i] + LEAD - 6 && fr <= starts[i] + LEAD + s.frames + 4);
+  const voices = voiceList(spec, starts);
+  const busy = (fr: number) => voices.some((g) => fr >= g.at - 6 && fr <= g.at + g.frames + 4);
   return (
     <AbsoluteFill style={{ background: C.bg }}>
       <AbsoluteFill style={{ backgroundImage: `linear-gradient(${C.line} 1px, transparent 1px), linear-gradient(90deg, ${C.line} 1px, transparent 1px)`, backgroundSize: "64px 64px", opacity: 0.5 }} />
@@ -499,7 +508,7 @@ export const GdsVideo: React.FC<{ spec: Spec }> = ({ spec }) => {
         return (
           <Sequence key={i} from={starts[i]} durationInFrames={len}>
             <Fade len={len}><S s={s} spec={spec} vo={s.frames} /></Fade>
-            <Sequence from={LEAD}><Audio src={staticFile(`gds/${spec.id}/vo/${String(i + 1).padStart(2, "0")}.mp3`)} /></Sequence>
+            {voices.filter((g) => g.scene === i && g.text).map((g) => <Sequence key={g.file} from={g.from}><Audio src={staticFile(`gds/${spec.id}/vo/${String(g.file).padStart(2, "0")}.mp3`)} /></Sequence>)}
             <Sequence from={0}><Audio src={staticFile(`aiu2/${i === 0 ? "swell" : s.type === "quizA" || s.type === "outro" ? "chime" : "whoosh"}.mp3`)} volume={0.3} /></Sequence>
           </Sequence>
         );
