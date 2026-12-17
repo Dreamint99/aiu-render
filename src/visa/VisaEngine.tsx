@@ -247,7 +247,7 @@ const SWarn: React.FC<P> = (p) => {
     <Panel style={{ border: `4px solid ${C.red}` }}>
       <Kicker t={p.s.kicker || "সাবধান"} icon="triangle-alert" color={C.red} />
       <Head t={p.s.head} size={50} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: it.length <= 3 ? 34 : 20, flex: 1, justifyContent: "center", paddingBottom: 30 }}>
         {it.map((x, i) => { const at = stepAt(p, i, it.length, 0.05, 0.78); const o = ent(f, fps, at);
           return <div key={i} style={{ display: "flex", gap: 20, alignItems: "flex-start", opacity: o, transform: `translateX(${(1 - o) * -24}px)` }}>
             <div style={{ flex: "none", width: 52, height: 52, borderRadius: 26, background: C.rsoft, display: "grid", placeItems: "center", transform: `scale(${Math.min(1, pop(f, fps, at))})` }}><Icon name="x" size={30} color={C.red} sw={3} /></div>
@@ -325,11 +325,11 @@ const SRecap: React.FC<P> = (p) => {
     <Panel>
       <Kicker t={p.s.kicker || "মনে রাখুন"} icon="bookmark-check" color={C.green} />
       <Head t={p.s.head || "আজ যা জানলাম"} />
-      <div style={{ display: "grid", gridTemplateColumns: it.length > 3 ? "1fr 1fr" : "1fr", gap: 20 }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", paddingBottom: 30 }}><div style={{ display: "grid", gridTemplateColumns: it.length > 3 ? "1fr 1fr" : "1fr", gap: 24 }}>
         {it.map((x, i) => { const o = ent(f, fps, stepAt(p, i, it.length, 0.05, 0.8));
           return <div key={i} style={{ display: "flex", gap: 16, alignItems: "center", padding: "20px 24px", borderRadius: 18, background: C.gsoft, opacity: o, transform: `scale(${0.96 + 0.04 * o})` }}>
-            <Icon name="circle-check" size={34} color={C.green} /><span style={{ fontFamily: BN, fontSize: 31, fontWeight: 600, color: C.ink, lineHeight: 1.35 }}>{x}</span></div>; })}
-      </div>
+            <Icon name="circle-check" size={34} color={C.green} /><span style={{ fontFamily: BN, fontSize: 33, fontWeight: 600, color: C.ink, lineHeight: 1.35 }}>{x}</span></div>; })}
+      </div></div>
     </Panel>
   );
 };
@@ -347,9 +347,165 @@ const SOutro: React.FC<P> = ({ spec, s }) => (
   </AbsoluteFill>
 );
 
-const MAP: Record<string, React.FC<P>> = { title: STitle, map: SMap, part: SPart, person: SPerson, split: SSplit, hub: SHub, warn: SWarn, tool: STool, steps: SSteps, recap: SRecap, outro: SOutro };
-const SFX: Record<string, string> = { map: "pop", part: "whoosh", person: "chime", split: "pop", hub: "chime", warn: "pop", tool: "pop", steps: "pop", recap: "chime", outro: "swell" };
-const DARK = new Set(["title", "person", "hub", "outro"]);
+
+/* ================= data scenes (v2, 2026-12-17) ================= */
+const fmt = (n: number, dec = 0) => bn(n.toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec }));
+const countUp = (f: number, at: number, to: number, dur = 26) => to * Easing.out(Easing.cubic)(interpolate(f, [at, at + dur], [0, 1], clamp));
+const SrcLine: React.FC<{ t?: string; d: number; dark?: boolean }> = ({ t, d, dark }) => t ? <Rise d={d} style={{ marginTop: "auto", paddingTop: 14 }}>
+  <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: BN, fontSize: 22, color: dark ? "#A8ACBA" : C.mute }}><Icon name="file-text" size={22} color={dark ? "#A8ACBA" : C.mute} />সূত্র: {t}</div></Rise> : null;
+
+/* bars: rows [{label, value, note?, hi?}] — horizontal bars grow one by one, value counts up */
+const SBars: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const rows: { label: string; value: number; note?: string; hi?: boolean }[] = p.s.rows || [];
+  const max = p.s.max || Math.max(...rows.map((r) => r.value), 1); const dec = p.s.dec ?? (rows.some((r) => r.value % 1) ? 1 : 0); const unit = p.s.unit || "";
+  const many = rows.length > 6; const few = rows.length <= 4; const h = many ? 50 : few ? 84 : 64;
+  return (
+    <Panel style={{ padding: "40px 60px" }}>
+      <Kicker t={p.s.kicker || "সংখ্যায় দেখি"} icon="chart-bar" color={C.blue} />
+      <Head t={p.s.head} size={46} />
+      <div style={{ display: "flex", flexDirection: "column", gap: many ? 10 : few ? 26 : 16, flex: 1, justifyContent: "center" }}>
+        {rows.map((r, i) => { const at = stepAt(p, i, rows.length, 0.05, 0.7); const g = Easing.out(Easing.cubic)(interpolate(f, [at, at + 24], [0, 1], clamp));
+          const col = r.hi ? C.or : p.s.color === "red" ? C.red : C.ink;
+          return <div key={i} style={{ display: "flex", alignItems: "center", gap: 20, opacity: interpolate(f, [at - 6, at], [0.25, 1], clamp) }}>
+            <div style={{ flex: "none", width: 330, fontFamily: BN, fontSize: many ? 27 : few ? 36 : 31, fontWeight: 700, color: C.ink, textAlign: "right", lineHeight: 1.15 }}>{r.label}</div>
+            <div style={{ flex: 1, height: h, borderRadius: 12, background: C.soft, position: "relative", overflow: "hidden" }}>
+              <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${(100 * r.value * g) / max}%`, background: col, borderRadius: 12 }} />
+            </div>
+            <div style={{ flex: "none", width: 230, fontFamily: BN, fontSize: many ? 29 : few ? 40 : 34, fontWeight: 700, color: r.hi ? C.or : C.ink }}>{fmt(countUp(f, at, r.value), dec)}{unit}
+              {r.note && <div style={{ fontSize: 19, fontWeight: 500, color: C.mute }}>{r.note}</div>}</div>
+          </div>; })}
+      </div>
+      <SrcLine t={p.s.source} d={v(p, 0.75)} />
+    </Panel>
+  );
+};
+
+/* table: cols [..], rows [[..]], hi = row index — rows reveal in order */
+const STable: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const cols: string[] = p.s.cols || []; const rows: string[][] = p.s.rows || [];
+  const fs = rows.length > 6 ? 25 : rows.length <= 3 ? 36 : 29; const pad = rows.length > 6 ? "10px 20px" : rows.length <= 3 ? "26px 26px" : "14px 20px"; const tmpl = cols.map((_, i) => (i === 0 ? "1.3fr" : "1fr")).join(" ");
+  return (
+    <Panel style={{ padding: "40px 56px" }}>
+      <Kicker t={p.s.kicker || "এক নজরে"} icon="table-2" color={C.teal} />
+      <Head t={p.s.head} size={44} />
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}><div style={{ borderRadius: 18, overflow: "hidden", border: `2px solid ${C.line}` }}>
+        <div style={{ display: "grid", gridTemplateColumns: tmpl, background: C.ink }}>{cols.map((c, i) => <div key={i} style={{ padding: "14px 20px", fontFamily: BN, fontSize: rows.length <= 3 ? 28 : 24, fontWeight: 700, color: "#fff" }}>{c}</div>)}</div>
+        {rows.map((r, i) => { const o = ent(f, fps, stepAt(p, i, rows.length, 0.05, 0.75)); const hi = p.s.hi === i;
+          return <div key={i} style={{ display: "grid", gridTemplateColumns: tmpl, background: hi ? C.orSoft : i % 2 ? C.soft : "#fff", opacity: o, transform: `translateY(${(1 - o) * 14}px)` }}>
+            {r.map((c, j) => <div key={j} style={{ padding: pad, fontFamily: BN, fontSize: fs, fontWeight: j === 0 ? 700 : 500, color: C.ink, lineHeight: 1.3 }}>{c}</div>)}</div>; })}
+      </div></div>
+      <SrcLine t={p.s.source} d={v(p, 0.8)} />
+    </Panel>
+  );
+};
+
+/* stat: 1–3 big numbers counting up on the dark canvas */
+const SStat: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const it: { value: number; pre?: string; suf?: string; label: string; dec?: number }[] = p.s.items || [];
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", padding: "0 110px" }}>
+      <Rise d={2}><div style={{ fontFamily: BN, fontSize: 50, fontWeight: 700, color: "#fff", textAlign: "center", lineHeight: 1.3, ...WIDE }}>{p.s.head}</div></Rise>
+      <div style={{ display: "flex", gap: 40, marginTop: 56 }}>
+        {it.map((x, i) => { const at = stepAt(p, i, it.length, 0.08, 0.55); const o = pop(f, fps, at);
+          return <div key={i} style={{ width: it.length > 2 ? 500 : 620, padding: "36px 30px", borderRadius: 30, background: i === 0 ? C.or : "rgba(255,255,255,.07)", border: "2px solid rgba(255,255,255,.12)", textAlign: "center", transform: `scale(${Math.min(1, o)})`, opacity: Math.min(1, o) }}>
+            <div style={{ fontFamily: BN, fontSize: Math.min(it.length > 2 ? 84 : 104, Math.floor((it.length > 2 ? 440 : 560) / Math.max(4, ((x.pre || "") + fmt(x.value, x.dec ?? (x.value % 1 ? 1 : 0)) + (x.suf || "")).length * 0.8))), fontWeight: 800, whiteSpace: "nowrap", color: i === 0 ? C.ink : "#fff", lineHeight: 1.05, ...WIDE }}>{x.pre || ""}{fmt(countUp(f, at, x.value, 34), x.dec ?? (x.value % 1 ? 1 : 0))}{x.suf || ""}</div>
+            <div style={{ fontFamily: BN, fontSize: 30, fontWeight: 600, color: i === 0 ? C.ink : "#C9CCD6", marginTop: 14, lineHeight: 1.3 }}>{x.label}</div></div>; })}
+      </div>
+      {p.s.source && <Rise d={v(p, 0.7)} style={{ marginTop: 40 }}><div style={{ fontFamily: BN, fontSize: 23, color: "#A8ACBA" }}>সূত্র: {p.s.source}</div></Rise>}
+    </AbsoluteFill>
+  );
+};
+
+/* routes: Dhaka on the left, destinations on the right, line width = share */
+const SRoutes: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const it: { name: string; value: number; label?: string }[] = p.s.items || [];
+  const max = Math.max(...it.map((x) => x.value), 1); const ox = 420, oy = 600; const top = 210, bot = 960;
+  const y = (i: number) => (it.length === 1 ? (top + bot) / 2 : top + ((bot - top) * i) / (it.length - 1));
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", left: 110, top: 112 }}><Rise d={2}><div style={{ fontFamily: BN, fontSize: 48, fontWeight: 700, color: "#fff", ...WIDE }}>{p.s.head}</div></Rise></div>
+      <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+        {it.map((x, i) => { const at = stepAt(p, i, it.length, 0.08, 0.7); const g = interpolate(f, [at, at + 22], [0, 1], clamp); const tx = 1180, ty = y(i);
+          const d = `M ${ox} ${oy} C ${ox + 300} ${oy}, ${tx - 320} ${ty}, ${tx} ${ty}`; const w = 3 + 26 * (x.value / max);
+          return <path key={i} d={d} fill="none" stroke={i === 0 ? C.or : "rgba(255,255,255,.55)"} strokeWidth={w} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - g} opacity={0.9} />; })}
+      </svg>
+      <div style={{ position: "absolute", left: ox - 150, top: oy - 70, width: 230, height: 140, borderRadius: 26, background: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transform: `scale(${Math.min(1, pop(f, fps, 4))})` }}>
+        <Icon name="plane-takeoff" size={44} color={C.or} /><div style={{ fontFamily: BN, fontSize: 34, fontWeight: 700, color: C.ink }}>{p.s.from || "বাংলাদেশ"}</div></div>
+      {it.map((x, i) => { const at = stepAt(p, i, it.length, 0.08, 0.7) + 18; const o = ent(f, fps, at);
+        return <div key={i} style={{ position: "absolute", left: 1200, top: y(i) - 34, display: "flex", alignItems: "center", gap: 18, opacity: o, transform: `translateX(${(1 - o) * 20}px)` }}>
+          <span style={{ fontFamily: BN, fontSize: 34, fontWeight: 700, color: i === 0 ? C.or : "#fff", minWidth: 250 }}>{x.name}</span>
+          <span style={{ fontFamily: BN, fontSize: 32, fontWeight: 700, color: "#fff" }}>{x.label || fmt(countUp(f, at, x.value))}</span></div>; })}
+      {p.s.source && <div style={{ position: "absolute", left: 110, bottom: 86, fontFamily: BN, fontSize: 22, color: "#A8ACBA" }}>সূত্র: {p.s.source}</div>}
+    </AbsoluteFill>
+  );
+};
+
+/* myth: wrong idea gets struck, the fact rises */
+const SMyth: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const strike = interpolate(f, [v(p, 0.3), v(p, 0.38)], [0, 1], clamp); const fo = ent(f, fps, v(p, 0.4));
+  return (
+    <Panel style={{ justifyContent: "center" }}>
+      <Kicker t={p.s.kicker || "ভুল ধারণা বনাম আসল কথা"} icon="lightbulb" color={C.or} />
+      <div style={{ marginTop: 30, padding: "28px 34px", borderRadius: 24, background: C.rsoft, position: "relative" }}>
+        <div style={{ display: "flex", gap: 16, alignItems: "center", fontFamily: BN, fontSize: 26, fontWeight: 700, color: C.red }}><Icon name="circle-x" size={30} color={C.red} />অনেকে ভাবেন</div>
+        <div style={{ fontFamily: BN, fontSize: 40, fontWeight: 700, color: C.ink, marginTop: 10, lineHeight: 1.35, position: "relative", display: "inline-block" }}>{p.s.myth}
+          <span style={{ position: "absolute", left: 0, top: "52%", height: 5, width: `${strike * 100}%`, background: C.red, borderRadius: 3 }} /></div>
+      </div>
+      <div style={{ marginTop: 26, padding: "28px 34px", borderRadius: 24, background: C.gsoft, opacity: fo, transform: `translateY(${(1 - fo) * 24}px)` }}>
+        <div style={{ display: "flex", gap: 16, alignItems: "center", fontFamily: BN, fontSize: 26, fontWeight: 700, color: C.green }}><Icon name="circle-check" size={30} color={C.green} />আসল কথা</div>
+        <div style={{ fontFamily: BN, fontSize: 38, fontWeight: 700, color: C.ink, marginTop: 10, lineHeight: 1.4 }}>{p.s.fact}</div>
+      </div>
+    </Panel>
+  );
+};
+
+/* cards: 2–4 side-by-side cards (countries, visa types, options) */
+const SCards: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const it: { t: string; icon?: string; tag?: string; lines?: string[]; good?: boolean }[] = p.s.items || [];
+  return (
+    <Panel style={{ padding: "40px 54px" }}>
+      <Kicker t={p.s.kicker || "তুলনা"} icon="layout-grid" />
+      <Head t={p.s.head} size={46} />
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(4, it.length)}, 1fr)`, gap: 22, flex: 1, minHeight: 0 }}>
+        {it.map((x, i) => { const o = pop(f, fps, stepAt(p, i, it.length, 0.05, 0.75)); const col = x.good === false ? C.red : x.good ? C.green : [C.or, C.blue, C.teal, C.green][i % 4];
+          return <div key={i} style={{ borderRadius: 24, border: `3px solid ${col}`, padding: "24px 24px", background: "#fff", transform: `scale(${Math.min(1, o)})`, opacity: Math.min(1, o), display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}><span style={{ width: 56, height: 56, borderRadius: 16, background: col + "1A", display: "grid", placeItems: "center" }}><Icon name={x.icon || "globe"} size={32} color={col} /></span>
+              <span style={{ fontFamily: BN, fontSize: 32, fontWeight: 700, color: C.ink, lineHeight: 1.2 }}>{x.t}</span></div>
+            {x.tag && <span style={{ alignSelf: "flex-start", padding: "4px 14px", borderRadius: 12, background: col, color: "#fff", fontFamily: BN, fontSize: 22, fontWeight: 700 }}>{x.tag}</span>}
+            {(x.lines || []).map((l, j) => <div key={j} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontFamily: BN, fontSize: 25, color: C.txt, lineHeight: 1.35 }}><span style={{ marginTop: 12, flex: "none", width: 8, height: 8, borderRadius: 4, background: col }} />{l}</div>)}
+          </div>; })}
+      </div>
+      <SrcLine t={p.s.source} d={v(p, 0.8)} />
+    </Panel>
+  );
+};
+
+/* site: a real public page screenshot (visa/<id>/img/<file>) with a pointer ring on it */
+const SSite: React.FC<P> = (p) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const o = ent(f, fps, 4); const marks: { x: number; y: number; t: string }[] = p.s.marks || [];
+  const z = interpolate(f, [v(p, 0.2), v(p, 0.5)], [1, p.s.zoom || 1], clamp);
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", left: 110, top: 104 }}><Rise d={2}><div style={{ fontFamily: BN, fontSize: 42, fontWeight: 700, color: "#fff", ...WIDE }}>{p.s.head}</div></Rise></div>
+      <div style={{ position: "absolute", left: 160, right: 160, top: 180, bottom: 110, borderRadius: 20, overflow: "hidden", background: "#fff", opacity: o, boxShadow: "0 40px 90px rgba(0,0,0,.5)" }}>
+        <div style={{ height: 46, background: C.soft, display: "flex", alignItems: "center", gap: 10, padding: "0 18px", fontFamily: EN, fontSize: 20, color: C.mute }}><Icon name="lock" size={18} color={C.green} />{p.s.url}</div>
+        <div style={{ position: "absolute", top: 46, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
+          <div style={{ transformOrigin: `${(marks[0]?.x ?? 0.5) * 100}% ${(marks[0]?.y ?? 0.3) * 100}%`, transform: `scale(${z})`, width: "100%" }}>
+            {p.s.img && <Img src={staticFile(`visa/${p.spec.id}/img/${p.s.img}`)} style={{ width: "100%", display: "block" }} />}
+            {marks.map((m, i) => { const at = stepAt(p, i, marks.length, 0.25, 0.6); const r = pop(f, fps, at);
+              return <div key={i} style={{ position: "absolute", left: `${m.x * 100}%`, top: `${m.y * 100}%`, transform: `translate(-50%,-50%) scale(${Math.min(1, r)})`, opacity: Math.min(1, r) }}>
+                <div style={{ width: 90, height: 90, borderRadius: 45, border: `6px solid ${C.or}`, boxShadow: "0 0 0 8px rgba(255,90,31,.25)" }} />
+                <div style={{ position: "absolute", left: 100, top: 14, whiteSpace: "nowrap", padding: "8px 16px", borderRadius: 12, background: C.ink, color: "#fff", fontFamily: BN, fontSize: 26, fontWeight: 700 }}>{bn(i + 1)}. {m.t}</div></div>; })}
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const MAP: Record<string, React.FC<P>> = { bars: SBars, table: STable, stat: SStat, routes: SRoutes, myth: SMyth, cards: SCards, site: SSite, title: STitle, map: SMap, part: SPart, person: SPerson, split: SSplit, hub: SHub, warn: SWarn, tool: STool, steps: SSteps, recap: SRecap, outro: SOutro };
+const SFX: Record<string, string> = { bars: "pop", table: "pop", stat: "chime", routes: "whoosh", myth: "pop", cards: "pop", site: "whoosh", map: "pop", part: "whoosh", person: "chime", split: "pop", hub: "chime", warn: "pop", tool: "pop", steps: "pop", recap: "chime", outro: "swell" };
+const DARK = new Set(["title", "person", "hub", "outro", "stat", "routes", "site"]);
 
 const SceneFade: React.FC<{ len: number; children: React.ReactNode }> = ({ len, children }) => {
   const f = useCurrentFrame(); const o = interpolate(f, [0, 10, len - 10, len], [0, 1, 1, 0], clamp);
