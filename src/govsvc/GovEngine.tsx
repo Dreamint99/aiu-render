@@ -41,7 +41,7 @@ export type Box = [number, number, number, number];
 export type Mark = { n?: number; box: Box; label: string; at: number; click?: boolean; zoom?: number };
 export type Fill = { box: Box; text: string; at: number };
 export type Scene = { type: string; vo: string; frames: number; hold?: number; [k: string]: any };
-export type Spec = { id: string; course: string; lessonNo: string; title: string; next?: string; site: string; shotDate: string; sources: { t: string; url: string }[]; scenes: Scene[] };
+export type Spec = { id: string; course: string; lessonNo: string; title: string; next?: string; site: string; shotDate: string; sources: { t: string; url: string }[]; disclaimer?: string; scenes: Scene[] };
 export const LEAD = 12, TAIL = 18;
 export const sceneLen = (s: Scene) => LEAD + s.frames + (s.hold || 0) + TAIL;
 export const govLen = (spec: Spec) => spec.scenes.reduce((n, s) => n + sceneLen(s), 15) + 30;
@@ -370,7 +370,7 @@ export const GovVideo: React.FC<{ spec: Spec; noAudio?: boolean }> = ({ spec, no
       {/* the line Google Play + the owner require on every screen */}
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 34, display: "flex", justifyContent: "center" }}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 18px", borderRadius: 14, background: "rgba(2,15,36,.7)", fontFamily: BN, fontSize: 22, color: "#C9D5F0" }}>
-          <Icon name="info" size={20} color={C.gold} />{DISCLAIMER}</div>
+          <Icon name="info" size={20} color={C.gold} />{spec.disclaimer || DISCLAIMER}</div>
       </div>
       {!noAudio && <Audio src={staticFile("aiu2/music.mp3")} volume={(fr) => (busy(fr) ? 0.035 : 0.1) * interpolate(fr, [0, 30, total - 60, total], [0, 1, 1, 0], clamp)} />}
     </AbsoluteFill>
