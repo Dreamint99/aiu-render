@@ -383,16 +383,17 @@ const SBars: React.FC<P> = (p) => {
 /* table: cols [..], rows [[..]], hi = row index — rows reveal in order */
 const STable: React.FC<P> = (p) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig(); const cols: string[] = p.s.cols || []; const rows: string[][] = p.s.rows || [];
-  const fs = rows.length > 6 ? 25 : rows.length <= 3 ? 36 : 29; const pad = rows.length > 6 ? "10px 20px" : rows.length <= 3 ? "26px 26px" : "14px 20px"; const tmpl = cols.map((_, i) => (i === 0 ? "1.3fr" : "1fr")).join(" ");
+  const n = rows.length; const fs = n > 9 ? 21 : n > 6 ? 25 : n <= 3 ? 36 : 29; const pad = n > 9 ? "4px 20px" : n > 6 ? "10px 20px" : n <= 3 ? "26px 26px" : "14px 20px";
+  const cell = (c: string) => /^\d[\d,]*(\.\d+)?%?$/.test(String(c).trim()) ? (String(c).includes(",") || String(c).includes(".") || String(c).includes("%") ? bn(c) : fmt(+c)) : bn(c); const tmpl = cols.map((_, i) => (i === 0 ? "1.3fr" : "1fr")).join(" ");
   return (
     <Panel style={{ padding: "40px 56px" }}>
       <Kicker t={p.s.kicker || "এক নজরে"} icon="table-2" color={C.teal} />
-      <Head t={p.s.head} size={44} />
+      <Head t={p.s.head} size={n > 9 ? 38 : 44} />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}><div style={{ borderRadius: 18, overflow: "hidden", border: `2px solid ${C.line}` }}>
-        <div style={{ display: "grid", gridTemplateColumns: tmpl, background: C.ink }}>{cols.map((c, i) => <div key={i} style={{ padding: "14px 20px", fontFamily: BN, fontSize: rows.length <= 3 ? 28 : 24, fontWeight: 700, color: "#fff" }}>{c}</div>)}</div>
+        <div style={{ display: "grid", gridTemplateColumns: tmpl, background: C.ink }}>{cols.map((c, i) => <div key={i} style={{ padding: n > 9 ? "8px 20px" : "14px 20px", fontFamily: BN, fontSize: rows.length <= 3 ? 28 : 24, fontWeight: 700, color: "#fff" }}>{c}</div>)}</div>
         {rows.map((r, i) => { const o = ent(f, fps, stepAt(p, i, rows.length, 0.05, 0.75)); const hi = p.s.hi === i;
           return <div key={i} style={{ display: "grid", gridTemplateColumns: tmpl, background: hi ? C.orSoft : i % 2 ? C.soft : "#fff", opacity: o, transform: `translateY(${(1 - o) * 14}px)` }}>
-            {r.map((c, j) => <div key={j} style={{ padding: pad, fontFamily: BN, fontSize: fs, fontWeight: j === 0 ? 700 : 500, color: C.ink, lineHeight: 1.3 }}>{c}</div>)}</div>; })}
+            {r.map((c, j) => <div key={j} style={{ padding: pad, fontFamily: BN, fontSize: fs, fontWeight: j === 0 ? 700 : 500, color: C.ink, lineHeight: 1.3 }}>{cell(c)}</div>)}</div>; })}
       </div></div>
       <SrcLine t={p.s.source} d={v(p, 0.8)} />
     </Panel>
