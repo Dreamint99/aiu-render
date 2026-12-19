@@ -8,6 +8,7 @@ on:
     inputs:
       n: { description: "reels", default: "6" }
       upload: { description: "schedule on the page (yes/no)", default: "yes" }
+      force: { description: "ignore the 3-day buffer check (yes/no)", default: "no" }
 concurrency:
   group: ketumi
   cancel-in-progress: false
@@ -16,7 +17,7 @@ permissions:
 jobs:
   reels:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +30,7 @@ jobs:
           FISH_API_KEY: ${{ secrets.KT_FISH_KEY }}
           PAGE_TOKEN: ${{ secrets.KT_PAGE_TOKEN }}
           KT_YT_TOKEN: ${{ secrets.KT_YT_TOKEN }}
-          KT_YT_MAX: "5"
+          KT_FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
           KT_ROOT: ${{ github.workspace }}
           KT_NO_UPLOAD: ${{ inputs.upload == 'no' && '1' || '' }}
         run: python3 ketumi/daily.py run ${{ inputs.n || '6' }}
@@ -41,5 +42,5 @@ jobs:
         run: |
           git config user.name "ketumi-reels"
           git config user.email "actions@users.noreply.github.com"
-          git add ketumi/recent.json 2>/dev/null || true
+          git add ketumi/recent.json ketumi/schedule.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -qm "ketumi: reels $(date -u +%F)" && git pull -q --rebase && git push -q)

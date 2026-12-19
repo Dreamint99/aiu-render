@@ -111,7 +111,7 @@ def clean_scene(s):
     return s
 
 
-def gen(n):
+def gen(n, off=0):
     st = recent()
     i0 = st.get("topic_i", 0)
     topics = [TOPICS[(i0 + k) % len(TOPICS)] for k in range(n)]
@@ -124,7 +124,7 @@ def gen(n):
         for x in sc[:-1]:
             if x["type"] == "cta": x["type"] = "hook"
         if sc[-1]["type"] != "cta": sc.append({"type": "cta", "spk": "f", "say": "এখনই চলে আসো, কে তুমি ডট চ্যাট"})
-        rid = f"{stamp}-{k}-" + re.sub(r"[^a-z0-9-]", "", str(r.get("title", "reel")).lower())[:24]
+        rid = f"{stamp}-{off + k:02d}-" + re.sub(r"[^a-z0-9-]", "", str(r.get("title", "reel")).lower())[:24]
         d = WORK / rid; d.mkdir(parents=True, exist_ok=True)
         spec = {"id": rid, "caption": r.get("caption", ""), "tags": r.get("tags", [])[:6], "yt_title": str(r.get("yt_title") or "")[:95], "yt_tags": [str(t)[:40] for t in (r.get("yt_tags") or [])][:12], "scenes": sc, "theme": random.randrange(4)}
         (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -232,33 +232,61 @@ def upload_yt(rid, when):
     print("youtube", rid, r.get("id"), status.get("publishAt", "now"))
 
 
-def slots(n):
-    """today's BD slots still >40 min ahead (fills tomorrow if needed) — matches the ad windows"""
-    bd = dt.timezone(dt.timedelta(hours=6)); now = dt.datetime.now(bd)
-    hours = [11.0, 13.5, 17.0, 19.0, 20.5, 21.75, 22.75, 16.0, 12.25, 23.5]
-    out, day = [], now.date()
-    while len(out) < n:
-        for h in sorted(hours[:max(n, 5)]):
-            t = dt.datetime(day.year, day.month, day.day, int(h), int((h % 1) * 60) + random.randint(0, 12), tzinfo=bd)
-            if t > now + dt.timedelta(minutes=40) and len(out) < n: out.append(t.timestamp())
+SCHED = Path(os.environ.get("KT_SCHED") or ROOT / "ketumi" / "schedule.json")
+BD = dt.timezone(dt.timedelta(hours=6))
+# per-day caps + BD hours (owner 2026-12-20: FB 6-7/day, YouTube 5/day), evening-heavy like the ad windows
+PLAN = {"fb": [10.5, 12.5, 15.0, 17.0, 19.0, 20.5, 22.0], "yt": [11.0, 14.0, 17.5, 20.0, 21.5]}
+
+
+def sched():
+    try: return json.loads(SCHED.read_text(encoding="utf-8"))
+    except Exception: return {"fb": [], "yt": []}
+
+
+def next_slot(st, plat):
+    """first free planned hour on the earliest day that is not full (>45 min ahead)"""
+    now = dt.datetime.now(BD); taken = {dt.datetime.fromtimestamp(t, BD).strftime("%Y-%m-%d %H") for t in st[plat]}
+    per_day = {}
+    for t in st[plat]:
+        d = dt.datetime.fromtimestamp(t, BD).date(); per_day[d] = per_day.get(d, 0) + 1
+    day = now.date()
+    for _ in range(60):
+        if per_day.get(day, 0) < len(PLAN[plat]):
+            for h in PLAN[plat]:
+                t = dt.datetime(day.year, day.month, day.day, int(h), int((h % 1) * 60), tzinfo=BD) + dt.timedelta(minutes=random.randint(0, 14))
+                if t > now + dt.timedelta(minutes=45) and t.strftime("%Y-%m-%d %H") not in taken:
+                    return t.timestamp()
         day += dt.timedelta(days=1)
-    return sorted(out)
+    raise RuntimeError("no slot")
+
+
+def buffer_days(st, plat):
+    return (max(st[plat] or [0]) - time.time()) / 86400
 
 
 def run(n):
-    ids = gen(n)
-    ok = []
+    st = sched()
+    if not os.environ.get("KT_FORCE") and buffer_days(st, "fb") > 3:
+        print("buffer full, fb queued until", dt.datetime.fromtimestamp(max(st["fb"]), BD)); return
+    ids = []
+    for off in range(0, n, 6):
+        try: ids += gen(min(6, n - off), off)
+        except Exception as e: print("GEN FAIL", e)
     for rid in ids:
-        try: voice(rid); render(rid); ok.append(rid)
-        except Exception as e: print("FAIL", rid, e)
-    if os.environ.get("KT_NO_UPLOAD"): return
-    yt_max = int(os.environ.get("KT_YT_MAX", "5"))
-    for k, (rid, t) in enumerate(zip(ok, slots(len(ok)))):
-        try: upload(rid, t)
+        try: voice(rid); render(rid)
+        except Exception as e: print("FAIL", rid, e); continue
+        if os.environ.get("KT_NO_UPLOAD"): continue
+        try:
+            t = next_slot(st, "fb"); upload(rid, t); st["fb"].append(t)
         except Exception as e: print("UPLOAD FAIL", rid, e)
-        if os.environ.get("KT_YT_TOKEN") and k < yt_max:
-            try: upload_yt(rid, t + 1800)
+        if os.environ.get("KT_YT_TOKEN") and buffer_days(st, "yt") < 10:
+            try:
+                t = next_slot(st, "yt"); upload_yt(rid, t); st["yt"].append(t)
             except Exception as e: print("YT FAIL", rid, e)
+        cut = time.time() - 86400 * 3
+        st = {k: sorted(x for x in v if x > cut) for k, v in st.items()}
+        SCHED.parent.mkdir(parents=True, exist_ok=True); SCHED.write_text(json.dumps(st), encoding="utf-8")
+    for k in st: print("queued", k, len([x for x in st[k] if x > time.time()]), "until", dt.datetime.fromtimestamp(max(st[k] or [time.time()]), BD).strftime("%d %b %H:%M"))
 
 
 if __name__ == "__main__":
