@@ -53,7 +53,8 @@ PROMPT = """তুমি বাংলাদেশের সেরা ভাই�
 - ৫ থেকে ৭টা scene, মোট ২০–২৮ সেকেন্ড। প্রতিটা "say" ছোট: ৪–১২ শব্দ, মুখে বলার মতো স্বাভাবিক বাংলা (ইংরেজি শব্দ বাংলা অক্ষরে লেখো, সংখ্যা কথায় লেখো)।
 - প্রথম scene type "hook": প্রথম ২ সেকেন্ডে থামিয়ে দেওয়ার মতো কথা; "show" = ২–৫ শব্দের বড় লেখা।
 - মাঝের scene type: "chat" (show = চ্যাটের বাবলে যাবে, ছোট), "feature" (show = ফিচারের নাম ২–৪ শব্দ, shot = {shots} থেকে একটা), "notice" (শুধু নিখোঁজ টপিকে; notice = {{"name": "মজার নাম", "lines": ["৩–৪টা মজার বর্ণনা, প্রতিটা ২–৫ শব্দ"]}}), বা "hook"।
-- শেষ scene type "cta": say যেমন "এখনই ঢুকে পড়ো, ketumi ডট চ্যাট" ধরনের, প্রতিবার আলাদা করে।
+- শেষ scene type "cta": say যেমন "এখনই ঢুকে পড়ো, কে তুমি ডট চ্যাট" ধরনের, প্রতিবার আলাদা করে।
+- "say"-তে ব্র্যান্ডের নাম সবসময় বাংলা অক্ষরে: "কে তুমি" বা "কে তুমি ডট চ্যাট" — কখনো "ketumi" বা ইংরেজি অক্ষর না।
 - m আর f পালা করে কথা বলবে, মাঝে মাঝে মজার টুইস্ট। ওরা অচেনা ছেলে-মেয়ে বা ক্রাশ: একে অপরকে কখনো "ভাই", "বোন", "দোস্ত" বলবে না; রোমান্টিক-ফ্লার্টি টোন।
 - hook ছাড়াও অন্তত একটা chat বা feature বা notice scene রাখো, সব scene একই type না।
 - "caption": ফেসবুক পোস্টের ২ লাইনের ক্যাপশন, আকর্ষণীয়, ইমোজি ১–২টা, শেষে "👉 ketumi.chat"।
@@ -88,10 +89,19 @@ def recent():
     except Exception: return {"titles": [], "topic_i": 0}
 
 
+def speakable(t):
+    """KeTumi brand always spoken in Bangla: 'কে তুমি ডট চ্যাট' (owner: pronounce ketumi properly)"""
+    t = re.sub(r"(?i)ke\s*tumi\s*(\.|ডট|dot)\s*(chat|চ্যাট)", "কে তুমি ডট চ্যাট", t)
+    t = re.sub(r"(?i)ke\s*tumi", "কে তুমি", t)
+    t = re.sub(r"(?i)\.chat\b", " ডট চ্যাট", t)
+    t = re.sub(r"(?i)\bchat\b", "চ্যাট", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def clean_scene(s):
     s["type"] = s.get("type") if s.get("type") in ("hook", "chat", "feature", "notice", "cta") else "hook"
     s["spk"] = "m" if s.get("spk") == "m" else "f"
-    s["say"] = re.sub(r"\s+", " ", str(s.get("say", ""))).strip()
+    s["say"] = speakable(str(s.get("say", "")))
     if s["type"] == "feature":
         if s.get("shot") not in SHOTS:
             s["shot"] = next((v for k, v in FEATURE_SHOT.items() if k in (s.get("show", "") + s["say"])), "home")
@@ -162,7 +172,7 @@ def voice(rid):
     out = PUB / "ketumi/d" / rid; out.mkdir(parents=True, exist_ok=True)
     for i, s in enumerate(spec["scenes"]):
         f = out / f"{i}.mp3"
-        if not f.exists(): tts(s["say"], s["spk"], f)
+        if not f.exists(): tts(speakable(s["say"]), s["spk"], f)
         a, sec = amp(f)
         s["audio"], s["amp"] = f"ketumi/d/{rid}/{i}.mp3", a
         s["dur"] = math.ceil(sec * 30) + (40 if s["type"] == "cta" else 9)
