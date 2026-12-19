@@ -1,0 +1,294 @@
+// KeTumi daily reels (1080x1920) — data-driven: two cartoon characters (ছেলে m / মেয়ে f) talk with real voices,
+// one scene per voice line. Scene types: hook · chat · feature · notice · cta. Props come from ketumi/daily.py
+// (aiu-render) — script by Gemini, voice by Fish Audio, per-frame mouth amplitude `amp`.
+import React from "react";
+import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, CalculateMetadataFunction } from "remotion";
+import { C, HEAD, BODY, T, useSp, Sticker, Phone, clamp } from "./KeTumiReel";
+
+export type KTScene = {
+  type: "hook" | "chat" | "feature" | "notice" | "cta";
+  spk: "m" | "f";
+  say: string;          // spoken line (caption)
+  show?: string;        // big on-screen text / chat bubble / feature label
+  audio?: string;       // staticFile path of the voice
+  dur: number;          // frames
+  amp?: number[];       // per-frame mouth amplitude 0..1
+  shot?: string;        // feature screenshot name (public/ketumi/_shots/<shot>.jpg)
+  notice?: { name: string; lines: string[] };
+};
+export type KTProps = { id: string; music: string; musicStart?: number; theme: number; scenes: KTScene[] };
+
+const THEMES = [
+  ["#3a2fd0", "#1d1784", "#5a4ff0"], // violet night
+  ["#d02f7a", "#5c1450", "#ff6fae"], // pink crush
+  ["#0f6e74", "#082f45", "#2fd3c0"], // teal late-night
+  ["#e0632a", "#4a1636", "#ffb14a"], // sunset
+];
+
+export const ktMeta: CalculateMetadataFunction<KTProps> = ({ props }) => ({
+  durationInFrames: Math.max(60, props.scenes.reduce((a, s) => a + s.dur, 0)),
+});
+
+const starts = (sc: KTScene[]) => sc.reduce<number[]>((a, s, i) => (a.push(i ? a[i - 1] + sc[i - 1].dur : 0), a), []);
+
+// ---------------- background ----------------
+const Bg: React.FC<{ theme: number }> = ({ theme }) => {
+  const f = useCurrentFrame();
+  const [a, b, glow] = THEMES[theme % THEMES.length];
+  return (
+    <AbsoluteFill style={{ background: `radial-gradient(1000px 900px at ${40 + Math.sin(f / 70) * 8}% 28%, ${glow} 0%, transparent 62%), linear-gradient(180deg, ${a}, ${b})` }}>
+      {Array.from({ length: 34 }, (_, i) => {
+        const x = (i * 211) % 1080, y = (i * 433) % 1300, tw = 0.3 + 0.7 * Math.abs(Math.sin(f / (16 + (i % 6) * 3) + i));
+        return <div key={i} style={{ position: "absolute", left: x, top: y + 60, width: 6 + (i % 3) * 3, height: 6 + (i % 3) * 3, borderRadius: 9, background: i % 5 ? "#fff" : C.yel, opacity: tw * 0.7 }} />;
+      })}
+      {Array.from({ length: 7 }, (_, i) => {
+        const y = 1900 - ((f * (1.4 + (i % 3) * 0.5) + i * 300) % 2100), x = 80 + ((i * 157) % 920) + Math.sin((f + i * 40) / 25) * 30;
+        return <div key={"h" + i} style={{ position: "absolute", left: x, top: y, fontSize: 40 + (i % 3) * 18, opacity: 0.22, color: "#fff" }}>♥</div>;
+      })}
+      {/* floor glow behind characters */}
+      <div style={{ position: "absolute", left: -100, right: -100, top: 1420, height: 700, borderRadius: "50% 50% 0 0", background: "rgba(10,6,40,.35)" }} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------- characters ----------------
+const SKIN = "#c98a5e", SKIN_D = "#a86d45";
+const Face: React.FC<{ talk: number; blink: number; girl: boolean }> = ({ talk, blink, girl }) => {
+  const open = Math.min(1, talk);
+  return (
+    <>
+      {/* eyes */}
+      {[160, 240].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={238} rx={15} ry={19 * blink} fill={C.ink} />
+          {blink > 0.5 && <circle cx={x + 5} cy={231} r={5} fill="#fff" />}
+          {girl && blink > 0.5 && <path d={`M${x - 18} ${226} l-10 -8 M${x - 10} ${220} l-6 -10`} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />}
+        </g>
+      ))}
+      {/* brows */}
+      <path d={`M140 ${200 - open * 6} Q160 ${190 - open * 8} 180 ${198 - open * 6}`} stroke={C.ink} strokeWidth={girl ? 6 : 9} fill="none" strokeLinecap="round" />
+      <path d={`M220 ${198 - open * 6} Q240 ${190 - open * 8} 260 ${200 - open * 6}`} stroke={C.ink} strokeWidth={girl ? 6 : 9} fill="none" strokeLinecap="round" />
+      {/* nose */}
+      <path d="M200 255 Q192 275 204 280" stroke={SKIN_D} strokeWidth={6} fill="none" strokeLinecap="round" />
+      {/* blush */}
+      <ellipse cx={135} cy={285} rx={20} ry={11} fill="#ff7a93" opacity={0.55} />
+      <ellipse cx={265} cy={285} rx={20} ry={11} fill="#ff7a93" opacity={0.55} />
+      {/* mouth */}
+      {open > 0.08 ? (
+        <g>
+          <ellipse cx={200} cy={310} rx={20 + open * 8} ry={5 + open * 20} fill="#5a1024" stroke={C.ink} strokeWidth={5} />
+          <ellipse cx={200} cy={318 + open * 8} rx={11 + open * 4} ry={4 + open * 6} fill="#ff6b81" />
+        </g>
+      ) : (
+        <path d="M176 304 Q200 324 224 304" stroke={girl ? "#b3264a" : C.ink} strokeWidth={girl ? 8 : 7} fill="none" strokeLinecap="round" />
+      )}
+    </>
+  );
+};
+
+export const Char: React.FC<{ who: "m" | "f"; talk?: number; size?: number; t?: number; wave?: boolean }> = ({ who, talk = 0, size = 460, t = 0, wave }) => {
+  const f = useCurrentFrame() + t;
+  const blink = f % 84 < 4 ? 0.12 : 1;
+  const girl = who === "f";
+  const tilt = Math.sin(f / 22) * 2 + talk * Math.sin(f / 3) * 2.5 + (wave ? Math.sin(f / 5) * 5 : 0);
+  return (
+    <svg width={size} height={size * 1.3} viewBox="0 0 400 520" style={{ overflow: "visible" }}>
+      <g transform={`translate(0 ${wave ? -Math.abs(Math.sin(f / 6)) * 26 : 0}) rotate(${tilt} 200 400)`}>
+        {girl && <path d="M78 230 Q60 70 200 72 Q340 70 322 230 L350 480 Q200 510 50 480 Z" fill="#2a1640" stroke={C.ink} strokeWidth={8} />}
+        {/* body */}
+        <path d="M30 530 Q34 400 200 386 Q366 400 370 530 Z" fill={girl ? C.yel : C.mint} stroke={C.ink} strokeWidth={8} />
+        {!girl && <path d="M150 392 Q200 440 250 392" stroke={C.ink} strokeWidth={7} fill="none" />}
+        {girl && <path d="M160 392 Q200 425 240 392" stroke={C.ink} strokeWidth={6} fill="#fff6dc" />}
+        <rect x={172} y={320} width={56} height={78} fill={SKIN_D} />
+        {/* ears */}
+        <circle cx={88} cy={248} r={22} fill={SKIN} stroke={C.ink} strokeWidth={6} />
+        <circle cx={312} cy={248} r={22} fill={SKIN} stroke={C.ink} strokeWidth={6} />
+        {girl && <><circle cx={84} cy={282} r={11} fill={C.mint} stroke={C.ink} strokeWidth={4} /><circle cx={316} cy={282} r={11} fill={C.mint} stroke={C.ink} strokeWidth={4} /></>}
+        {/* head */}
+        <ellipse cx={200} cy={235} rx={114} ry={128} fill={SKIN} stroke={C.ink} strokeWidth={8} />
+        {girl ? (
+          <path d="M86 215 Q92 92 200 96 Q308 92 314 215 Q296 150 238 140 Q210 175 150 160 Q112 170 86 215 Z" fill="#2a1640" stroke={C.ink} strokeWidth={7} />
+        ) : (
+          <path d="M86 225 Q70 95 196 88 Q300 80 318 170 Q324 210 314 228 Q300 160 252 156 Q240 128 196 140 Q150 120 132 168 Q110 172 86 225 Z" fill="#1b1230" stroke={C.ink} strokeWidth={7} />
+        )}
+        {girl && <path d="M300 120 q30 -20 40 10 q-20 25 -40 -10z" fill={C.red} stroke={C.ink} strokeWidth={5} />}
+        <Face talk={talk} blink={blink} girl={girl} />
+      </g>
+</svg>
+  );
+};
+
+// ---------------- captions (word-by-word highlight) ----------------
+const Caption: React.FC<{ text: string; dur: number }> = ({ text, dur }) => {
+  const f = useCurrentFrame();
+  const words = text.split(/\s+/).filter(Boolean);
+  const per = Math.max(4, (dur - 12) / Math.max(1, words.length));
+  const pop = useSp(0, 14, 200);
+  return (
+    <div style={{ position: "absolute", left: 50, right: 50, top: 1150, textAlign: "center", transform: `scale(${0.85 + pop * 0.15})` }}>
+      <span style={{ display: "inline", fontFamily: HEAD, fontWeight: 800, fontSize: 62, lineHeight: 1.35, WebkitBoxDecorationBreak: "clone", boxDecorationBreak: "clone", background: "rgba(16,10,50,.78)", padding: "6px 22px", borderRadius: 22 }}>
+        {words.map((w, i) => (
+          <span key={i} style={{ color: f >= i * per ? (f < (i + 1) * per + 6 ? C.yel : "#fff") : "rgba(255,255,255,.45)" }}>{w} </span>
+        ))}
+      </span>
+    </div>
+  );
+};
+
+// ---------------- scenes ----------------
+const BigText: React.FC<{ text: string }> = ({ text }) => {
+  const f = useCurrentFrame();
+  const lines = text.split(/\n|(?<=[,!?।])\s+/).filter(Boolean).slice(0, 3);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", top: -330 }}>
+      {lines.map((l, i) => {
+        const s = useSp(2 + i * 8, 10, 170);
+        const fs = l.length > 16 ? 104 : l.length > 10 ? 128 : 158;
+        return (
+          <div key={i} style={{ transform: `scale(${s}) rotate(${(i % 2 ? 2.5 : -3) + Math.sin((f + i * 9) / 14)}deg)`, margin: "10px 0" }}>
+            <Sticker bg={i % 2 ? C.mint : C.yel} r={46} sh={14} style={{ padding: "14px 50px 22px", fontFamily: HEAD, fontSize: fs, fontWeight: 800, lineHeight: 1.08, textAlign: "center", maxWidth: 960 }}>{l}</Sticker>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+const ChatPanel: React.FC<{ hist: { spk: "m" | "f"; text: string; at: number }[] }> = ({ hist }) => {
+  const f = useCurrentFrame();
+  const show = hist.slice(-4);
+  return (
+    <div style={{ position: "absolute", left: 70, right: 70, top: 170, height: 940, borderRadius: 60, background: "rgba(255,246,220,.96)", border: `8px solid ${C.ink}`, boxShadow: `16px 16px 0 ${C.ink}`, overflow: "hidden" }}>
+      <div style={{ height: 120, background: C.ink, display: "flex", alignItems: "center", padding: "0 40px", gap: 22 }}>
+        <div style={{ width: 70, height: 70, borderRadius: 99, background: C.yel, border: "5px solid #fff", fontFamily: HEAD, fontSize: 48, fontWeight: 800, textAlign: "center", lineHeight: "64px", color: C.ink }}>?</div>
+        <div style={{ fontFamily: HEAD, fontSize: 50, fontWeight: 800, color: "#fff" }}>অচেনা কেউ</div>
+        <div style={{ marginLeft: "auto", fontFamily: BODY, fontSize: 34, color: C.mint }}>● অনলাইন</div>
+      </div>
+      <div style={{ position: "absolute", left: 30, right: 30, bottom: 40, display: "flex", flexDirection: "column", gap: 26 }}>
+        {show.map((m, i) => {
+          const s = interpolate(f - m.at, [0, 8], [0, 1], clamp);
+          const me = m.spk === "m";
+          return (
+            <div key={i} style={{ alignSelf: me ? "flex-start" : "flex-end", maxWidth: "80%", transform: `scale(${s})`, transformOrigin: me ? "0 100%" : "100% 100%" }}>
+              <div style={{ background: me ? C.mint : C.yel, border: `6px solid ${C.ink}`, borderRadius: 40, [me ? "borderBottomLeftRadius" : "borderBottomRightRadius"]: 8, padding: "18px 34px 22px", fontFamily: HEAD, fontWeight: 800, fontSize: 52, lineHeight: 1.2, color: C.ink }}>{m.text}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const Feature: React.FC<{ shot: string; label: string }> = ({ shot, label }) => {
+  const f = useCurrentFrame();
+  const s = useSp(0, 13, 120), l = useSp(10, 10, 180);
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", left: 120, top: 200 + (1 - s) * 900, transform: `rotate(${-5 + Math.sin(f / 30) * 1.5}deg)` }}>
+        <Phone src={`ketumi/_shots/${shot}.jpg`} w={400} />
+      </div>
+      <div style={{ position: "absolute", right: 50, top: 300, transform: `scale(${l}) rotate(6deg)`, transformOrigin: "100% 0" }}>
+        <Sticker bg={C.yel} r={40} sh={12} style={{ padding: "16px 34px 22px", fontFamily: HEAD, fontWeight: 800, fontSize: 70, lineHeight: 1.1, maxWidth: 470, textAlign: "center" }}>{label}</Sticker>
+      </div>
+      <div style={{ position: "absolute", right: 140, top: 700, fontSize: 150, transform: `translateX(${Math.sin(f / 5) * 14}px) scale(${l})` }}>👈</div>
+    </AbsoluteFill>
+  );
+};
+
+const Notice: React.FC<{ who: "m" | "f"; name: string; lines: string[] }> = ({ who, name, lines }) => {
+  const f = useCurrentFrame();
+  const s = useSp(0, 12, 130), st = useSp(16, 8, 220);
+  return (
+    <div style={{ position: "absolute", left: 110, right: 110, top: 160 + (1 - s) * -900, height: 960, background: "#fbf3df", border: `8px solid ${C.ink}`, boxShadow: `16px 16px 0 ${C.ink}`, transform: `rotate(${-2 + Math.sin(f / 40)}deg)`, padding: "30px 44px" }}>
+      <div style={{ position: "absolute", left: "50%", top: -26, marginLeft: -60, width: 120, height: 44, background: "rgba(255,216,74,.85)", transform: "rotate(-4deg)" }} />
+      <div style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 118, color: C.red, textAlign: "center", lineHeight: 1 }}>নিখোঁজ!</div>
+      <div style={{ display: "flex", gap: 30, marginTop: 26 }}>
+        <div style={{ width: 300, height: 340, border: `6px solid ${C.ink}`, background: who === "m" ? "#bfe9ff" : "#ffd6e6", overflow: "hidden", display: "flex", justifyContent: "center", flexShrink: 0 }}>
+          <div style={{ marginTop: 10 }}><Char who={who} size={290} t={30} /></div>
+        </div>
+        <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 40, lineHeight: 1.35, color: C.ink }}>
+          <div style={{ fontFamily: HEAD, fontSize: 56, fontWeight: 800 }}>নাম: {name}</div>
+          {lines.slice(0, 4).map((l, i) => <div key={i} style={{ opacity: T(f, 8 + i * 6, 16 + i * 6) }}>• {l}</div>)}
+        </div>
+      </div>
+      <div style={{ marginTop: 30, fontFamily: HEAD, fontWeight: 800, fontSize: 50, color: C.ink, textAlign: "center", borderTop: `5px dashed ${C.ink}`, paddingTop: 20 }}>খুঁজে পেলে: ketumi.chat</div>
+      <div style={{ position: "absolute", right: 30, bottom: 160, transform: `scale(${2.4 - st * 1.4}) rotate(-14deg)`, opacity: st, border: `8px solid ${C.red}`, color: C.red, fontFamily: HEAD, fontWeight: 800, fontSize: 64, padding: "4px 24px", borderRadius: 14 }}>জরুরি</div>
+    </div>
+  );
+};
+
+const Cta: React.FC = () => {
+  const f = useCurrentFrame();
+  const a = useSp(0, 9, 140), b = useSp(12, 10, 170), c = useSp(24, 12, 160);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", top: 230 }}>
+      <div style={{ transform: `scale(${a}) rotate(${-4 + Math.sin(f / 10) * 2}deg)` }}>
+        <Sticker bg={C.yel} r={70} sh={18} style={{ padding: "30px 80px 44px", fontFamily: HEAD, fontSize: 190, fontWeight: 800, lineHeight: 1 }}>কে তুমি?</Sticker>
+      </div>
+      <div style={{ marginTop: 60, transform: `scale(${b})` }}>
+        <div style={{ background: C.ink, color: "#fff", borderRadius: 999, padding: "22px 60px 30px", fontFamily: HEAD, fontWeight: 800, fontSize: 92, border: `6px solid #fff`, boxShadow: `0 0 0 ${10 + Math.sin(f / 5) * 6}px rgba(255,216,74,.35)` }}>ketumi.chat</div>
+      </div>
+      <div style={{ marginTop: 50, transform: `translateY(${(1 - c) * 80}px)`, opacity: c, fontFamily: HEAD, fontWeight: 800, fontSize: 54, color: "#fff", textAlign: "center", lineHeight: 1.35, textShadow: `5px 5px 0 ${C.ink}` }}>
+        ফ্রি · নাম লাগে না · অ্যাপ লাগে না
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------- stage ----------------
+const Stage: React.FC<{ sc: KTScene; from: number; prevSpk?: string; isCta: boolean }> = ({ sc, from, isCta }) => {
+  const f = useCurrentFrame(); // local to the scene sequence
+  const talk = sc.amp ? sc.amp[Math.min(sc.amp.length - 1, Math.max(0, f))] || 0 : 0;
+  const m = sc.spk === "m", fem = sc.spk === "f";
+  const enter = T(f + from, 0, 14);
+  const pos = (who: "m" | "f") => {
+    const speaking = sc.spk === who;
+    const lift = speaking ? -30 : 20;
+    return { scale: speaking ? 1 : 0.86, y: lift, op: speaking ? 1 : 0.75 };
+  };
+  const pm = pos("m"), pf = pos("f");
+  return (
+    <>
+      <div style={{ position: "absolute", left: -10, top: 1290 + pm.y + (1 - enter) * 600, transform: `scale(${pm.scale})`, transformOrigin: "50% 100%", opacity: pm.op, filter: m ? "none" : "saturate(.7)" }}>
+        <Char who="m" talk={m ? talk : 0} size={480} wave={isCta} />
+      </div>
+      <div style={{ position: "absolute", right: -10, top: 1290 + pf.y + (1 - enter) * 600, transform: `scale(${pf.scale})`, transformOrigin: "50% 100%", opacity: pf.op, filter: fem ? "none" : "saturate(.7)" }}>
+        <Char who="f" talk={fem ? talk : 0} size={480} t={17} wave={isCta} />
+      </div>
+    </>
+  );
+};
+
+export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 0 }) => {
+  const st = starts(scenes);
+  const total = scenes.reduce((a, s) => a + s.dur, 0);
+  // chat history across consecutive chat scenes
+  const hist: { spk: "m" | "f"; text: string; at: number }[][] = [];
+  scenes.forEach((s, i) => {
+    const prev = i && scenes[i - 1].type === "chat" ? hist[i - 1] : [];
+    hist.push(s.type === "chat" ? [...prev.map((h) => ({ ...h, at: h.at - scenes[i - 1].dur })), { spk: s.spk, text: s.show || s.say, at: 4 }] : []);
+  });
+  return (
+    <AbsoluteFill style={{ background: C.bg2 }}>
+      <Bg theme={theme} />
+      {music && <Audio src={staticFile(music)} startFrom={musicStart} volume={(f) => interpolate(f, [0, 10, total - 25, total], [0, 0.16, 0.16, 0], clamp)} />}
+      {scenes.map((s, i) => (
+        <Sequence key={i} from={st[i]} durationInFrames={s.dur} layout="none">
+          <AbsoluteFill>
+            {s.type === "hook" && <BigText text={s.show || s.say} />}
+            {s.type === "chat" && <ChatPanel hist={hist[i]} />}
+            {s.type === "feature" && <Feature shot={s.shot || "home"} label={s.show || ""} />}
+            {s.type === "notice" && <Notice who={s.spk === "m" ? "f" : "m"} name={s.notice?.name || "মনের মানুষ"} lines={s.notice?.lines || []} />}
+            {s.type === "cta" && <Cta />}
+            <Stage sc={s} from={st[i]} isCta={s.type === "cta"} />
+            <Caption text={s.say} dur={s.dur} />
+            {s.audio && <Audio src={staticFile(s.audio)} volume={1} />}
+            <Audio src={staticFile(s.type === "notice" ? "ketumi/boom.mp3" : s.type === "chat" ? "ketumi/msg.mp3" : "ketumi/whoosh.mp3")} volume={0.35} />
+          </AbsoluteFill>
+        </Sequence>
+      ))}
+      {/* corner brand */}
+      <div style={{ position: "absolute", left: 40, top: 60, fontFamily: HEAD, fontWeight: 800, fontSize: 40, color: "#fff", background: "rgba(16,10,50,.55)", padding: "4px 22px 8px", borderRadius: 999 }}>কে তুমি? · ketumi.chat</div>
+    </AbsoluteFill>
+  );
+};
