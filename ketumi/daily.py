@@ -107,6 +107,8 @@ def gen(n):
     for k, r in enumerate(data.get("reels", [])[:n]):
         sc = [clean_scene(s) for s in r.get("scenes", []) if str(s.get("say", "")).strip()]
         if len(sc) < 3: continue
+        for x in sc[:-1]:
+            if x["type"] == "cta": x["type"] = "hook"
         if sc[-1]["type"] != "cta": sc.append({"type": "cta", "spk": "f", "say": "এখনই চলে আসো, কে তুমি ডট চ্যাট"})
         rid = f"{stamp}-{k}-" + re.sub(r"[^a-z0-9-]", "", str(r.get("title", "reel")).lower())[:24]
         d = WORK / rid; d.mkdir(parents=True, exist_ok=True)
