@@ -1,9 +1,9 @@
 # KeTumi.chat daily reels: Gemini script -> Fish Audio voices -> Remotion (src/ketumi/KTDaily.tsx) -> scheduled FB page reels.
-# Code: ketumi/daily.py (source of truth: M:/Code/video-studio/scripts/ketumi_daily.py). Daily 05:30 BD.
+# Code: ketumi/daily.py (source of truth: M:/Code/video-studio/scripts/ketumi_daily.py). Daily 08:00 BD.
 name: ketumi-reels
 on:
   schedule:
-    - cron: "30 23 * * *"
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       n: { description: "reels", default: "6" }
