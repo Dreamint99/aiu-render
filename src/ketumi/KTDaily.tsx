@@ -271,7 +271,7 @@ export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 
   return (
     <AbsoluteFill style={{ background: C.bg2 }}>
       <Bg theme={theme} />
-      {music && <Audio src={staticFile(music)} startFrom={musicStart} volume={(f) => interpolate(f, [0, 10, total - 25, total], [0, 0.16, 0.16, 0], clamp)} />}
+      {music && <Audio src={staticFile(music)} startFrom={musicStart} volume={(f) => interpolate(f, [0, 10, total - 25, total], [0, 0.055, 0.055, 0], clamp)} />}
       {scenes.map((s, i) => (
         <Sequence key={i} from={st[i]} durationInFrames={s.dur} layout="none">
           <AbsoluteFill>

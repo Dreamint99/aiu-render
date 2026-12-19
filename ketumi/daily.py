@@ -16,7 +16,9 @@ ROOT = Path(os.environ.get("KT_ROOT") or Path.cwd())
 WORK = ROOT / "ketumi_work"
 PUB = ROOT / "public"
 PAGE_ID = "1484518931419693"
-VOICE = {"m": "23b7ec5e5eb24f71b8121c8b942eaf9a", "f": "1476c1c14eaf4a6fb61bfa6ca71fa22c"}
+# owner 2026-12-20: human-sounding AI University voices (ElevenLabs refs, cloned free on Fish): f = academy, m = hbody
+VOICE_DIR = Path(os.environ.get("KT_VOICES") or ROOT / "ketumi" / "voices")
+VOICE = {"m": "fish-hbody-ref", "f": "fish-academy-ref"}
 SHOTS = ["home", "games", "box", "wall", "how", "me", "lost"]
 STATE = Path(os.environ.get("KT_STATE") or ROOT / "ketumi" / "recent.json")
 for s in (sys.stdout, sys.stderr):
@@ -123,7 +125,9 @@ def gen(n):
 
 def tts(text, spk, out):
     import msgpack
-    body = msgpack.packb({"text": text, "format": "mp3", "reference_id": VOICE[spk], "normalize": True, "latency": "normal"})
+    ref = VOICE_DIR / VOICE[spk]
+    body = msgpack.packb({"text": text, "format": "mp3", "normalize": True, "latency": "normal",
+                          "references": [{"audio": ref.with_suffix(".mp3").read_bytes(), "text": ref.with_suffix(".txt").read_text(encoding="utf-8")}]})
     for t in range(8):
         try:
             r = requests.post("https://api.fish.audio/v1/tts", data=body, timeout=300,
