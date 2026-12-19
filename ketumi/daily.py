@@ -59,9 +59,11 @@ PROMPT = """তুমি বাংলাদেশের সেরা ভাই�
 - "caption": ফেসবুক পোস্টের ২ লাইনের ক্যাপশন, আকর্ষণীয়, ইমোজি ১–২টা, শেষে "👉 ketumi.chat"।
 - "tags": ৫টা ট্রেন্ডিং বাংলা/ইংরেজি হ্যাশট্যাগ (# সহ)।
 - "title": ছোট ইংরেজি স্লাগ (a-z, -)।
+- "yt_title": ইউটিউব Shorts টাইটেল, ৪০–৭০ অক্ষর, কৌতূহল জাগানো, বাংলা + ১টা জনপ্রিয় ইংরেজি সার্চ শব্দ (যেমন anonymous chat / stranger chat / crush / love), শেষে #shorts। ক্লিকবেইট মিথ্যা না।
+- "yt_tags": ১০টা সার্চ কিওয়ার্ড (বাংলা আর ইংরেজি মিশিয়ে, # ছাড়া)।
 এর আগের রিলগুলোর সাথে মিল রাখবে না: {recent}
 
-শুধু JSON দাও: {{"reels":[{{"title":"","caption":"","tags":[],"scenes":[{{"type":"hook","spk":"f","say":"","show":""}}]}}]}}"""
+শুধু JSON দাও: {{"reels":[{{"title":"","caption":"","tags":[],"yt_title":"","yt_tags":[],"scenes":[{{"type":"hook","spk":"f","say":"","show":""}}]}}]}}"""
 
 
 def gemini(prompt):
@@ -114,7 +116,7 @@ def gen(n):
         if sc[-1]["type"] != "cta": sc.append({"type": "cta", "spk": "f", "say": "এখনই চলে আসো, কে তুমি ডট চ্যাট"})
         rid = f"{stamp}-{k}-" + re.sub(r"[^a-z0-9-]", "", str(r.get("title", "reel")).lower())[:24]
         d = WORK / rid; d.mkdir(parents=True, exist_ok=True)
-        spec = {"id": rid, "caption": r.get("caption", ""), "tags": r.get("tags", [])[:6], "scenes": sc, "theme": random.randrange(4)}
+        spec = {"id": rid, "caption": r.get("caption", ""), "tags": r.get("tags", [])[:6], "yt_title": str(r.get("yt_title") or "")[:95], "yt_tags": [str(t)[:40] for t in (r.get("yt_tags") or [])][:12], "scenes": sc, "theme": random.randrange(4)}
         (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
         ids.append(rid); st["titles"].append(r.get("title", ""))
     st["topic_i"] = (i0 + n) % len(TOPICS); st["titles"] = st["titles"][-60:]
@@ -199,6 +201,27 @@ def upload(rid, when):
     return r
 
 
+def upload_yt(rid, when):
+    """YouTube Shorts on KeTumi.chat (@ketumichat). Token JSON in env KT_YT_TOKEN (aiubd OAuth app, production)."""
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    from googleapiclient.http import MediaFileUpload
+    spec = json.loads((WORK / rid / "spec.json").read_text(encoding="utf-8"))
+    y = build("youtube", "v3", credentials=Credentials.from_authorized_user_info(json.loads(os.environ["KT_YT_TOKEN"])), cache_discovery=False)
+    title = spec.get("yt_title") or spec["scenes"][0].get("show") or "কে তুমি?"
+    if "#shorts" not in title.lower(): title = (title[:85] + " #shorts")
+    tags = ["কে তুমি", "ketumi", "ketumi chat", "anonymous chat", "stranger chat", "bangla shorts"] + spec.get("yt_tags", [])
+    desc = (f"{spec.get('caption', '').strip()}\n\n🔗 ফ্রি, নাম ছাড়া আড্ডা: https://ketumi.chat\n\n"
+            "কে তুমি? — অচেনা মানুষ, চেনা আড্ডা। নাম ছাড়া চ্যাট, গ্রুপ আড্ডা, নিজের সিক্রেট লিংকে নাম ছাড়া মেসেজ, গেম।\n\n"
+            + " ".join(t if t.startswith("#") else "#" + t.replace(" ", "") for t in ["#কে_তুমি", "#ketumi", "#shorts"] + spec.get("tags", [])))
+    status = {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
+    if when and when > time.time() + 900:
+        status = {"privacyStatus": "private", "publishAt": dt.datetime.fromtimestamp(when, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "selfDeclaredMadeForKids": False}
+    body = {"snippet": {"title": title[:100], "description": desc[:4900], "tags": tags[:15], "categoryId": "24", "defaultLanguage": "bn", "defaultAudioLanguage": "bn"}, "status": status}
+    r = y.videos().insert(part="snippet,status", body=body, media_body=MediaFileUpload(str(WORK / rid / "reel.mp4"), mimetype="video/mp4", resumable=True)).execute()
+    print("youtube", rid, r.get("id"), status.get("publishAt", "now"))
+
+
 def slots(n):
     """today's BD slots still >40 min ahead (fills tomorrow if needed) — matches the ad windows"""
     bd = dt.timezone(dt.timedelta(hours=6)); now = dt.datetime.now(bd)
@@ -219,9 +242,13 @@ def run(n):
         try: voice(rid); render(rid); ok.append(rid)
         except Exception as e: print("FAIL", rid, e)
     if os.environ.get("KT_NO_UPLOAD"): return
-    for rid, t in zip(ok, slots(len(ok))):
+    yt_max = int(os.environ.get("KT_YT_MAX", "5"))
+    for k, (rid, t) in enumerate(zip(ok, slots(len(ok)))):
         try: upload(rid, t)
         except Exception as e: print("UPLOAD FAIL", rid, e)
+        if os.environ.get("KT_YT_TOKEN") and k < yt_max:
+            try: upload_yt(rid, t + 1800)
+            except Exception as e: print("YT FAIL", rid, e)
 
 
 if __name__ == "__main__":
@@ -231,3 +258,4 @@ if __name__ == "__main__":
     elif cmd == "render": [render(a) for a in args]
     elif cmd == "upload": upload(args[0], float(args[1]) if len(args) > 1 else 0)
     elif cmd == "run": run(int(args[0]))
+    elif cmd == "yt": upload_yt(args[0], float(args[1]) if len(args) > 1 else 0)

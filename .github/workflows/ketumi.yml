@@ -22,12 +22,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
-      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q requests msgpack numpy
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q requests msgpack numpy google-api-python-client google-auth
       - name: make + schedule reels
         env:
           GEMINI_KEY: ${{ secrets.KT_GEMINI_KEY }}
           FISH_API_KEY: ${{ secrets.KT_FISH_KEY }}
           PAGE_TOKEN: ${{ secrets.KT_PAGE_TOKEN }}
+          KT_YT_TOKEN: ${{ secrets.KT_YT_TOKEN }}
+          KT_YT_MAX: "5"
           KT_ROOT: ${{ github.workspace }}
           KT_NO_UPLOAD: ${{ inputs.upload == 'no' && '1' || '' }}
         run: python3 ketumi/daily.py run ${{ inputs.n || '6' }}
