@@ -26,7 +26,7 @@ HOURS = {"reel": [10.75, 12.75, 15.25, 17.25, 19.25, 20.75, 22.25], "image": [9.
 SHOTS = ["home", "games", "box", "wall", "how", "me", "lost"]
 
 TAGS_EN = "#ketumi #strangerchat #anonymouschat #talktostrangers #chatwithstrangers #bangladesh #dhaka #genz #relatable #memes #latenightthoughts #singlelife #crush #textingstories #viral #explorepage #reelsbd #bdmemes"
-TAGS_BN = "#কেতুমি #ketumi #বাংলামিম #আড্ডা #ক্রাশ #সিঙ্গেল #রাতজাগা #bangladesh #dhaka #bdmemes #banglamemes #strangerchat #anonymouschat #viral #explorepage"
+TAGS_BN = "#কে_তুমি #ketumi #বাংলামিম #আড্ডা #ক্রাশ #সিঙ্গেল #রাতজাগা #bangladesh #dhaka #bdmemes #banglamemes #strangerchat #anonymouschat #viral #explorepage"
 
 PROMPT = """You are the social media lead of "KeTumi" (ketumi.chat, Bangla brand name "কে তুমি?") — a free anonymous
 stranger-chat website for young Bangladeshis (18-25): no name, no sign-up, no app. Features:
@@ -34,6 +34,12 @@ stranger-chat website for young Bangladeshis (18-25): no name, no sign-up, no ap
 3) mini games with strangers (ludo-style, truth or dare, quizzes)  4) secret link: share your link, friends/crush send you
 anonymous messages (secret inbox)  5) anonymous wall/confessions  6) "কে আমি?" personality fun  7) নিখোঁজ (missing-person
 style funny posters).
+Today's trending searches in Bangladesh (Google Trends): {trends}
+Tie 1-2 posts to a SAFE trend (cricket, a new phone, a song, a festival, weather, exams, a movie) in a fun way linked to
+chatting/crush/adda — skip politics, deaths, crime, disasters, religion and real people's private lives.
+Use formats that are trending on Instagram right now: "POV:", "Nobody: / Me:", "Tell me ___ without telling me",
+"Red flag 🚩 / Green flag 💚", "Me vs ___", "Things that just hit different", "Rate this ___ 1-10", "Is it just me or…",
+"That one friend who…", "Expectation vs reality". Every caption must invite comments (question, A/B, tag a friend).
 Write {n} Instagram posts (single images 4:5). Instagram-native, witty, relatable Gen-Z humour, NOT cringe, NOT salesy.
 Mix layouts: quote, chat, meme, missing, thisor, feature (each at most twice). {bn} of them in Bangla (Dhaka colloquial,
 Bangla script), the rest in English. Brand name in English text = "KeTumi"/"ketumi.chat"; in Bangla text = "কে তুমি".
@@ -44,8 +50,10 @@ Return JSON list; each item:
 "lines": ["..."] (missing: 3-4 funny details; feature: 3 short benefits), "shot": one of {shots} (feature only),
 "who": "m"|"f", "caption": "IG caption: hook line, 1-3 short lines, a question or CTA to comment/share/tag a friend,
 end with 'ketumi.chat 🔗 link in bio'", "tags": ["8 extra niche hashtags without #"]}}
-Rules: title max 70 chars; wrap 1-2 key words of the title in *stars* for highlight (not in missing). Keep text short —
-it must fit on a poster."""
+HARD length limits (text must fit the poster): title ≤ 60 chars (missing: ≤ 20 chars, it is the missing "name");
+meme: 2-3 rows, each k ≤ 16 chars and v ≤ 38 chars; chat bubbles ≤ 42 chars; missing lines ≤ 28 chars each, max 4;
+thisor a/b ≤ 34 chars; feature lines ≤ 30 chars. Wrap 1-2 key words of the title in *stars* (not in missing).
+Chat partners are strangers or flirting — never call each other ভাই/বোন/bro/sis/dost."""
 
 
 def gemini(prompt):
@@ -62,6 +70,34 @@ def gemini(prompt):
                 print("gemini err", model, e)
             time.sleep(6 * (t + 1))
     raise RuntimeError("gemini failed")
+
+
+def qa(jpg):
+    """Gemini Vision layout check (owner 20 Dec: check layouts carefully). True = clean."""
+    import base64
+    q = ("You are a strict graphic-design QA. Look at this Instagram poster. Answer JSON {\"ok\": true|false, \"why\": \"...\"}. "
+         "ok=false if ANY text overlaps other text, a stamp/sticker/character covers text, text is cut off or runs outside its box, "
+         "text is too small to read on a phone, or there are broken/garbled letters. Small decorative overlaps that cover no text are fine.")
+    body = {"contents": [{"parts": [{"text": q}, {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(jpg.read_bytes()).decode()}}]}],
+            "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}
+    for model in ("gemini-3.5-flash", "gemini-3.5-flash-lite"):
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={os.environ['GEMINI_KEY']}", json=body, timeout=120)
+            if r.status_code == 200:
+                v = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                print("qa", jpg.name, v); return bool(v.get("ok"))
+        except Exception as e: print("qa err", e)
+    return True   # QA unavailable → do not block
+
+
+def trends():
+    """today's Google Trends (Bangladesh) — free RSS, used as optional hooks"""
+    try:
+        import re as _re
+        x = requests.get("https://trends.google.com/trending/rss?geo=BD", timeout=20).content.decode("utf-8", "ignore")
+        return [t for t in _re.findall(r"<title>(.*?)</title>", x)[1:21]]
+    except Exception as e:
+        print("trends err", e); return []
 
 
 def load(p, d):
@@ -118,20 +154,30 @@ def posters(n):
     if buffer_days("image") > 2 and not os.environ.get("KT_FORCE"):
         print("ig posters buffer full"); return
     rec = load(RECENT, {"titles": []})
-    items = gemini(PROMPT.format(n=n, bn=max(1, round(n * 0.3)), recent=json.dumps(rec["titles"][-40:], ensure_ascii=False), shots=SHOTS))
+    want, n = n, n + 3   # make spares: posters failing the layout QA are dropped
+    items = gemini(PROMPT.format(trends=json.dumps(trends(), ensure_ascii=False), n=n, bn=max(1, round(n * 0.3)), recent=json.dumps(rec["titles"][-40:], ensure_ascii=False), shots=SHOTS))
     stamp = dt.datetime.now(BD).strftime("%m%d%H")
     WORK.mkdir(parents=True, exist_ok=True)
+    ok_n = 0
     for k, p in enumerate(items[:n]):
+        if ok_n >= want: break
         try:
             p.setdefault("theme", random.randint(0, 4)); p["theme"] = int(p["theme"]) % 5
+            cut = lambda t, n: t if len(t) <= n else t[:n - 1].rsplit(" ", 1)[0] + "…"
+            p["title"] = cut(p.get("title", ""), 20 if p.get("kind") == "missing" else 64)
+            p["lines"] = [cut(x, 32) for x in p.get("lines", [])][:4]
+            p["rows"] = [{"k": cut(r.get("k", ""), 18), "v": cut(r.get("v", ""), 42)} for r in p.get("rows", [])][:3]
+            p["msgs"] = [dict(m, t=cut(m.get("t", ""), 48)) for m in p.get("msgs", [])][:6]
             if p.get("shot") not in SHOTS: p["shot"] = random.choice(SHOTS)
             rid = f"p{stamp}-{k}"
             props = WORK / f"{rid}.json"; props.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
             png, jpg = WORK / f"{rid}.png", WORK / f"{rid}.jpg"
             subprocess.run(["npx", "remotion", "still", "src/ketumi/cloud.ts", "KTPoster", str(png), f"--props={props}", "--log=error"], check=True, cwd=ROOT)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(png), "-q:v", "2", str(jpg)], check=True)
+            if not qa(jpg): print("QA REJECT", rid); continue
+            ok_n += 1
             base = TAGS_BN if p.get("lang") == "bn" else TAGS_EN
-            tags = " ".join(dict.fromkeys(base.split() + ["#" + t.lstrip("#").replace(" ", "") for t in p.get("tags", [])][:28]))
+            tags = " ".join(list(dict.fromkeys(base.split()[:12] + ["#" + t.lstrip("#").replace(" ", "") for t in p.get("tags", [])]))[:20])
             cap = f"{p.get('caption', '').strip()}\n.\n.\n{tags}"
             queue_add("image", asset(jpg, f"{rid}.jpg"), cap, rid)
             rec["titles"].append(p.get("title", ""))

@@ -7,8 +7,8 @@ import { C } from "./KeTumiReel";
 import { Char } from "./KTDaily";
 
 if (typeof document !== "undefined") {
-  for (const [fam, file] of [["PopX", "Poppins-ExtraBold.ttf"], ["PopS", "Poppins-SemiBold.ttf"], ["Anton", "Anton-Regular.ttf"]]) {
-    const ff = new FontFace(fam, `url(${staticFile("fonts/" + file)})`);
+  for (const [fam, file, wt] of [["PopX", "Poppins-ExtraBold.ttf", "800"], ["PopS", "Poppins-SemiBold.ttf", "600"], ["Anton", "Anton-Regular.ttf", "400"]]) {
+    const ff = new FontFace(fam, `url(${staticFile("fonts/" + file)})`, { weight: wt });
     ff.load().then(() => document.fonts.add(ff)).catch(() => {});
   }
 }
@@ -54,7 +54,7 @@ const Grain: React.FC = () => (
 );
 
 const Frame: React.FC<{ th: typeof THEMES[0]; children: React.ReactNode }> = ({ th, children }) => (
-  <AbsoluteFill style={{ background: `radial-gradient(1100px 900px at 85% 0%, ${th.bg2} 0%, ${th.bg} 62%)`, color: th.fg, fontFamily: X }}>
+  <AbsoluteFill style={{ background: `radial-gradient(1100px 900px at 85% 0%, ${th.bg2} 0%, ${th.bg} 62%)`, color: th.fg, fontFamily: X, fontWeight: 800 }}>
     {/* soft dots */}
     {Array.from({ length: 22 }, (_, i) => (
       <div key={i} style={{ position: "absolute", left: (i * 211) % 1080, top: (i * 337) % 1350, width: 6 + (i % 3) * 4, height: 6 + (i % 3) * 4, borderRadius: 99, background: th.fg, opacity: 0.08 }} />
@@ -97,9 +97,9 @@ const Chat: React.FC<{ p: KTPosterProps; th: typeof THEMES[0] }> = ({ p, th }) =
         <div style={{ fontSize: 38 }}>{w.stranger}</div>
         <div style={{ marginLeft: "auto", fontFamily: S, fontSize: 28, color: "#13a37a" }}>{w.online}</div>
       </div>
-      <div style={{ padding: "30px 34px", display: "flex", flexDirection: "column", gap: 22 }}>
-        {(p.msgs || []).slice(0, 6).map((m, i) => (
-          <div key={i} style={{ alignSelf: m.me ? "flex-end" : "flex-start", maxWidth: "80%", background: m.me ? "#3a2fd0" : "#eeeaf9", color: m.me ? "#fff" : C.ink, fontFamily: S, fontSize: 38, lineHeight: 1.3, padding: "18px 28px", borderRadius: 34, borderBottomRightRadius: m.me ? 8 : 34, borderBottomLeftRadius: m.me ? 34 : 8 }}>{m.t}</div>
+      <div style={{ padding: "28px 34px", display: "flex", flexDirection: "column", gap: 18 }}>
+        {(p.msgs || []).slice(0, 5).map((m, i, a) => (
+          <div key={i} style={{ alignSelf: m.me ? "flex-end" : "flex-start", maxWidth: "80%", background: m.me ? "#3a2fd0" : "#eeeaf9", color: m.me ? "#fff" : C.ink, fontFamily: S, fontWeight: 600, fontSize: a.reduce((n, x) => n + x.t.length, 0) > 150 ? 33 : 38, lineHeight: 1.3, padding: "16px 28px", borderRadius: 34, borderBottomRightRadius: m.me ? 8 : 34, borderBottomLeftRadius: m.me ? 34 : 8 }}>{m.t}</div>
         ))}
       </div>
     </div>
@@ -109,14 +109,14 @@ const Chat: React.FC<{ p: KTPosterProps; th: typeof THEMES[0] }> = ({ p, th }) =
 const Meme: React.FC<{ p: KTPosterProps; th: typeof THEMES[0] }> = ({ p, th }) => (
   <>
     {p.title && <div style={{ position: "absolute", left: 72, right: 72, top: 150, fontSize: 60, lineHeight: 1.1, letterSpacing: -1 }}><Hi t={p.title} hi={th.hi} /></div>}
-    <div style={{ position: "absolute", left: 72, right: 72, top: p.title ? 330 : 190, display: "flex", flexDirection: "column", gap: 34 }}>
-      {(p.rows || []).slice(0, 4).map((r, i) => (
-        <div key={i} style={{ fontSize: 66, lineHeight: 1.18 }}>
-          <span style={{ color: th.hi }}>{r.k}</span> <br /><span style={{ fontFamily: S, fontSize: 56 }}>{r.v}</span>
+    <div style={{ position: "absolute", left: 72, right: 72, top: p.title ? 330 : 190, display: "flex", flexDirection: "column", gap: 30 }}>
+      {(p.rows || []).slice(0, 3).map((r, i, a) => (
+        <div key={i} style={{ fontSize: a.reduce((n, x) => n + x.k.length + x.v.length, 0) > 110 ? 50 : 62, lineHeight: 1.18, paddingRight: i === a.length - 1 ? 300 : 0 }}>
+          <span style={{ color: th.hi }}>{r.k}</span> <br /><span style={{ fontFamily: S, fontSize: "0.86em" }}>{r.v}</span>
         </div>
       ))}
     </div>
-    <div style={{ position: "absolute", right: 30, bottom: 150 }}><Char who={p.who || "m"} size={380} t={40} /></div>
+    <div style={{ position: "absolute", right: 30, bottom: 150 }}><Char who={p.who || "m"} size={330} t={40} /></div>
   </>
 );
 
@@ -125,16 +125,16 @@ const Missing: React.FC<{ p: KTPosterProps; th: typeof THEMES[0] }> = ({ p }) =>
     <div style={{ position: "absolute", left: "50%", top: -26, marginLeft: -70, width: 140, height: 46, background: "rgba(255,216,74,.9)", transform: "rotate(-4deg)" }} />
     <div style={{ fontFamily: A, fontSize: 170, color: C.red, textAlign: "center", lineHeight: 1, letterSpacing: 4 }}>{w.missing}</div>
     <div style={{ display: "flex", gap: 34, marginTop: 30 }}>
-      <div style={{ width: 330, height: 390, border: `6px solid ${C.ink}`, background: (p.who || "f") === "m" ? "#bfe9ff" : "#ffd6e6", overflow: "hidden", display: "flex", justifyContent: "center", flexShrink: 0 }}>
-        <div style={{ marginTop: 14 }}><Char who={p.who || "f"} size={320} t={30} /></div>
+      <div style={{ width: 290, height: 360, border: `6px solid ${C.ink}`, background: (p.who || "f") === "m" ? "#bfe9ff" : "#ffd6e6", overflow: "hidden", display: "flex", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ marginTop: 14 }}><Char who={p.who || "f"} size={290} t={30} /></div>
       </div>
-      <div style={{ fontFamily: S, fontSize: 36, lineHeight: 1.35 }}>
-        <div style={{ fontFamily: X, fontSize: 48, marginBottom: 8 }}>{p.title || w.soul}</div>
-        {(p.lines || []).slice(0, 5).map((l, i) => <div key={i}>• {l}</div>)}
+      <div style={{ fontFamily: S, fontWeight: 600, fontSize: (p.lines || []).join("").length > 110 ? 33 : 38, lineHeight: 1.32, overflow: "hidden", maxHeight: 400 }}>
+        <div style={{ fontFamily: X, fontSize: (p.title || "").length > 18 ? 40 : 48, marginBottom: 8, lineHeight: 1.15 }}>{p.title || w.soul}</div>
+        {(p.lines || []).slice(0, 4).map((l, i) => <div key={i}>• {l}</div>)}
       </div>
     </div>
-    <div style={{ marginTop: 34, borderTop: `5px dashed ${C.ink}`, paddingTop: 22, textAlign: "center", fontSize: 46 }}>{p.sub || w.found}</div>
-    <div style={{ position: "absolute", right: 40, top: 230, transform: "rotate(14deg)", border: `8px solid ${C.red}`, color: C.red, fontFamily: A, fontSize: 72, padding: "0 26px", borderRadius: 14, letterSpacing: 3 }}>{w.urgent}</div>
+    <div style={{ position: "absolute", left: 50, right: 50, bottom: 40, borderTop: `5px dashed ${C.ink}`, paddingTop: 22, textAlign: "center", fontSize: 46 }}>{p.sub || w.found}</div>
+    <div style={{ position: "absolute", right: 60, bottom: 170, transform: "rotate(-10deg)", background: "rgba(251,243,223,.85)", border: `8px solid ${C.red}`, color: C.red, fontFamily: A, fontSize: 72, padding: "0 26px", borderRadius: 14, letterSpacing: 3 }}>{w.urgent}</div>
   </div>
 );
 
@@ -144,7 +144,7 @@ const ThisOr: React.FC<{ p: KTPosterProps; th: typeof THEMES[0] }> = ({ p, th })
     {[p.a, p.b].map((t, i) => (
       <div key={i} style={{ position: "absolute", left: i ? 560 : 80, top: 400, width: 440, height: 560, background: i ? C.mint : C.yel, color: C.ink, border: `7px solid ${C.ink}`, borderRadius: 44, boxShadow: `14px 14px 0 ${C.ink}`, transform: `rotate(${i ? 2.5 : -2.5}deg)`, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 34, fontSize: (t || "").length > 40 ? 48 : 60, lineHeight: 1.15 }}>{t}</div>
     ))}
-    <div style={{ position: "absolute", left: 470, top: 610, width: 140, height: 140, borderRadius: 99, background: C.ink, color: "#fff", border: "6px solid #fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: A, fontSize: 60 }}>{w.or}</div>
+    <div style={{ position: "absolute", left: 470, top: 610, width: 140, height: 140, borderRadius: 99, background: C.ink, color: "#fff", border: "6px solid #fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: A, fontSize: w.or.length > 2 ? 44 : 60 }}>{w.or}</div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1020, textAlign: "center", fontFamily: S, fontSize: 36, opacity: 0.85 }}>{p.sub || w.vote}</div>
   </>
 );
