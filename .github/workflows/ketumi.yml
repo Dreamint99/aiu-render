@@ -6,7 +6,7 @@ on:
     - cron: "30 16 * * *"
   workflow_dispatch:
     inputs:
-      n: { description: "reels", default: "6" }
+      n: { description: "reels", default: "9" }
       upload: { description: "schedule on the page (yes/no)", default: "yes" }
       force: { description: "ignore the 3-day buffer check (yes/no)", default: "no" }
       posters: { description: "instagram posters", default: "5" }

@@ -73,7 +73,7 @@ POV, "Nobody: / Me:", রেড ফ্ল্যাগ-গ্রিন ফ্ল�
 - "say"-তে ব্র্যান্ডের নাম সবসময় বাংলা অক্ষরে: "কে তুমি" বা "কে তুমি ডট চ্যাট" — কখনো "ketumi" বা ইংরেজি অক্ষর না।
 - m আর f পালা করে কথা বলবে, মাঝে মাঝে মজার টুইস্ট। ওরা অচেনা ছেলে-মেয়ে বা ক্রাশ: একে অপরকে কখনো "ভাই", "বোন", "দোস্ত" বলবে না; রোমান্টিক-ফ্লার্টি টোন।
 - hook ছাড়াও অন্তত একটা chat বা feature বা notice scene রাখো, সব scene একই type না।
-- "caption": ২ লাইনের ক্যাপশন, আকর্ষণীয়, ইমোজি ১–২টা, ভেতরে ইংরেজিতে "two strangers" কথাটা থাকবে (টিকটকে ট্রেন্ডিং), শেষে একটা কমেন্ট-প্রশ্ন আর "👉 ketumi.chat"।
+- "caption": ২ লাইনের ক্যাপশন, আকর্ষণীয়, ইমোজি ১–২টা, শুধু অচেনা-মানুষ/স্ট্রেঞ্জার টপিকের রিলে ইংরেজিতে "two strangers" কথাটা দাও (সব রিলে না), শেষে একটা কমেন্ট-প্রশ্ন আর "👉 ketumi.chat"।
 - প্রথম দেড় সেকেন্ডেই স্ক্রল থামানো লাইন; শেষ লাইন এমন যাতে মানুষ কমেন্ট বা বন্ধুকে ট্যাগ করে।
 - "tags": ৮টা হ্যাশট্যাগ (# সহ): ২টা বড় (#reels #viral ধরনের), ৪টা নিশ (প্রেম/ক্রাশ/আড্ডা/বাংলা মিম), ২টা আজকের ট্রেন্ড থেকে যদি রিলের সাথে মেলে।
 - "title": ছোট ইংরেজি স্লাগ (a-z, -)।
@@ -85,7 +85,7 @@ POV, "Nobody: / Me:", রেড ফ্ল্যাগ-গ্রিন ফ্ল�
 
 
 # owner 20 Dec: some reels fully in ENGLISH (international / posh audience), and the trending keywords
-# "two strangers" / "two strangers pd" in every caption — English, they trend on TikTok/IG
+# "two strangers" / "two strangers pd" — owner: only on SOME reels (stranger topics + ~30% random), not all — English, they trend on TikTok/IG
 ALWAYS_TAGS = ["#twostrangers", "#twostrangerspd"]
 PROMPT_EN = """You are a top viral TikTok/Reels script writer. Brand: "KeTumi" (ketumi.chat) — free website to chat with strangers anonymously, no app, no name.
 Features: random stranger chat, group chat (code), spicy chat (18+), anonymous inbox link (friends send secret messages), anonymous wall, games (ludo, tic-tac-toe bets, match/mismatch quiz), "how well do you know me" quiz.
@@ -104,8 +104,8 @@ Rules per reel:
 - first scene type "hook"; "show" = 2–5 word big text.
 - middle types: "chat" (show = short chat bubble), "feature" (show = 2–4 word feature name, shot = one of {shots}), or "hook".
 - last scene type "cta": like "Go find your stranger, ketumi dot chat" — vary it.
-- "caption": 1–2 catchy lines in English with 1–2 emoji, must contain the words "two strangers", end with "👉 ketumi.chat".
-- "tags": 8 hashtags: #twostrangers #twostrangerspd #fyp + niche (#strangerchat #anonymouschat #crush #pov #relatable) + 1 trend if it fits.
+- "caption": 1–2 catchy lines in English with 1–2 emoji, use the words "two strangers" only if the reel is about strangers meeting (not in every reel), end with "👉 ketumi.chat".
+- "tags": 8 hashtags: #fyp + niche (#strangerchat #anonymouschat #crush #pov #relatable) + 1 trend if it fits.
 - "title": short english slug (a-z, -). "yt_title": 40–70 chars, curiosity, ends with #shorts. "yt_tags": 10 search keywords.
 Don't repeat these earlier reels: {recent}
 
@@ -190,7 +190,7 @@ def gen(n, off=0, lang="bn"):
         if sc[-1]["type"] != "cta": sc.append({"type": "cta", "spk": "f", "say": "Find your stranger, ketumi dot chat" if lang == "en" else "এখনই চলে আসো, কে তুমি ডট চ্যাট"})
         rid = f"{stamp}-{off + k:02d}{'e' if lang == 'en' else ''}-" + re.sub(r"[^a-z0-9-]", "", str(r.get("title", "reel")).lower())[:24]
         d = WORK / rid; d.mkdir(parents=True, exist_ok=True)
-        spec = {"id": rid, "caption": r.get("caption", ""), "tags": list(dict.fromkeys(ALWAYS_TAGS + ["#" + str(t).lstrip("#") for t in r.get("tags", [])]))[:9], "lang": lang, "yt_title": str(r.get("yt_title") or "")[:95], "yt_tags": [str(t)[:40] for t in (r.get("yt_tags") or [])][:12], "scenes": sc, "theme": random.randrange(4)}
+        spec = {"id": rid, "caption": r.get("caption", ""), "tags": list(dict.fromkeys((ALWAYS_TAGS if ("stranger" in (topics[k] + str(r.get("caption", ""))).lower() or random.random() < 0.3) else []) + ["#" + str(t).lstrip("#") for t in r.get("tags", [])]))[:9], "lang": lang, "yt_title": str(r.get("yt_title") or "")[:95], "yt_tags": [str(t)[:40] for t in (r.get("yt_tags") or [])][:12], "scenes": sc, "theme": random.randrange(4)}
         (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
         ids.append(rid); st["titles"].append(r.get("title", ""))
     st["topic_en" if lang == "en" else "topic_i"] = (i0 + n) % len(T); st["titles"] = st["titles"][-60:]
