@@ -222,10 +222,13 @@ def publish():
 
 
 def tidy():
-    """nightly: drop published / dead items older than 3 days from the queue"""
-    done = load(DONE, {}); cut = time.time() - 86400 * 3
-    q = [i for i in load(Q, []) if not (i["t"] < cut and (done.get(i["id"] + i["kind"], {}).get("media") or done.get(i["id"] + i["kind"], {}).get("fails", 0) >= 3))]
-    save(Q, q)
+    """nightly (Actions): drop queue items older than 3 days and delete their media asset. The publisher runs on the
+    orbit VPS (/srv/ketumi-social/ig_publish.py) and keeps its own done-state, so it never writes to git."""
+    cut = time.time() - 86400 * 3; keep = []
+    for i in load(Q, []):
+        if i["t"] < cut: gh("release", "delete-asset", REL, i["url"].rsplit("/", 1)[1], "-y", check=False)
+        else: keep.append(i)
+    save(Q, keep)
 
 
 if __name__ == "__main__":
