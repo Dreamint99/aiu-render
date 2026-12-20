@@ -199,6 +199,7 @@ def upload(rid, when):
     desc = f"{spec.get('caption', '').strip()}\n\n{tags}"
     f = WORK / rid / "reel.mp4"
     r = requests.post(f"{G}/{PAGE_ID}/video_reels", data={"upload_phase": "start", "access_token": tok}, timeout=60).json()
+    if "video_id" not in r: raise RuntimeError(f"fb start {str(r)[:300]}")
     vid = r["video_id"]
     up = requests.post(f"https://rupload.facebook.com/video-upload/v23.0/{vid}", data=f.read_bytes(), timeout=600,
                        headers={"Authorization": "OAuth " + tok, "offset": "0", "file_size": str(f.stat().st_size)}).json()
@@ -264,28 +265,79 @@ def buffer_days(st, plat):
     return (max(st[plat] or [0]) - time.time()) / 86400
 
 
+POOL = ROOT / "ketumi" / "pending"   # rendered reels waiting for a free FB / YT day (spec json in git, mp4 as release asset)
+REL = "ketumi-pending"
+FB_DAY, YT_DAY = len(PLAN["fb"]), len(PLAN["yt"])
+FB_RUN, YT_RUN = int(os.environ.get("KT_FB_RUN", "12")), int(os.environ.get("KT_YT_RUN", "5"))   # API limits seen 20 Dec: FB ~20 reels/24h, YT 10 uploads/24h
+
+
+def gh(*a, check=True):
+    return subprocess.run(["gh", *a], capture_output=True, text=True, check=check)
+
+
+def pool_add(rid):
+    spec = json.loads((WORK / rid / "spec.json").read_text(encoding="utf-8"))
+    spec.update(fb=False, yt=False, made=time.time())
+    named = WORK / rid / f"{rid}.mp4"; named.write_bytes((WORK / rid / "reel.mp4").read_bytes())
+    gh("release", "upload", REL, str(named), "--clobber"); named.unlink()
+    POOL.mkdir(parents=True, exist_ok=True); (POOL / f"{rid}.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+
+
+def pool_drop(rid):
+    (POOL / f"{rid}.json").unlink(missing_ok=True); gh("release", "delete-asset", REL, f"{rid}.mp4", "-y", check=False)
+
+
+def pool_fetch(rid):
+    d = WORK / rid; d.mkdir(parents=True, exist_ok=True)
+    spec = json.loads((POOL / f"{rid}.json").read_text(encoding="utf-8"))
+    (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+    if not (d / "reel.mp4").exists():
+        gh("release", "download", REL, "-p", f"{rid}.mp4", "-D", str(d), "--clobber"); (d / f"{rid}.mp4").rename(d / "reel.mp4")
+    return spec
+
+
 def run(n):
     st = sched()
-    if not os.environ.get("KT_FORCE") and buffer_days(st, "fb") > 3:
-        print("buffer full, fb queued until", dt.datetime.fromtimestamp(max(st["fb"]), BD)); return
-    ids = []
-    for off in range(0, n, 6):
-        try: ids += gen(min(6, n - off), off)
-        except Exception as e: print("GEN FAIL", e)
-    for rid in ids:
-        try: voice(rid); render(rid)
-        except Exception as e: print("FAIL", rid, e); continue
-        if os.environ.get("KT_NO_UPLOAD"): continue
-        try:
-            t = next_slot(st, "fb"); upload(rid, t); st["fb"].append(t)
-        except Exception as e: print("UPLOAD FAIL", rid, e)
-        if os.environ.get("KT_YT_TOKEN") and buffer_days(st, "yt") < 10:
-            try:
-                t = next_slot(st, "yt"); upload_yt(rid, t); st["yt"].append(t)
-            except Exception as e: print("YT FAIL", rid, e)
+    if gh("release", "view", REL, check=False).returncode:
+        gh("release", "create", REL, "--title", "KeTumi reels waiting for a slot", "--notes", "ketumi/daily.py pool", check=False)
+    pool = sorted(p.stem for p in POOL.glob("*.json")) if POOL.exists() else []
+    for rid in list(pool):   # YouTube takes fewer per day than FB; give up on reels waiting > 10 days
+        if time.time() - json.loads((POOL / f"{rid}.json").read_text(encoding="utf-8")).get("made", time.time()) > 86400 * 10:
+            pool_drop(rid); pool.remove(rid)
+    fb_wait = sum(not json.loads((POOL / f"{r}.json").read_text(encoding="utf-8"))["fb"] for r in pool)
+    if os.environ.get("KT_FORCE") or fb_wait < int(os.environ.get("KT_POOL_MIN", "10")):
+        ids = []
+        for off in range(0, n, 6):
+            try: ids += gen(min(6, n - off), off)
+            except Exception as e: print("GEN FAIL", e)
+        for rid in ids:
+            try: voice(rid); render(rid); pool_add(rid); pool.append(rid)
+            except Exception as e: print("FAIL", rid, e)
+    if os.environ.get("KT_NO_UPLOAD"): return
+    fb_n = yt_n = 0
+    for rid in sorted(pool):
+        spec = json.loads((POOL / f"{rid}.json").read_text(encoding="utf-8"))
+        want_fb = not spec["fb"] and fb_n < FB_RUN and buffer_days(st, "fb") < 4
+        want_yt = not spec["yt"] and bool(os.environ.get("KT_YT_TOKEN")) and yt_n < YT_RUN and buffer_days(st, "yt") < 4
+        if not (want_fb or want_yt): continue
+        try: pool_fetch(rid)
+        except Exception as e: print("FETCH FAIL", rid, e); continue
+        if want_fb:
+            try: t = next_slot(st, "fb"); upload(rid, t); st["fb"].append(t); spec["fb"] = True; fb_n += 1
+            except Exception as e: print("UPLOAD FAIL", rid, e); fb_n = FB_RUN
+        if want_yt:
+            try: t = next_slot(st, "yt"); upload_yt(rid, t); st["yt"].append(t); spec["yt"] = True; yt_n += 1
+            except Exception as e: print("YT FAIL", rid, str(e)[:200]); yt_n = YT_RUN
+        if spec["fb"] and spec["yt"]:
+            pool_drop(rid)
+        else:
+            (POOL / f"{rid}.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
         cut = time.time() - 86400 * 3
         st = {k: sorted(x for x in v if x > cut) for k, v in st.items()}
-        SCHED.parent.mkdir(parents=True, exist_ok=True); SCHED.write_text(json.dumps(st), encoding="utf-8")
+        SCHED.write_text(json.dumps(st), encoding="utf-8")
+    left = sorted(p.stem for p in POOL.glob("*.json")) if POOL.exists() else []
+    print("pool", len(left), "| fb waiting", sum(not json.loads((POOL / f"{r}.json").read_text(encoding="utf-8"))["fb"] for r in left),
+          "| yt waiting", sum(not json.loads((POOL / f"{r}.json").read_text(encoding="utf-8"))["yt"] for r in left))
     for k in st: print("queued", k, len([x for x in st[k] if x > time.time()]), "until", dt.datetime.fromtimestamp(max(st[k] or [time.time()]), BD).strftime("%d %b %H:%M"))
 
 

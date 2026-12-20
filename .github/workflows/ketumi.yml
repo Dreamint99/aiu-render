@@ -32,6 +32,7 @@ jobs:
           KT_YT_TOKEN: ${{ secrets.KT_YT_TOKEN }}
           KT_FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
           KT_ROOT: ${{ github.workspace }}
+          GH_TOKEN: ${{ github.token }}
           KT_NO_UPLOAD: ${{ inputs.upload == 'no' && '1' || '' }}
         run: python3 ketumi/daily.py run ${{ inputs.n || '6' }}
       - uses: actions/upload-artifact@v4
@@ -42,5 +43,5 @@ jobs:
         run: |
           git config user.name "ketumi-reels"
           git config user.email "actions@users.noreply.github.com"
-          git add ketumi/recent.json ketumi/schedule.json 2>/dev/null || true
+          git add -A ketumi/recent.json ketumi/schedule.json ketumi/pending 2>/dev/null || true
           git diff --cached --quiet || (git commit -qm "ketumi: reels $(date -u +%F)" && git pull -q --rebase && git push -q)
