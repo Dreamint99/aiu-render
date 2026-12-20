@@ -216,7 +216,7 @@ const BoardShot: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) =
 const ClueHud: React.FC<{ c: any; f: number }> = ({ c, f }) => {
   const at = c.at == null ? -999 : c.at * FPS, p = ramp(f, at, at + 10, eo), cur = p >= 0.5 ? c.n : c.n - 1;
   const flash = c.at == null ? 0 : Math.max(0, 1 - Math.abs(f - at - 6) / 14);
-  return <div style={{ position: "absolute", right: 80, top: 62, textAlign: "right", opacity: ramp(f, 2, 16) }}>
+  return <div style={{ position: "absolute", right: 60, top: 48, textAlign: "right", opacity: ramp(f, 2, 16), background: "rgba(6,6,6,0.72)", padding: "14px 22px 16px", borderRadius: 6, boxShadow: "0 10px 30px rgba(0,0,0,0.6)", border: "1px solid rgba(232,176,75,0.25)" }}>
     <div style={{ fontFamily: SANS, fontSize: 15, letterSpacing: 6, color: "rgba(243,239,230,0.6)" }}>CLUES</div>
     <div style={{ fontFamily: MONO, fontSize: 40, color: "#f3efe6", marginTop: 4, textShadow: `0 0 ${18 * flash}px rgba(232,176,75,${flash})` }}>{String(Math.max(0, cur)).padStart(2, "0")}<span style={{ color: "rgba(243,239,230,0.4)" }}> / {String(c.of).padStart(2, "0")}</span></div>
     <div style={{ display: "flex", gap: 5, justifyContent: "flex-end", marginTop: 10 }}>
