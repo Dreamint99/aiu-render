@@ -42,7 +42,7 @@ jobs:
           KT_ROOT: ${{ github.workspace }}
           GH_TOKEN: ${{ github.token }}
           KT_NO_UPLOAD: ${{ inputs.upload == 'no' && '1' || '' }}
-        run: python3 ketumi/daily.py run ${{ inputs.n || '6' }}
+        run: python3 ketumi/daily.py run ${{ inputs.n || '9' }}
       - name: instagram posters (4:5 stills, mostly English)
         if: always() && inputs.upload != 'no'
         env:
