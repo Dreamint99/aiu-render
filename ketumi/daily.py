@@ -370,7 +370,7 @@ def run(n):
             pool_drop(rid); pool.remove(rid)
     ids = []
     fb_wait = sum(not json.loads((POOL / f"{r}.json").read_text(encoding="utf-8"))["fb"] for r in pool)
-    if os.environ.get("KT_FORCE") or fb_wait < int(os.environ.get("KT_POOL_MIN", "10")):
+    if True:   # owner 20 Dec: fresh reels EVERY day (IG + TikTok want 8–10/day; FB backlog no longer blocks new ones)
         n_en = min(n, int(os.environ.get("KT_EN") or n // 3))   # owner: some reels fully in English
         for off in range(0, n - n_en, 6):
             try: ids += gen(min(6, n - n_en - off), off)
