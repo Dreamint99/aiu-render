@@ -2,7 +2,7 @@
 // one scene per voice line. Scene types: hook · chat · feature · notice · cta. Props come from ketumi/daily.py
 // (aiu-render) — script by Gemini, voice by Fish Audio, per-frame mouth amplitude `amp`.
 import React from "react";
-import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, CalculateMetadataFunction } from "remotion";
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, CalculateMetadataFunction } from "remotion";
 import { C, HEAD, BODY, T, useSp, Sticker, Phone, clamp } from "./KeTumiReel";
 
 export type KTScene = {
@@ -16,11 +16,11 @@ export type KTScene = {
   shot?: string;        // feature screenshot name (public/ketumi/_shots/<shot>.jpg)
   notice?: { name: string; lines: string[] };
 };
-export type KTProps = { id: string; music: string; musicStart?: number; theme: number; scenes: KTScene[]; lang?: "bn" | "en" };
+export type KTProps = { id: string; music: string; musicStart?: number; theme: number; scenes: KTScene[]; lang?: "bn" | "en"; real?: { m: string[]; f: string[] } };
 // UI strings per language (lang "en" = Instagram cut)
 const STR = {
-  bn: { stranger: "অচেনা কেউ", online: "● অনলাইন", missing: "নিখোঁজ!", name: "নাম", found: "খুঁজে পেলে: ketumi.chat", urgent: "জরুরি", who: "কে তুমি?", free: "ফ্রি · নাম লাগে না · অ্যাপ লাগে না", brand: "কে তুমি? · ketumi.chat", soul: "মনের মানুষ", typing: "লিখছে…", msg: "মেসেজ লেখো…", bait: "কমেন্টে লেখো STRANGER 👇", now: "এইমাত্র" },
-  en: { stranger: "Stranger", online: "● online", missing: "MISSING!", name: "Name", found: "If found: ketumi.chat", urgent: "URGENT", who: "Who are you?", free: "Free · No name · No app", brand: "ketumi.chat", soul: "My soulmate", typing: "typing…", msg: "Message…", bait: "Comment STRANGER 👇", now: "now" },
+  bn: { stranger: "অচেনা কেউ", s1: "অচেনা ১", s2: "অচেনা ২", online: "● অনলাইন", missing: "নিখোঁজ!", name: "নাম", found: "খুঁজে পেলে: ketumi.chat", urgent: "জরুরি", who: "কে তুমি?", free: "ফ্রি · নাম লাগে না · অ্যাপ লাগে না", brand: "কে তুমি? · ketumi.chat", soul: "মনের মানুষ", typing: "লিখছে…", msg: "মেসেজ লেখো…", bait: "কমেন্টে লেখো STRANGER 👇", now: "এইমাত্র" },
+  en: { stranger: "Stranger", s1: "Stranger 1", s2: "Stranger 2", online: "● online", missing: "MISSING!", name: "Name", found: "If found: ketumi.chat", urgent: "URGENT", who: "Who are you?", free: "Free · No name · No app", brand: "ketumi.chat", soul: "My soulmate", typing: "typing…", msg: "Message…", bait: "Comment STRANGER 👇", now: "now" },
 };
 let L = STR.bn;
 
@@ -142,11 +142,11 @@ const Caption: React.FC<{ text: string; dur: number }> = ({ text, dur }) => {
 };
 
 // ---------------- scenes ----------------
-const BigText: React.FC<{ text: string }> = ({ text }) => {
+const BigText: React.FC<{ text: string; y?: number }> = ({ text, y = -330 }) => {
   const f = useCurrentFrame();
   const lines = text.split(/\n|(?<=[,!?।])\s+/).filter(Boolean).slice(0, 3);
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", top: -330 }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", top: y }}>
       {lines.map((l, i) => {
         const s = useSp(2 + i * 8, 10, 170);
         const fs = l.length > 16 ? 104 : l.length > 10 ? 128 : 158;
@@ -289,6 +289,60 @@ const TopBar: React.FC<{ total: number; title: string; hookEnd: number; ctaAt: n
   );
 };
 
+
+// ---------------- REAL people mode (owner 20 Dec: "real strangers", like the IG two-strangers trend) ----------------
+// free Mixkit stock clips (downloaded at render time by ketumi/daily.py) of a real girl (f) and boy (m) on their phones.
+const RealShot: React.FC<{ src: string; at: number; dim?: number; blur?: number }> = ({ src, at, dim = 0, blur = 0 }) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <OffthreadVideo src={staticFile(src)} muted startFrom={at} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.06 + f * 0.0006})`, filter: `contrast(1.06) saturate(1.12) brightness(${1 - dim}) blur(${blur}px)` }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 50%, rgba(0,0,0,.55) 100%)" }} />
+    </AbsoluteFill>
+  );
+};
+const Tag: React.FC<{ t: string; c: string; style?: React.CSSProperties }> = ({ t, c, style }) => (
+  <div style={{ position: "absolute", fontFamily: HEAD, fontWeight: 800, fontSize: 44, color: C.ink, background: c, padding: "4px 26px 10px", borderRadius: 999, border: `5px solid ${C.ink}`, ...style }}>{t}</div>
+);
+const Split: React.FC<{ f: string; m: string; at: number; dim?: number; tags?: boolean }> = ({ f: fs, m, at, dim = 0, tags = true }) => {
+  const k = useSp(0, 14, 160);
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 960, overflow: "hidden", transform: `translateX(${(1 - k) * -1080}px)` }}><RealShot src={fs} at={at} dim={dim} /></div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 960, height: 960, overflow: "hidden", transform: `translateX(${(1 - k) * 1080}px)` }}><RealShot src={m} at={at + 20} dim={dim} /></div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 954, height: 12, background: C.yel }} />
+      {tags && <Tag t={L.s1} c="#ff8fbd" style={{ left: 40, top: 150 }} />}
+      {tags && <Tag t={L.s2} c={C.mint} style={{ right: 40, top: 1640 }} />}
+    </AbsoluteFill>
+  );
+};
+const RealChat: React.FC<{ hist: { spk: "m" | "f"; text: string; at: number }[] }> = ({ hist }) => {
+  const f = useCurrentFrame();
+  const show = hist.slice(-3);
+  const last = show[show.length - 1];
+  const typing = last && f < last.at;
+  return (
+    <div style={{ position: "absolute", left: 50, right: 50, top: 620, height: 480, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 22 }}>
+      {show.map((m, i) => {
+        const k = f - m.at;
+        if (k < 0) return null;
+        const s = interpolate(k, [0, 5, 9], [0.2, 1.08, 1], clamp);
+        const me = m.spk === "m";
+        return (
+          <div key={i} style={{ alignSelf: me ? "flex-start" : "flex-end", maxWidth: "84%", transform: `scale(${s})`, transformOrigin: me ? "0 100%" : "100% 100%" }}>
+            <div style={{ background: me ? "rgba(30,26,70,.92)" : "linear-gradient(135deg,#ff5f9e,#8f5bff)", borderRadius: 42, [me ? "borderBottomLeftRadius" : "borderBottomRightRadius"]: 10, padding: "20px 34px 26px", fontFamily: HEAD, fontWeight: 800, fontSize: 56, lineHeight: 1.2, color: "#fff", boxShadow: "0 18px 40px rgba(0,0,0,.4)" }}>{m.text}</div>
+          </div>
+        );
+      })}
+      {typing && (
+        <div style={{ alignSelf: last.spk === "m" ? "flex-start" : "flex-end", background: "rgba(30,26,70,.9)", borderRadius: 40, padding: "22px 34px", display: "flex", gap: 14 }}>
+          {[0, 1, 2].map((d) => <div key={d} style={{ width: 22, height: 22, borderRadius: 99, background: "#fff", opacity: 0.35 + 0.65 * Math.abs(Math.sin((f - d * 4) / 5)) }} />)}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ---------------- stage ----------------
 const Stage: React.FC<{ sc: KTScene; from: number; prevSpk?: string; isCta: boolean }> = ({ sc, from, isCta }) => {
   const f = useCurrentFrame(); // local to the scene sequence
@@ -313,7 +367,7 @@ const Stage: React.FC<{ sc: KTScene; from: number; prevSpk?: string; isCta: bool
   );
 };
 
-export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 0, lang = "bn" }) => {
+export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 0, lang = "bn", real }) => {
   L = STR[lang] || STR.bn;
   const st = starts(scenes);
   const total = scenes.reduce((a, s) => a + s.dur, 0);
@@ -325,18 +379,37 @@ export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 
   });
   return (
     <AbsoluteFill style={{ background: C.bg2 }}>
-      <Bg theme={theme} />
+      {!real && <Bg theme={theme} />}
       {music && <Audio src={staticFile(music)} startFrom={musicStart} volume={(f) => interpolate(f, [0, 10, total - 25, total], [0, 0.055, 0.055, 0], clamp)} />}
       {scenes.map((s, i) => (
         <Sequence key={i} from={st[i]} durationInFrames={s.dur} layout="none">
           <Punch first={i === 0}>
-            {s.type === "hook" && <BigText text={s.show || s.say} />}
-            {s.type === "chat" && <ChatPanel hist={hist[i]} />}
-            {s.type === "feature" && <Feature shot={s.shot || "home"} label={s.show || ""} />}
-            {s.type === "notice" && <Notice who={s.spk === "m" ? "f" : "m"} name={s.notice?.name || L.soul} lines={s.notice?.lines || []} />}
-            {s.type === "cta" && <Cta />}
-            <Stage sc={s} from={st[i]} isCta={s.type === "cta"} />
-            {s.type !== "cta" && <Caption text={s.say} dur={s.dur} />}
+            {real ? (() => {
+              const clip = (w: "m" | "f", k: number) => real[w][k % real[w].length];
+              const at = (i * 23) % 40;
+              const split = i === 0 || s.type === "cta";
+              return (
+                <>
+                  {split ? <Split f={clip("f", 0)} m={clip("m", 0)} at={at} dim={s.type === "cta" ? 0.45 : 0} tags={s.type !== "cta"} />
+                    : <RealShot src={clip(s.spk, Math.floor(i / 2))} at={at} dim={s.type === "feature" ? 0.35 : 0} blur={s.type === "feature" ? 6 : 0} />}
+                  {s.type === "hook" && <BigText text={s.show || s.say} y={i === 0 ? 0 : -330} />}
+                  {s.type === "chat" && <RealChat hist={hist[i]} />}
+                  {s.type === "feature" && <Feature shot={s.shot || "home"} label={s.show || ""} />}
+                  {s.type === "notice" && <BigText text={s.notice?.name || s.show || s.say} />}
+                  {s.type === "cta" && <Cta />}
+                </>
+              );
+            })() : (
+              <>
+                {s.type === "hook" && <BigText text={s.show || s.say} />}
+                {s.type === "chat" && <ChatPanel hist={hist[i]} />}
+                {s.type === "feature" && <Feature shot={s.shot || "home"} label={s.show || ""} />}
+                {s.type === "notice" && <Notice who={s.spk === "m" ? "f" : "m"} name={s.notice?.name || L.soul} lines={s.notice?.lines || []} />}
+                {s.type === "cta" && <Cta />}
+                <Stage sc={s} from={st[i]} isCta={s.type === "cta"} />
+              </>
+            )}
+            {s.type !== "cta" && !(real && s.type === "chat") && <Caption text={s.say} dur={s.dur} />}
             {s.audio && <Audio src={staticFile(s.audio)} volume={1} />}
             <Audio src={staticFile(s.type === "notice" ? "ketumi/boom.mp3" : s.type === "chat" ? "ketumi/msg.mp3" : "ketumi/whoosh.mp3")} volume={0.35} />
           </Punch>

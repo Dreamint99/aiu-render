@@ -123,6 +123,25 @@ TOPICS_EN = [
 ]
 
 
+# owner 20 Dec: "real strangers" — most reels use real people (free Mixkit stock, commercial use OK, no key),
+# split-screen girl/boy like the IG two-strangers trend. Clips are fetched at render time, never stored in the repo.
+REAL = {"f": [39782, 39788, 39789, 43385, 51121, 51391, 51395, 51396, 4822, 39814, 43270, 49939],
+        "m": [13168, 31413, 41167, 41168, 41174, 41175, 8741, 4837, 269, 10448]}
+REAL_SHARE = float(os.environ.get("KT_REAL") or 0.65)
+
+
+def real_clip(cid):
+    out = PUB / "ketumi/real" / f"{cid}.mp4"
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        for q in (720, 1080, 360):
+            r = requests.get(f"https://assets.mixkit.co/videos/{cid}/{cid}-{q}.mp4", timeout=120, headers={"User-Agent": "Mozilla/5.0"})
+            if r.status_code == 200 and len(r.content) > 50000:
+                out.write_bytes(r.content); break
+        else: raise RuntimeError(f"mixkit {cid}")
+    return f"ketumi/real/{cid}.mp4"
+
+
 def gemini(prompt):
     key = os.environ["GEMINI_KEY"]
     for model in ("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash"):
@@ -190,7 +209,7 @@ def gen(n, off=0, lang="bn"):
         if sc[-1]["type"] != "cta": sc.append({"type": "cta", "spk": "f", "say": "Find your stranger, ketumi dot chat" if lang == "en" else "এখনই চলে আসো, কে তুমি ডট চ্যাট"})
         rid = f"{stamp}-{off + k:02d}{'e' if lang == 'en' else ''}-" + re.sub(r"[^a-z0-9-]", "", str(r.get("title", "reel")).lower())[:24]
         d = WORK / rid; d.mkdir(parents=True, exist_ok=True)
-        spec = {"id": rid, "caption": r.get("caption", ""), "tags": list(dict.fromkeys((ALWAYS_TAGS if ("stranger" in (topics[k] + str(r.get("caption", ""))).lower() or random.random() < 0.3) else []) + ["#" + str(t).lstrip("#") for t in r.get("tags", [])]))[:9], "lang": lang, "yt_title": str(r.get("yt_title") or "")[:95], "yt_tags": [str(t)[:40] for t in (r.get("yt_tags") or [])][:12], "scenes": sc, "theme": random.randrange(4)}
+        spec = {"id": rid, "caption": r.get("caption", ""), "tags": list(dict.fromkeys((ALWAYS_TAGS if ("stranger" in (topics[k] + str(r.get("caption", ""))).lower() or random.random() < 0.3) else []) + ["#" + str(t).lstrip("#") for t in r.get("tags", [])]))[:9], "lang": lang, "yt_title": str(r.get("yt_title") or "")[:95], "yt_tags": [str(t)[:40] for t in (r.get("yt_tags") or [])][:12], "scenes": sc, "theme": random.randrange(4), "style": "real" if random.random() < REAL_SHARE else "cartoon"}
         (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
         ids.append(rid); st["titles"].append(r.get("title", ""))
     st["topic_en" if lang == "en" else "topic_i"] = (i0 + n) % len(T); st["titles"] = st["titles"][-60:]
@@ -244,6 +263,9 @@ def voice(rid):
     mus = sorted(p.name for p in (PUB / "ketumi/music").glob("*.mp3")) if (PUB / "ketumi/music").exists() else []
     props = {"id": rid, "lang": spec.get("lang", "bn"), "theme": spec.get("theme", 0), "music": f"ketumi/music/{random.choice(mus)}" if mus else "ketumi/music.mp3", "musicStart": 0 if mus else random.choice([0, 600, 1200, 1800]),
              "scenes": [{k: v for k, v in s.items()} for s in spec["scenes"]]}
+    if spec.get("style") == "real":
+        try: props["real"] = {w: [real_clip(c) for c in random.sample(REAL[w], 2)] for w in ("f", "m")}
+        except Exception as e: print("REAL CLIP FAIL -> cartoon", rid, e)
     (out / "props.json").write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
     print("voice", rid, sum(s["dur"] for s in props["scenes"]) / 30, "s")
 
