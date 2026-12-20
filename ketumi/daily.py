@@ -128,7 +128,7 @@ def gen(n, off=0):
     except Exception: tr = "নেই"
     data = gemini(PROMPT.format(trends=tr, n=n, topics="\n".join(f"{k+1}. {t}" for k, t in enumerate(topics)), shots=", ".join(SHOTS), recent=", ".join(st["titles"][-30:]) or "নেই"))
     ids = []
-    stamp = dt.datetime.now(dt.timezone.utc).strftime("%m%d")
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%m%d%H")   # hour too: several runs a day must not reuse ids
     for k, r in enumerate(data.get("reels", [])[:n]):
         sc = [clean_scene(s) for s in r.get("scenes", []) if str(s.get("say", "")).strip()]
         if len(sc) < 3: continue
@@ -329,7 +329,7 @@ def run(n):
     ig_on = bool(os.environ.get("IG_TOKEN"))
     if ig_on:
         sys.path.insert(0, str(ROOT / "ketumi")); import ig as IGM
-    for rid in sorted(pool):
+    for rid in sorted(pool, key=lambda r: json.loads((POOL / f"{r}.json").read_text(encoding="utf-8")).get("made", 0), reverse=True):   # newest (most on-trend) first
         spec = json.loads((POOL / f"{rid}.json").read_text(encoding="utf-8"))
         want_fb = not spec["fb"] and fb_n < FB_RUN and buffer_days(st, "fb") < 4
         want_yt = not spec["yt"] and bool(os.environ.get("KT_YT_TOKEN")) and yt_n < YT_RUN and buffer_days(st, "yt") < 4
