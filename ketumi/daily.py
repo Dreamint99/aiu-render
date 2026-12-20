@@ -73,7 +73,8 @@ POV, "Nobody: / Me:", রেড ফ্ল্যাগ-গ্রিন ফ্ল�
 - "say"-তে ব্র্যান্ডের নাম সবসময় বাংলা অক্ষরে: "কে তুমি" বা "কে তুমি ডট চ্যাট" — কখনো "ketumi" বা ইংরেজি অক্ষর না।
 - m আর f পালা করে কথা বলবে, মাঝে মাঝে মজার টুইস্ট। ওরা অচেনা ছেলে-মেয়ে বা ক্রাশ: একে অপরকে কখনো "ভাই", "বোন", "দোস্ত" বলবে না; রোমান্টিক-ফ্লার্টি টোন।
 - hook ছাড়াও অন্তত একটা chat বা feature বা notice scene রাখো, সব scene একই type না।
-- "caption": ফেসবুক পোস্টের ২ লাইনের ক্যাপশন, আকর্ষণীয়, ইমোজি ১–২টা, শেষে "👉 ketumi.chat"।
+- "caption": ২ লাইনের ক্যাপশন, আকর্ষণীয়, ইমোজি ১–২টা, ভেতরে ইংরেজিতে "two strangers" কথাটা থাকবে (টিকটকে ট্রেন্ডিং), শেষে একটা কমেন্ট-প্রশ্ন আর "👉 ketumi.chat"।
+- প্রথম দেড় সেকেন্ডেই স্ক্রল থামানো লাইন; শেষ লাইন এমন যাতে মানুষ কমেন্ট বা বন্ধুকে ট্যাগ করে।
 - "tags": ৮টা হ্যাশট্যাগ (# সহ): ২টা বড় (#reels #viral ধরনের), ৪টা নিশ (প্রেম/ক্রাশ/আড্ডা/বাংলা মিম), ২টা আজকের ট্রেন্ড থেকে যদি রিলের সাথে মেলে।
 - "title": ছোট ইংরেজি স্লাগ (a-z, -)।
 - "yt_title": ইউটিউব Shorts টাইটেল, ৪০–৭০ অক্ষর, কৌতূহল জাগানো, বাংলা + ১টা জনপ্রিয় ইংরেজি সার্চ শব্দ (যেমন anonymous chat / stranger chat / crush / love), শেষে #shorts। ক্লিকবেইট মিথ্যা না।
@@ -81,6 +82,45 @@ POV, "Nobody: / Me:", রেড ফ্ল্যাগ-গ্রিন ফ্ল�
 এর আগের রিলগুলোর সাথে মিল রাখবে না: {recent}
 
 শুধু JSON দাও: {{"reels":[{{"title":"","caption":"","tags":[],"yt_title":"","yt_tags":[],"scenes":[{{"type":"hook","spk":"f","say":"","show":""}}]}}]}}"""
+
+
+# owner 20 Dec: some reels fully in ENGLISH (international / posh audience), and the trending keywords
+# "two strangers" / "two strangers pd" in every caption — English, they trend on TikTok/IG
+ALWAYS_TAGS = ["#twostrangers", "#twostrangerspd"]
+PROMPT_EN = """You are a top viral TikTok/Reels script writer. Brand: "KeTumi" (ketumi.chat) — free website to chat with strangers anonymously, no app, no name.
+Features: random stranger chat, group chat (code), spicy chat (18+), anonymous inbox link (friends send secret messages), anonymous wall, games (ludo, tic-tac-toe bets, match/mismatch quiz), "how well do you know me" quiz.
+Audience: 18–25 smart, slightly posh young people (South Asia + international). Tone: witty, romantic, flirty, relatable, never cringe or vulgar, no politics/religion.
+Two cartoon characters talk: "m" = boy, "f" = girl (strangers/crush — never "bro"/"sis").
+
+Write {n} different reels, one per topic:
+{topics}
+
+Use formats that explode on TikTok For You: "two strangers" trend (two strangers, one "hi", unexpected chemistry), POV, "Nobody: / Me:",
+red flag vs green flag, expectation vs reality, "tell me you're X without telling me", plot-twist ending. Today's trending searches: {trends}
+The first 1.5 seconds must stop the scroll (a question, a bold claim, or a shocking line). End with a loop-able or comment-bait line.
+
+Rules per reel:
+- 5–7 scenes, total 18–26 seconds. Each "say" 4–12 words, natural spoken English.
+- first scene type "hook"; "show" = 2–5 word big text.
+- middle types: "chat" (show = short chat bubble), "feature" (show = 2–4 word feature name, shot = one of {shots}), or "hook".
+- last scene type "cta": like "Go find your stranger, ketumi dot chat" — vary it.
+- "caption": 1–2 catchy lines in English with 1–2 emoji, must contain the words "two strangers", end with "👉 ketumi.chat".
+- "tags": 8 hashtags: #twostrangers #twostrangerspd #fyp + niche (#strangerchat #anonymouschat #crush #pov #relatable) + 1 trend if it fits.
+- "title": short english slug (a-z, -). "yt_title": 40–70 chars, curiosity, ends with #shorts. "yt_tags": 10 search keywords.
+Don't repeat these earlier reels: {recent}
+
+JSON only: {{"reels":[{{"title":"","caption":"","tags":[],"yt_title":"","yt_tags":[],"scenes":[{{"type":"hook","spk":"f","say":"","show":""}}]}}]}}"""
+TOPICS_EN = [
+    "two strangers trend — one 'hi' at 2am turns into the best conversation of their life",
+    "POV: you matched with a stranger who knows your favourite song",
+    "red flag vs green flag — what a stranger says in the first message",
+    "expectation vs reality: chatting with a stranger online",
+    "anonymous inbox link — your crush sends a secret message, plot twist ending",
+    "tic-tac-toe bet with a stranger: loser tells their real name",
+    "match/mismatch quiz: two strangers find out they're 90% the same",
+    "'how well do you know me' quiz — send it to your crush and see",
+    "nobody: / me at 3am: looking for someone who gets my humour",
+]
 
 
 def gemini(prompt):
@@ -114,10 +154,10 @@ def speakable(t):
     return re.sub(r"\s+", " ", t).strip()
 
 
-def clean_scene(s):
+def clean_scene(s, lang="bn"):
     s["type"] = s.get("type") if s.get("type") in ("hook", "chat", "feature", "notice", "cta") else "hook"
     s["spk"] = "m" if s.get("spk") == "m" else "f"
-    s["say"] = speakable(str(s.get("say", "")))
+    s["say"] = speakable(str(s.get("say", ""))) if lang == "bn" else str(s.get("say", "")).strip()
     if s["type"] == "feature":
         if s.get("shot") not in SHOTS:
             s["shot"] = next((v for k, v in FEATURE_SHOT.items() if k in (s.get("show", "") + s["say"])), "home")
@@ -127,10 +167,11 @@ def clean_scene(s):
     return s
 
 
-def gen(n, off=0):
+def gen(n, off=0, lang="bn"):
     st = recent()
-    i0 = st.get("topic_i", 0)
-    topics = [TOPICS[(i0 + k) % len(TOPICS)] for k in range(n)]
+    i0 = st.get("topic_en" if lang == "en" else "topic_i", 0)
+    T = TOPICS_EN if lang == "en" else TOPICS
+    topics = [T[(i0 + k) % len(T)] for k in range(n)]
     if os.environ.get("KT_TOPIC"):   # owner's one-off request, e.g. "two strangers" — fills every reel of this run
         want = [t.strip() for t in os.environ["KT_TOPIC"].split("|") if t.strip()]
         topics = [want[k % len(want)] for k in range(n)]
@@ -138,21 +179,21 @@ def gen(n, off=0):
         tx = requests.get("https://trends.google.com/trending/rss?geo=BD", timeout=20).content.decode("utf-8", "ignore")
         tr = ", ".join(re.findall(r"<title>(.*?)</title>", tx)[1:21])
     except Exception: tr = "নেই"
-    data = gemini(PROMPT.format(trends=tr, n=n, topics="\n".join(f"{k+1}. {t}" for k, t in enumerate(topics)), shots=", ".join(SHOTS), recent=", ".join(st["titles"][-30:]) or "নেই"))
+    data = gemini((PROMPT_EN if lang == "en" else PROMPT).format(trends=tr, n=n, topics="\n".join(f"{k+1}. {t}" for k, t in enumerate(topics)), shots=", ".join(SHOTS), recent=", ".join(st["titles"][-30:]) or "নেই"))
     ids = []
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%m%d%H")   # hour too: several runs a day must not reuse ids
     for k, r in enumerate(data.get("reels", [])[:n]):
-        sc = [clean_scene(s) for s in r.get("scenes", []) if str(s.get("say", "")).strip()]
+        sc = [clean_scene(s, lang) for s in r.get("scenes", []) if str(s.get("say", "")).strip()]
         if len(sc) < 3: continue
         for x in sc[:-1]:
             if x["type"] == "cta": x["type"] = "hook"
-        if sc[-1]["type"] != "cta": sc.append({"type": "cta", "spk": "f", "say": "এখনই চলে আসো, কে তুমি ডট চ্যাট"})
-        rid = f"{stamp}-{off + k:02d}-" + re.sub(r"[^a-z0-9-]", "", str(r.get("title", "reel")).lower())[:24]
+        if sc[-1]["type"] != "cta": sc.append({"type": "cta", "spk": "f", "say": "Find your stranger, ketumi dot chat" if lang == "en" else "এখনই চলে আসো, কে তুমি ডট চ্যাট"})
+        rid = f"{stamp}-{off + k:02d}{'e' if lang == 'en' else ''}-" + re.sub(r"[^a-z0-9-]", "", str(r.get("title", "reel")).lower())[:24]
         d = WORK / rid; d.mkdir(parents=True, exist_ok=True)
-        spec = {"id": rid, "caption": r.get("caption", ""), "tags": r.get("tags", [])[:6], "yt_title": str(r.get("yt_title") or "")[:95], "yt_tags": [str(t)[:40] for t in (r.get("yt_tags") or [])][:12], "scenes": sc, "theme": random.randrange(4)}
+        spec = {"id": rid, "caption": r.get("caption", ""), "tags": list(dict.fromkeys(ALWAYS_TAGS + ["#" + str(t).lstrip("#") for t in r.get("tags", [])]))[:9], "lang": lang, "yt_title": str(r.get("yt_title") or "")[:95], "yt_tags": [str(t)[:40] for t in (r.get("yt_tags") or [])][:12], "scenes": sc, "theme": random.randrange(4)}
         (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
         ids.append(rid); st["titles"].append(r.get("title", ""))
-    st["topic_i"] = (i0 + n) % len(TOPICS); st["titles"] = st["titles"][-60:]
+    st["topic_en" if lang == "en" else "topic_i"] = (i0 + n) % len(T); st["titles"] = st["titles"][-60:]
     STATE.parent.mkdir(parents=True, exist_ok=True); STATE.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
     print("gen", ids)
     return ids
@@ -195,13 +236,13 @@ def voice(rid):
     out = PUB / "ketumi/d" / rid; out.mkdir(parents=True, exist_ok=True)
     for i, s in enumerate(spec["scenes"]):
         f = out / f"{i}.mp3"
-        if not f.exists(): tts(speakable(s["say"]), s["spk"], f)
+        if not f.exists(): tts(speakable(s["say"]) if spec.get("lang", "bn") == "bn" else s["say"], s["spk"], f)
         a, sec = amp(f)
         s["audio"], s["amp"] = f"ketumi/d/{rid}/{i}.mp3", a
         s["dur"] = math.ceil(sec * 30) + (40 if s["type"] == "cta" else 9)
         if s["type"] == "cta": s["dur"] = max(s["dur"], 90)
     mus = sorted(p.name for p in (PUB / "ketumi/music").glob("*.mp3")) if (PUB / "ketumi/music").exists() else []
-    props = {"id": rid, "theme": spec.get("theme", 0), "music": f"ketumi/music/{random.choice(mus)}" if mus else "ketumi/music.mp3", "musicStart": 0 if mus else random.choice([0, 600, 1200, 1800]),
+    props = {"id": rid, "lang": spec.get("lang", "bn"), "theme": spec.get("theme", 0), "music": f"ketumi/music/{random.choice(mus)}" if mus else "ketumi/music.mp3", "musicStart": 0 if mus else random.choice([0, 600, 1200, 1800]),
              "scenes": [{k: v for k, v in s.items()} for s in spec["scenes"]]}
     (out / "props.json").write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
     print("voice", rid, sum(s["dur"] for s in props["scenes"]) / 30, "s")
@@ -251,7 +292,7 @@ def upload_yt(rid, when):
     status = {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
     if when and when > time.time() + 900:
         status = {"privacyStatus": "private", "publishAt": dt.datetime.fromtimestamp(when, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "selfDeclaredMadeForKids": False}
-    body = {"snippet": {"title": title[:100], "description": desc[:4900], "tags": tags[:15], "categoryId": "24", "defaultLanguage": "bn", "defaultAudioLanguage": "bn"}, "status": status}
+    body = {"snippet": {"title": title[:100], "description": desc[:4900], "tags": tags[:15], "categoryId": "24", "defaultLanguage": spec.get("lang", "bn"), "defaultAudioLanguage": spec.get("lang", "bn")}, "status": status}
     r = y.videos().insert(part="snippet,status", body=body, media_body=MediaFileUpload(str(WORK / rid / "reel.mp4"), mimetype="video/mp4", resumable=True)).execute()
     print("youtube", rid, r.get("id"), status.get("publishAt", "now"))
 
@@ -330,9 +371,13 @@ def run(n):
     ids = []
     fb_wait = sum(not json.loads((POOL / f"{r}.json").read_text(encoding="utf-8"))["fb"] for r in pool)
     if os.environ.get("KT_FORCE") or fb_wait < int(os.environ.get("KT_POOL_MIN", "10")):
-        for off in range(0, n, 6):
-            try: ids += gen(min(6, n - off), off)
+        n_en = min(n, int(os.environ.get("KT_EN") or n // 3))   # owner: some reels fully in English
+        for off in range(0, n - n_en, 6):
+            try: ids += gen(min(6, n - n_en - off), off)
             except Exception as e: print("GEN FAIL", e)
+        if n_en:
+            try: ids += gen(n_en, 50, "en")
+            except Exception as e: print("GEN EN FAIL", e)
         for rid in ids:
             try: voice(rid); render(rid); pool_add(rid); pool.append(rid)
             except Exception as e: print("FAIL", rid, e)

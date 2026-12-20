@@ -19,8 +19,8 @@ export type KTScene = {
 export type KTProps = { id: string; music: string; musicStart?: number; theme: number; scenes: KTScene[]; lang?: "bn" | "en" };
 // UI strings per language (lang "en" = Instagram cut)
 const STR = {
-  bn: { stranger: "অচেনা কেউ", online: "● অনলাইন", missing: "নিখোঁজ!", name: "নাম", found: "খুঁজে পেলে: ketumi.chat", urgent: "জরুরি", who: "কে তুমি?", free: "ফ্রি · নাম লাগে না · অ্যাপ লাগে না", brand: "কে তুমি? · ketumi.chat", soul: "মনের মানুষ" },
-  en: { stranger: "Stranger", online: "● online", missing: "MISSING!", name: "Name", found: "If found: ketumi.chat", urgent: "URGENT", who: "Who are you?", free: "Free · No name · No app", brand: "ketumi.chat", soul: "My soulmate" },
+  bn: { stranger: "অচেনা কেউ", online: "● অনলাইন", missing: "নিখোঁজ!", name: "নাম", found: "খুঁজে পেলে: ketumi.chat", urgent: "জরুরি", who: "কে তুমি?", free: "ফ্রি · নাম লাগে না · অ্যাপ লাগে না", brand: "কে তুমি? · ketumi.chat", soul: "মনের মানুষ", typing: "লিখছে…", msg: "মেসেজ লেখো…", bait: "কমেন্টে লেখো STRANGER 👇", now: "এইমাত্র" },
+  en: { stranger: "Stranger", online: "● online", missing: "MISSING!", name: "Name", found: "If found: ketumi.chat", urgent: "URGENT", who: "Who are you?", free: "Free · No name · No app", brand: "ketumi.chat", soul: "My soulmate", typing: "typing…", msg: "Message…", bait: "Comment STRANGER 👇", now: "now" },
 };
 let L = STR.bn;
 
@@ -160,26 +160,45 @@ const BigText: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
+// v2 (owner 20 Dec: "reels must look better"): real dark-mode chat app, sized to its messages (no empty box),
+// typing dots before every new bubble, bubbles pop with overshoot, heart reaction on her messages.
 const ChatPanel: React.FC<{ hist: { spk: "m" | "f"; text: string; at: number }[] }> = ({ hist }) => {
   const f = useCurrentFrame();
   const show = hist.slice(-4);
+  const last = show[show.length - 1];
+  const typing = last && f < last.at;
   return (
-    <div style={{ position: "absolute", left: 70, right: 70, top: 170, height: 940, borderRadius: 60, background: "rgba(255,246,220,.96)", border: `8px solid ${C.ink}`, boxShadow: `16px 16px 0 ${C.ink}`, overflow: "hidden" }}>
-      <div style={{ height: 120, background: C.ink, display: "flex", alignItems: "center", padding: "0 40px", gap: 22 }}>
-        <div style={{ width: 70, height: 70, borderRadius: 99, background: C.yel, border: "5px solid #fff", fontFamily: HEAD, fontSize: 48, fontWeight: 800, textAlign: "center", lineHeight: "64px", color: C.ink }}>?</div>
-        <div style={{ fontFamily: HEAD, fontSize: 50, fontWeight: 800, color: "#fff" }}>{L.stranger}</div>
-        <div style={{ marginLeft: "auto", fontFamily: BODY, fontSize: 34, color: C.mint }}>{L.online}</div>
+    <div style={{ position: "absolute", left: 56, right: 56, top: 250, borderRadius: 54, background: "linear-gradient(180deg,#17123a,#0c0920)", border: "5px solid rgba(255,255,255,.16)", boxShadow: "0 40px 90px rgba(0,0,0,.5)", overflow: "hidden" }}>
+      <div style={{ height: 128, display: "flex", alignItems: "center", padding: "0 34px", gap: 22, borderBottom: "3px solid rgba(255,255,255,.08)" }}>
+        <div style={{ width: 82, height: 82, borderRadius: 99, background: `linear-gradient(135deg, ${C.yel}, #ff7aa8)`, fontFamily: HEAD, fontSize: 54, fontWeight: 800, textAlign: "center", lineHeight: "80px", color: C.ink }}>?</div>
+        <div>
+          <div style={{ fontFamily: HEAD, fontSize: 50, fontWeight: 800, color: "#fff", lineHeight: 1.1 }}>{L.stranger}</div>
+          <div style={{ fontFamily: BODY, fontSize: 32, color: typing ? C.yel : C.mint, fontWeight: 700 }}>{typing ? L.typing : L.online}</div>
+        </div>
+        <div style={{ marginLeft: "auto", fontSize: 52, opacity: 0.8, letterSpacing: 18 }}>📞🎥</div>
       </div>
-      <div style={{ position: "absolute", left: 30, right: 30, bottom: 40, display: "flex", flexDirection: "column", gap: 26 }}>
+      <div style={{ padding: "34px 30px 26px", display: "flex", flexDirection: "column", gap: 24, minHeight: 300 }}>
         {show.map((m, i) => {
-          const s = interpolate(f - m.at, [0, 8], [0, 1], clamp);
+          const k = f - m.at;
+          if (k < 0) return null;
+          const s = interpolate(k, [0, 5, 9], [0.2, 1.08, 1], clamp);
           const me = m.spk === "m";
+          const heart = !me && i === show.length - 1 ? interpolate(k, [10, 16, 20], [0, 1.3, 1], clamp) : 0;
           return (
-            <div key={i} style={{ alignSelf: me ? "flex-start" : "flex-end", maxWidth: "80%", transform: `scale(${s})`, transformOrigin: me ? "0 100%" : "100% 100%" }}>
-              <div style={{ background: me ? C.mint : C.yel, border: `6px solid ${C.ink}`, borderRadius: 40, [me ? "borderBottomLeftRadius" : "borderBottomRightRadius"]: 8, padding: "18px 34px 22px", fontFamily: HEAD, fontWeight: 800, fontSize: 52, lineHeight: 1.2, color: C.ink }}>{m.text}</div>
+            <div key={i} style={{ alignSelf: me ? "flex-start" : "flex-end", maxWidth: "82%", transform: `scale(${s})`, transformOrigin: me ? "0 100%" : "100% 100%", position: "relative" }}>
+              <div style={{ background: me ? "#2b2560" : "linear-gradient(135deg,#ff5f9e,#8f5bff)", borderRadius: 42, [me ? "borderBottomLeftRadius" : "borderBottomRightRadius"]: 10, padding: "20px 34px 26px", fontFamily: HEAD, fontWeight: 800, fontSize: 54, lineHeight: 1.22, color: "#fff" }}>{m.text}</div>
+              {heart > 0 && <div style={{ position: "absolute", left: -26, bottom: -22, fontSize: 56, transform: `scale(${heart})`, background: "#0c0920", borderRadius: 99, padding: "2px 8px" }}>❤️</div>}
             </div>
           );
         })}
+        {typing && (
+          <div style={{ alignSelf: last.spk === "m" ? "flex-start" : "flex-end", background: last.spk === "m" ? "#2b2560" : "#5b2f7a", borderRadius: 40, padding: "22px 34px", display: "flex", gap: 14 }}>
+            {[0, 1, 2].map((d) => <div key={d} style={{ width: 22, height: 22, borderRadius: 99, background: "#fff", opacity: 0.35 + 0.65 * Math.abs(Math.sin((f - d * 4) / 5)) }} />)}
+          </div>
+        )}
+      </div>
+      <div style={{ margin: "0 26px 28px", height: 96, borderRadius: 99, background: "rgba(255,255,255,.07)", display: "flex", alignItems: "center", padding: "0 34px", fontFamily: BODY, fontSize: 36, color: "rgba(255,255,255,.45)" }}>
+        {L.msg}<span style={{ marginLeft: "auto", width: 70, height: 70, borderRadius: 99, background: `linear-gradient(135deg,#ff5f9e,#8f5bff)`, color: "#fff", fontSize: 38, textAlign: "center", lineHeight: "70px" }}>➤</span>
       </div>
     </div>
   );
@@ -229,7 +248,7 @@ const Cta: React.FC = () => {
   return (
     <AbsoluteFill style={{ alignItems: "center", top: 230 }}>
       <div style={{ transform: `scale(${a}) rotate(${-4 + Math.sin(f / 10) * 2}deg)` }}>
-        <Sticker bg={C.yel} r={70} sh={18} style={{ padding: "30px 80px 44px", fontFamily: HEAD, fontSize: 190, fontWeight: 800, lineHeight: 1 }}>{L.who}</Sticker>
+        <Sticker bg={C.yel} r={70} sh={18} style={{ padding: "30px 80px 44px", fontFamily: HEAD, fontSize: L.who.length > 8 ? 130 : 190, fontWeight: 800, lineHeight: 1 }}>{L.who}</Sticker>
       </div>
       <div style={{ marginTop: 60, transform: `scale(${b})` }}>
         <div style={{ background: C.ink, color: "#fff", borderRadius: 999, padding: "22px 60px 30px", fontFamily: HEAD, fontWeight: 800, fontSize: 92, border: `6px solid #fff`, boxShadow: `0 0 0 ${10 + Math.sin(f / 5) * 6}px rgba(255,216,74,.35)` }}>ketumi.chat</div>
@@ -237,7 +256,36 @@ const Cta: React.FC = () => {
       <div style={{ marginTop: 50, transform: `translateY(${(1 - c) * 80}px)`, opacity: c, fontFamily: HEAD, fontWeight: 800, fontSize: 54, color: "#fff", textAlign: "center", lineHeight: 1.35, textShadow: `5px 5px 0 ${C.ink}` }}>
         {L.free}
       </div>
+      <div style={{ marginTop: 40, transform: `scale(${c * (1 + Math.sin(f / 4) * 0.04)})`, background: C.red, color: "#fff", borderRadius: 26, padding: "14px 40px 22px", fontFamily: HEAD, fontWeight: 800, fontSize: 64, border: `6px solid ${C.ink}`, boxShadow: `8px 8px 0 ${C.ink}` }}>{L.bait}</div>
     </AbsoluteFill>
+  );
+};
+
+// every cut lands with a small zoom punch (and a white flash on the very first frame) — feels edited, not slideshow
+const Punch: React.FC<{ first: boolean; children: React.ReactNode }> = ({ first, children }) => {
+  const f = useCurrentFrame();
+  const z = interpolate(f, [0, 7], [first ? 1.14 : 1.06, 1], { ...clamp });
+  return (
+    <AbsoluteFill style={{ transform: `scale(${z})` }}>
+      {children}
+      {first && <AbsoluteFill style={{ background: "#fff", opacity: interpolate(f, [0, 5], [0.85, 0], clamp) }} />}
+    </AbsoluteFill>
+  );
+};
+
+// TikTok-style: the hook title stays on top after the hook scene (people who join late still get the joke) + progress bar
+const TopBar: React.FC<{ total: number; title: string; hookEnd: number; ctaAt: number }> = ({ total, title, hookEnd, ctaAt }) => {
+  const f = useCurrentFrame();
+  const t = interpolate(f, [hookEnd, hookEnd + 8], [0, 1], clamp) * interpolate(f, [ctaAt - 4, ctaAt], [1, 0], clamp);
+  return (
+    <>
+      <div style={{ position: "absolute", left: 0, top: 0, height: 12, width: `${(f / total) * 100}%`, background: `linear-gradient(90deg, ${C.yel}, #ff5f9e)` }} />
+      {title && t > 0 && (
+        <div style={{ position: "absolute", left: 40, right: 40, top: 128, textAlign: "center", opacity: t, transform: `translateY(${(1 - t) * -30}px)` }}>
+          <span style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 56, color: "#fff", background: C.ink, padding: "8px 30px 14px", borderRadius: 20, boxShadow: `0 0 0 5px ${C.yel}` }}>{title.replace(/\n/g, " ")}</span>
+        </div>
+      )}
+    </>
   );
 };
 
@@ -273,7 +321,7 @@ export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 
   const hist: { spk: "m" | "f"; text: string; at: number }[][] = [];
   scenes.forEach((s, i) => {
     const prev = i && scenes[i - 1].type === "chat" ? hist[i - 1] : [];
-    hist.push(s.type === "chat" ? [...prev.map((h) => ({ ...h, at: h.at - scenes[i - 1].dur })), { spk: s.spk, text: s.show || s.say, at: 4 }] : []);
+    hist.push(s.type === "chat" ? [...prev.map((h) => ({ ...h, at: h.at - scenes[i - 1].dur })), { spk: s.spk, text: s.show || s.say, at: 14 }] : []);
   });
   return (
     <AbsoluteFill style={{ background: C.bg2 }}>
@@ -281,19 +329,20 @@ export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 
       {music && <Audio src={staticFile(music)} startFrom={musicStart} volume={(f) => interpolate(f, [0, 10, total - 25, total], [0, 0.055, 0.055, 0], clamp)} />}
       {scenes.map((s, i) => (
         <Sequence key={i} from={st[i]} durationInFrames={s.dur} layout="none">
-          <AbsoluteFill>
+          <Punch first={i === 0}>
             {s.type === "hook" && <BigText text={s.show || s.say} />}
             {s.type === "chat" && <ChatPanel hist={hist[i]} />}
             {s.type === "feature" && <Feature shot={s.shot || "home"} label={s.show || ""} />}
             {s.type === "notice" && <Notice who={s.spk === "m" ? "f" : "m"} name={s.notice?.name || L.soul} lines={s.notice?.lines || []} />}
             {s.type === "cta" && <Cta />}
             <Stage sc={s} from={st[i]} isCta={s.type === "cta"} />
-            <Caption text={s.say} dur={s.dur} />
+            {s.type !== "cta" && <Caption text={s.say} dur={s.dur} />}
             {s.audio && <Audio src={staticFile(s.audio)} volume={1} />}
             <Audio src={staticFile(s.type === "notice" ? "ketumi/boom.mp3" : s.type === "chat" ? "ketumi/msg.mp3" : "ketumi/whoosh.mp3")} volume={0.35} />
-          </AbsoluteFill>
+          </Punch>
         </Sequence>
       ))}
+      <TopBar total={total} title={scenes[0]?.show || ""} hookEnd={scenes[0]?.dur || 0} ctaAt={scenes[scenes.length - 1]?.type === "cta" ? st[scenes.length - 1] : total} />
       {/* corner brand */}
       <div style={{ position: "absolute", left: 40, top: 60, fontFamily: HEAD, fontWeight: 800, fontSize: 40, color: "#fff", background: "rgba(16,10,50,.55)", padding: "4px 22px 8px", borderRadius: 999 }}>{L.brand}</div>
     </AbsoluteFill>
