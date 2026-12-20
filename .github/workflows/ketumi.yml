@@ -10,6 +10,8 @@ on:
       upload: { description: "schedule on the page (yes/no)", default: "yes" }
       force: { description: "ignore the 3-day buffer check (yes/no)", default: "no" }
       posters: { description: "instagram posters", default: "5" }
+      topic: { description: "one-off reel topics, | separated", default: "" }
+      ig_now: { description: "post the new reels to Instagram right away (yes/no)", default: "no" }
 concurrency:
   group: ketumi
   cancel-in-progress: false
@@ -32,6 +34,8 @@ jobs:
           PAGE_TOKEN: ${{ secrets.KT_PAGE_TOKEN }}
           KT_YT_TOKEN: ${{ secrets.KT_YT_TOKEN }}
           IG_TOKEN: ${{ secrets.KT_IG_TOKEN }}
+          KT_TOPIC: ${{ inputs.topic }}
+          KT_IG_NOW: ${{ inputs.ig_now == 'yes' && '1' || '' }}
           KT_FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
           KT_ROOT: ${{ github.workspace }}
           GH_TOKEN: ${{ github.token }}

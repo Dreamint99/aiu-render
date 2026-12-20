@@ -32,14 +32,23 @@ TOPICS = [
     "ঝাল আড্ডা (১৮+) — একটু ঝাল, একটু দুষ্টু কথা, কিন্তু ভদ্র; শুধু বড়দের জন্য",
     "কে পাঠাল — নিজের সিক্রেট লিংক বানাও, বন্ধুদের দাও, তারা নাম ছাড়া মনের কথা পাঠাবে; ক্রাশ কি পাঠাল?",
     "কে বলল — মনের কথা নাম ছাড়া ওয়ালে সেঁটে দাও, কে লিখেছে কেউ জানবে না",
-    "গেম — অচেনা কারো সাথে গেম খেলো, কে জিতল",
+    "গেম: মিল-অমিল — অচেনা কারো সাথে চ্যাটে প্রশ্ন খেলো, শেষে দেখায় তোমাদের মনের মিল কত পার্সেন্ট (কাপল টেস্ট)",
+    "গেম: লুডো — ২ থেকে ৪ জন, গেম লিংক শেয়ার করে বন্ধু বা অচেনা কারো সাথে লুডো, ঘুটি কাটার ঝগড়া",
+    "গেম: ক্যারম — আসল কাঠের বোর্ডের মতো ক্যারম, স্ট্রাইকার টেনে শট, গ্রুপের সাথে",
+    "গেম: চোর-পুলিশ — গ্রুপ আড্ডায় চিরকুট, কে চোর কে পুলিশ, পুলিশ চোর ধরতে পারবে?",
+    "গেম: বাজি ধরে খেলা — কাটাকুটি বা চার গুটি, হারলে বাজি মানতে হবে (যেমন হারলে নিজের নাম বলবে!)",
+    "গেম: আঁকো আর আন্দাজ করো — একজন আঁকে, বাকিরা আন্দাজ করে, হাসতে হাসতে শেষ",
+    "গেম: কল ব্রিজ — রাত জেগে গ্রুপে কার্ড খেলা, কে কল মেলাতে পারে",
+    "কুইজ: আমাকে কতটা চেনো? — নিজের ৭টা প্রশ্ন বানাও, লিংক দাও, দেখো ক্রাশ/বন্ধু কে তোমাকে সবচেয়ে ভালো চেনে",
+    "চ্যালেঞ্জ — 'কে জিতল' বোর্ডে কাউকে গেমে চ্যালেঞ্জ দাও, চ্যাটে না থেকেও",
+    "two strangers ট্রেন্ড — দুজন অচেনা মানুষ, একটা 'হাই', তারপর অবাক করা কেমিস্ট্রি; ইনস্টার two strangers মিমের মতো",
     "কে আমি? — KeTumi ইউনিয়ন পরিষদের চেয়ারম্যানের 'ক্যারেক্টার সার্টিফিকেট', মজার রায়",
     "নিখোঁজ বিজ্ঞপ্তি মিম — 'এইমাত্র একজন নিখোঁজ পাওয়া গেল', মজার বর্ণনা (রাত জাগা, রিপ্লাই দেয় না), শেষে কে তুমি-তে পাওয়া যাবে",
     "ক্রাশকে মনের কথা বলতে পারো না? কে পাঠাল লিংকে নাম ছাড়া বলো",
     "শীতের রাত, লেপের নিচে ফোন, কারো সাথে কথা বলতে ইচ্ছা করে — কে তুমি",
     "বন্ধুরা সব রিলেশনে, তুমি সিঙ্গেল? মন খারাপ না করে কে তুমি-তে আড্ডা দাও",
 ]
-FEATURE_SHOT = {"গ্রুপ": "home", "ঝাল": "home", "পাঠাল": "box", "বলল": "wall", "গেম": "games", "কে আমি": "me", "নিখোঁজ": "lost"}
+FEATURE_SHOT = {"গ্রুপ": "home", "ঝাল": "home", "পাঠাল": "box", "বলল": "wall", "গেম": "games", "লুডো": "games", "ক্যারম": "games", "কুইজ": "me", "কে আমি": "me", "নিখোঁজ": "lost"}
 
 PROMPT = """তুমি বাংলাদেশের সেরা ভাইরাল রিল স্ক্রিপ্ট রাইটার। ব্র্যান্ড: "কে তুমি?" (ketumi.chat) — নাম ছাড়া অচেনা মানুষের সাথে আড্ডার ফ্রি ওয়েবসাইট, অ্যাপ লাগে না।
 ফিচার: র‍্যান্ডম আড্ডা (অচেনা কারো সাথে চ্যাট), গ্রুপ আড্ডা (কোড দিয়ে), ঝাল আড্ডা (১৮+), কে পাঠাল (নিজের সিক্রেট লিংক, বন্ধুরা নাম ছাড়া মেসেজ দেয়), কে বলল (নাম ছাড়া ওয়াল), গেম, কে আমি? (মজার ক্যারেক্টার সার্টিফিকেট), নিখোঁজ বিজ্ঞপ্তি।
@@ -122,6 +131,9 @@ def gen(n, off=0):
     st = recent()
     i0 = st.get("topic_i", 0)
     topics = [TOPICS[(i0 + k) % len(TOPICS)] for k in range(n)]
+    if os.environ.get("KT_TOPIC"):   # owner's one-off request, e.g. "two strangers" — fills every reel of this run
+        want = [t.strip() for t in os.environ["KT_TOPIC"].split("|") if t.strip()]
+        topics = [want[k % len(want)] for k in range(n)]
     try:
         tx = requests.get("https://trends.google.com/trending/rss?geo=BD", timeout=20).content.decode("utf-8", "ignore")
         tr = ", ".join(re.findall(r"<title>(.*?)</title>", tx)[1:21])
@@ -315,9 +327,9 @@ def run(n):
     for rid in list(pool):   # YouTube takes fewer per day than FB; give up on reels waiting > 10 days
         if time.time() - json.loads((POOL / f"{rid}.json").read_text(encoding="utf-8")).get("made", time.time()) > 86400 * 10:
             pool_drop(rid); pool.remove(rid)
+    ids = []
     fb_wait = sum(not json.loads((POOL / f"{r}.json").read_text(encoding="utf-8"))["fb"] for r in pool)
     if os.environ.get("KT_FORCE") or fb_wait < int(os.environ.get("KT_POOL_MIN", "10")):
-        ids = []
         for off in range(0, n, 6):
             try: ids += gen(min(6, n - off), off)
             except Exception as e: print("GEN FAIL", e)
@@ -347,7 +359,8 @@ def run(n):
             try:
                 tags = " ".join(dict.fromkeys(["#" + t.lstrip("#") for t in spec.get("tags", [])] + IGM.TAGS_BN.split()))
                 cap = f"{spec.get('caption', '').strip()}\n.\nketumi.chat 🔗 link in bio\n.\n{tags}"
-                IGM.queue_add("reel", IGM.asset(WORK / rid / "reel.mp4", f"r-{rid}.mp4"), cap, rid); spec["ig"] = True; ig_n += 1
+                soon = time.time() + 600 + 1500 * ig_n if (os.environ.get("KT_IG_NOW") and rid in ids) else None   # owner: post right away
+                IGM.queue_add("reel", IGM.asset(WORK / rid / "reel.mp4", f"r-{rid}.mp4"), cap, rid, soon); spec["ig"] = True; ig_n += 1
             except Exception as e: print("IG Q FAIL", rid, e)
         if spec["fb"] and spec["yt"] and (spec.get("ig") or not ig_on):
             pool_drop(rid)

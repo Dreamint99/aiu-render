@@ -136,9 +136,9 @@ def next_slot(q, kind):
     raise RuntimeError("no slot")
 
 
-def queue_add(kind, url, caption, rid):
+def queue_add(kind, url, caption, rid, t=None):
     q = load(Q, [])
-    t = next_slot(q, kind)
+    t = t or next_slot(q, kind)
     q.append({"id": rid, "kind": kind, "url": url, "caption": caption[:2150], "t": t})
     save(Q, q)
     print("ig queued", kind, rid, dt.datetime.fromtimestamp(t, BD).strftime("%d %b %H:%M"))
