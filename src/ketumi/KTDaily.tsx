@@ -209,7 +209,7 @@ const Feature: React.FC<{ shot: string; label: string }> = ({ shot, label }) => 
   const s = useSp(0, 13, 120), l = useSp(10, 10, 180);
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 120, top: 200 + (1 - s) * 900, transform: `rotate(${-5 + Math.sin(f / 30) * 1.5}deg)` }}>
+      <div style={{ position: "absolute", left: 120, top: 270 + (1 - s) * 900, transform: `rotate(${-5 + Math.sin(f / 30) * 1.5}deg)` }}>
         <Phone src={`ketumi/_shots/${shot}.jpg`} w={400} />
       </div>
       <div style={{ position: "absolute", right: 50, top: 300, transform: `scale(${l}) rotate(6deg)`, transformOrigin: "100% 0" }}>
