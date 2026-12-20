@@ -314,12 +314,16 @@ def run(n):
             try: voice(rid); render(rid); pool_add(rid); pool.append(rid)
             except Exception as e: print("FAIL", rid, e)
     if os.environ.get("KT_NO_UPLOAD"): return
-    fb_n = yt_n = 0
+    fb_n = yt_n = ig_n = 0
+    ig_on = bool(os.environ.get("IG_TOKEN"))
+    if ig_on:
+        sys.path.insert(0, str(ROOT / "ketumi")); import ig as IGM
     for rid in sorted(pool):
         spec = json.loads((POOL / f"{rid}.json").read_text(encoding="utf-8"))
         want_fb = not spec["fb"] and fb_n < FB_RUN and buffer_days(st, "fb") < 4
         want_yt = not spec["yt"] and bool(os.environ.get("KT_YT_TOKEN")) and yt_n < YT_RUN and buffer_days(st, "yt") < 4
-        if not (want_fb or want_yt): continue
+        want_ig = ig_on and not spec.get("ig") and ig_n < 8 and IGM.buffer_days("reel") < 3
+        if not (want_fb or want_yt or want_ig): continue
         try: pool_fetch(rid)
         except Exception as e: print("FETCH FAIL", rid, e); continue
         if want_fb:
@@ -328,7 +332,13 @@ def run(n):
         if want_yt:
             try: t = next_slot(st, "yt"); upload_yt(rid, t); st["yt"].append(t); spec["yt"] = True; yt_n += 1
             except Exception as e: print("YT FAIL", rid, str(e)[:200]); yt_n = YT_RUN
-        if spec["fb"] and spec["yt"]:
+        if want_ig:
+            try:
+                tags = " ".join(dict.fromkeys(["#" + t.lstrip("#") for t in spec.get("tags", [])] + IGM.TAGS_BN.split()))
+                cap = f"{spec.get('caption', '').strip()}\n.\nketumi.chat 🔗 link in bio\n.\n{tags}"
+                IGM.queue_add("reel", IGM.asset(WORK / rid / "reel.mp4", f"r-{rid}.mp4"), cap, rid); spec["ig"] = True; ig_n += 1
+            except Exception as e: print("IG Q FAIL", rid, e)
+        if spec["fb"] and spec["yt"] and (spec.get("ig") or not ig_on):
             pool_drop(rid)
         else:
             (POOL / f"{rid}.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")

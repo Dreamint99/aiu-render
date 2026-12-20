@@ -9,6 +9,7 @@ on:
       n: { description: "reels", default: "6" }
       upload: { description: "schedule on the page (yes/no)", default: "yes" }
       force: { description: "ignore the 3-day buffer check (yes/no)", default: "no" }
+      posters: { description: "instagram posters", default: "5" }
 concurrency:
   group: ketumi
   cancel-in-progress: false
@@ -30,11 +31,20 @@ jobs:
           FISH_API_KEY: ${{ secrets.KT_FISH_KEY }}
           PAGE_TOKEN: ${{ secrets.KT_PAGE_TOKEN }}
           KT_YT_TOKEN: ${{ secrets.KT_YT_TOKEN }}
+          IG_TOKEN: ${{ secrets.KT_IG_TOKEN }}
           KT_FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
           KT_ROOT: ${{ github.workspace }}
           GH_TOKEN: ${{ github.token }}
           KT_NO_UPLOAD: ${{ inputs.upload == 'no' && '1' || '' }}
         run: python3 ketumi/daily.py run ${{ inputs.n || '6' }}
+      - name: instagram posters (4:5 stills, mostly English)
+        if: always() && inputs.upload != 'no'
+        env:
+          GEMINI_KEY: ${{ secrets.KT_GEMINI_KEY }}
+          KT_ROOT: ${{ github.workspace }}
+          GH_TOKEN: ${{ github.token }}
+          KT_FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
+        run: python3 ketumi/ig.py tidy && python3 ketumi/ig.py posters ${{ inputs.posters || '5' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ketumi-reels, path: "ketumi_work/*/reel.mp4", retention-days: 3, if-no-files-found: ignore }
@@ -43,5 +53,5 @@ jobs:
         run: |
           git config user.name "ketumi-reels"
           git config user.email "actions@users.noreply.github.com"
-          git add -A ketumi/recent.json ketumi/schedule.json ketumi/pending 2>/dev/null || true
+          git add -A ketumi/recent.json ketumi/schedule.json ketumi/pending ketumi/ig_queue.json ketumi/ig_recent.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -qm "ketumi: reels $(date -u +%F)" && git pull -q --rebase && git push -q)

@@ -16,7 +16,13 @@ export type KTScene = {
   shot?: string;        // feature screenshot name (public/ketumi/_shots/<shot>.jpg)
   notice?: { name: string; lines: string[] };
 };
-export type KTProps = { id: string; music: string; musicStart?: number; theme: number; scenes: KTScene[] };
+export type KTProps = { id: string; music: string; musicStart?: number; theme: number; scenes: KTScene[]; lang?: "bn" | "en" };
+// UI strings per language (lang "en" = Instagram cut)
+const STR = {
+  bn: { stranger: "অচেনা কেউ", online: "● অনলাইন", missing: "নিখোঁজ!", name: "নাম", found: "খুঁজে পেলে: ketumi.chat", urgent: "জরুরি", who: "কে তুমি?", free: "ফ্রি · নাম লাগে না · অ্যাপ লাগে না", brand: "কে তুমি? · ketumi.chat", soul: "মনের মানুষ" },
+  en: { stranger: "Stranger", online: "● online", missing: "MISSING!", name: "Name", found: "If found: ketumi.chat", urgent: "URGENT", who: "Who are you?", free: "Free · No name · No app", brand: "ketumi.chat", soul: "My soulmate" },
+};
+let L = STR.bn;
 
 const THEMES = [
   ["#3a2fd0", "#1d1784", "#5a4ff0"], // violet night
@@ -161,8 +167,8 @@ const ChatPanel: React.FC<{ hist: { spk: "m" | "f"; text: string; at: number }[]
     <div style={{ position: "absolute", left: 70, right: 70, top: 170, height: 940, borderRadius: 60, background: "rgba(255,246,220,.96)", border: `8px solid ${C.ink}`, boxShadow: `16px 16px 0 ${C.ink}`, overflow: "hidden" }}>
       <div style={{ height: 120, background: C.ink, display: "flex", alignItems: "center", padding: "0 40px", gap: 22 }}>
         <div style={{ width: 70, height: 70, borderRadius: 99, background: C.yel, border: "5px solid #fff", fontFamily: HEAD, fontSize: 48, fontWeight: 800, textAlign: "center", lineHeight: "64px", color: C.ink }}>?</div>
-        <div style={{ fontFamily: HEAD, fontSize: 50, fontWeight: 800, color: "#fff" }}>অচেনা কেউ</div>
-        <div style={{ marginLeft: "auto", fontFamily: BODY, fontSize: 34, color: C.mint }}>● অনলাইন</div>
+        <div style={{ fontFamily: HEAD, fontSize: 50, fontWeight: 800, color: "#fff" }}>{L.stranger}</div>
+        <div style={{ marginLeft: "auto", fontFamily: BODY, fontSize: 34, color: C.mint }}>{L.online}</div>
       </div>
       <div style={{ position: "absolute", left: 30, right: 30, bottom: 40, display: "flex", flexDirection: "column", gap: 26 }}>
         {show.map((m, i) => {
@@ -201,18 +207,18 @@ const Notice: React.FC<{ who: "m" | "f"; name: string; lines: string[] }> = ({ w
   return (
     <div style={{ position: "absolute", left: 110, right: 110, top: 160 + (1 - s) * -900, height: 960, background: "#fbf3df", border: `8px solid ${C.ink}`, boxShadow: `16px 16px 0 ${C.ink}`, transform: `rotate(${-2 + Math.sin(f / 40)}deg)`, padding: "30px 44px" }}>
       <div style={{ position: "absolute", left: "50%", top: -26, marginLeft: -60, width: 120, height: 44, background: "rgba(255,216,74,.85)", transform: "rotate(-4deg)" }} />
-      <div style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 118, color: C.red, textAlign: "center", lineHeight: 1 }}>নিখোঁজ!</div>
+      <div style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 118, color: C.red, textAlign: "center", lineHeight: 1 }}>{L.missing}</div>
       <div style={{ display: "flex", gap: 30, marginTop: 26 }}>
         <div style={{ width: 300, height: 340, border: `6px solid ${C.ink}`, background: who === "m" ? "#bfe9ff" : "#ffd6e6", overflow: "hidden", display: "flex", justifyContent: "center", flexShrink: 0 }}>
           <div style={{ marginTop: 10 }}><Char who={who} size={290} t={30} /></div>
         </div>
         <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 40, lineHeight: 1.35, color: C.ink }}>
-          <div style={{ fontFamily: HEAD, fontSize: 56, fontWeight: 800 }}>নাম: {name}</div>
+          <div style={{ fontFamily: HEAD, fontSize: 56, fontWeight: 800 }}>{L.name}: {name}</div>
           {lines.slice(0, 4).map((l, i) => <div key={i} style={{ opacity: T(f, 8 + i * 6, 16 + i * 6) }}>• {l}</div>)}
         </div>
       </div>
-      <div style={{ marginTop: 30, fontFamily: HEAD, fontWeight: 800, fontSize: 50, color: C.ink, textAlign: "center", borderTop: `5px dashed ${C.ink}`, paddingTop: 20 }}>খুঁজে পেলে: ketumi.chat</div>
-      <div style={{ position: "absolute", right: 30, bottom: 160, transform: `scale(${2.4 - st * 1.4}) rotate(-14deg)`, opacity: st, border: `8px solid ${C.red}`, color: C.red, fontFamily: HEAD, fontWeight: 800, fontSize: 64, padding: "4px 24px", borderRadius: 14 }}>জরুরি</div>
+      <div style={{ marginTop: 30, fontFamily: HEAD, fontWeight: 800, fontSize: 50, color: C.ink, textAlign: "center", borderTop: `5px dashed ${C.ink}`, paddingTop: 20 }}>{L.found}</div>
+      <div style={{ position: "absolute", right: 30, bottom: 160, transform: `scale(${2.4 - st * 1.4}) rotate(-14deg)`, opacity: st, border: `8px solid ${C.red}`, color: C.red, fontFamily: HEAD, fontWeight: 800, fontSize: 64, padding: "4px 24px", borderRadius: 14 }}>{L.urgent}</div>
     </div>
   );
 };
@@ -223,13 +229,13 @@ const Cta: React.FC = () => {
   return (
     <AbsoluteFill style={{ alignItems: "center", top: 230 }}>
       <div style={{ transform: `scale(${a}) rotate(${-4 + Math.sin(f / 10) * 2}deg)` }}>
-        <Sticker bg={C.yel} r={70} sh={18} style={{ padding: "30px 80px 44px", fontFamily: HEAD, fontSize: 190, fontWeight: 800, lineHeight: 1 }}>কে তুমি?</Sticker>
+        <Sticker bg={C.yel} r={70} sh={18} style={{ padding: "30px 80px 44px", fontFamily: HEAD, fontSize: 190, fontWeight: 800, lineHeight: 1 }}>{L.who}</Sticker>
       </div>
       <div style={{ marginTop: 60, transform: `scale(${b})` }}>
         <div style={{ background: C.ink, color: "#fff", borderRadius: 999, padding: "22px 60px 30px", fontFamily: HEAD, fontWeight: 800, fontSize: 92, border: `6px solid #fff`, boxShadow: `0 0 0 ${10 + Math.sin(f / 5) * 6}px rgba(255,216,74,.35)` }}>ketumi.chat</div>
       </div>
       <div style={{ marginTop: 50, transform: `translateY(${(1 - c) * 80}px)`, opacity: c, fontFamily: HEAD, fontWeight: 800, fontSize: 54, color: "#fff", textAlign: "center", lineHeight: 1.35, textShadow: `5px 5px 0 ${C.ink}` }}>
-        ফ্রি · নাম লাগে না · অ্যাপ লাগে না
+        {L.free}
       </div>
     </AbsoluteFill>
   );
@@ -259,7 +265,8 @@ const Stage: React.FC<{ sc: KTScene; from: number; prevSpk?: string; isCta: bool
   );
 };
 
-export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 0 }) => {
+export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 0, lang = "bn" }) => {
+  L = STR[lang] || STR.bn;
   const st = starts(scenes);
   const total = scenes.reduce((a, s) => a + s.dur, 0);
   // chat history across consecutive chat scenes
@@ -278,7 +285,7 @@ export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 
             {s.type === "hook" && <BigText text={s.show || s.say} />}
             {s.type === "chat" && <ChatPanel hist={hist[i]} />}
             {s.type === "feature" && <Feature shot={s.shot || "home"} label={s.show || ""} />}
-            {s.type === "notice" && <Notice who={s.spk === "m" ? "f" : "m"} name={s.notice?.name || "মনের মানুষ"} lines={s.notice?.lines || []} />}
+            {s.type === "notice" && <Notice who={s.spk === "m" ? "f" : "m"} name={s.notice?.name || L.soul} lines={s.notice?.lines || []} />}
             {s.type === "cta" && <Cta />}
             <Stage sc={s} from={st[i]} isCta={s.type === "cta"} />
             <Caption text={s.say} dur={s.dur} />
@@ -288,7 +295,7 @@ export const KTDaily: React.FC<KTProps> = ({ scenes, music, theme, musicStart = 
         </Sequence>
       ))}
       {/* corner brand */}
-      <div style={{ position: "absolute", left: 40, top: 60, fontFamily: HEAD, fontWeight: 800, fontSize: 40, color: "#fff", background: "rgba(16,10,50,.55)", padding: "4px 22px 8px", borderRadius: 999 }}>কে তুমি? · ketumi.chat</div>
+      <div style={{ position: "absolute", left: 40, top: 60, fontFamily: HEAD, fontWeight: 800, fontSize: 40, color: "#fff", background: "rgba(16,10,50,.55)", padding: "4px 22px 8px", borderRadius: 999 }}>{L.brand}</div>
     </AbsoluteFill>
   );
 };
