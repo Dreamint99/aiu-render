@@ -7,9 +7,10 @@ import { C, HEAD, BODY, Sticker, Sky, clamp } from "./KeTumiReel";
 import { Char } from "./KTDaily";
 import SONG1 from "./song-lines.json";
 import SONG2_ from "./song-lines2.json";
+import SONG3_ from "./song-lines3.json";
 
 type Ln = { t: number; spk: "m" | "f" | "b"; text: string; sung?: boolean };
-type SongT = { audio: string; dur: number; bpm?: number; drops: number[]; tint?: string; lines: Ln[] };
+type SongT = { audio: string; dur: number; bpm?: number; drops: number[]; tint?: string; theme?: string; title?: string; cta?: string; lines: Ln[] };
 export const SONG2 = SONG2_ as SongT;
 // one song per render tab: the top component sets these before its children render
 let SONG = SONG1 as SongT;
@@ -17,6 +18,49 @@ let LINES = SONG.lines;
 let BEAT = 60 / (SONG.bpm || 100);
 export const SONG_FRAMES = Math.round(SONG1.dur * 30);
 export const SONG2_FRAMES = Math.round(SONG2.dur * 30);
+export const SONG3 = SONG3_ as SongT;
+export const SONG3_FRAMES = Math.round(SONG3.dur * 30);
+
+// football night stadium: striped pitch, lines, floodlights
+const Pitch: React.FC = () => {
+  const f = useCurrentFrame();
+  const W = "rgba(255,255,255,.55)";
+  return (
+    <AbsoluteFill style={{ background: "linear-gradient(180deg,#05140c 0%,#0b3a1f 38%,#137a3c 100%)" }}>
+      {Array.from({ length: 10 }).map((_, i) => (
+        <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 560 + i * 140, height: 140, background: i % 2 ? "rgba(255,255,255,.05)" : "transparent" }} />
+      ))}
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1180, height: 6, background: W }} />
+      <div style={{ position: "absolute", left: 540 - 210, top: 1183 - 210, width: 420, height: 420, borderRadius: "50%", border: `6px solid ${W}` }} />
+      <div style={{ position: "absolute", left: 60, right: 60, top: 560, bottom: -20, border: `6px solid ${W}`, borderBottom: "none" }} />
+      <div style={{ position: "absolute", left: 300, right: 300, top: 560, height: 200, border: `6px solid ${W}`, borderTop: "none" }} />
+      {[0, 1].map((k) => (
+        <div key={k} style={{ position: "absolute", top: -260, [k ? "right" : "left"]: -260, width: 900, height: 900, borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(255,250,215,.55), rgba(255,250,215,.12) 40%, transparent 70%)", opacity: 0.75 + 0.25 * Math.sin(f / 9 + k * 2) }} />
+      ))}
+      {Array.from({ length: 34 }).map((_, i) => (
+        <div key={"c" + i} style={{ position: "absolute", left: (i * 97) % 1080, top: 380 + ((i * 53) % 150), width: 7, height: 7, borderRadius: 4,
+          background: ["#ffd84a", "#ff6b9d", "#fff"][i % 3], opacity: 0.25 + 0.6 * Math.abs(Math.sin(f / 7 + i)) }} />
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+const Score: React.FC<{ now: number }> = ({ now }) => {
+  const goals = LINES.filter((l) => l.t <= now && /^গোল\?/.test(l.text)).length;
+  const min = Math.min(90, Math.floor((now / SONG.dur) * 90));
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 168, display: "flex", justifyContent: "center" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "8px 26px", borderRadius: 18, background: "rgba(8,20,14,.88)", border: "3px solid #ffd84a",
+        fontFamily: HEAD, fontWeight: 800, fontSize: 38, color: "#fff" }}>
+        <span>তুমি</span>
+        <span style={{ background: "#ffd84a", color: C.ink, borderRadius: 10, padding: "0 14px" }}>{goals} - {goals}</span>
+        <span>আমি</span>
+        <span style={{ color: "#3fe0b0", fontSize: 32 }}>⏱ {min}'</span>
+      </div>
+    </div>
+  );
+};
 
 const Hearts: React.FC<{ burst: number }> = ({ burst }) => {
   const f = useCurrentFrame();
@@ -32,7 +76,7 @@ const Hearts: React.FC<{ burst: number }> = ({ burst }) => {
 };
 
 // Gen-Z layer: emoji bursts per line, giant sticker word on every sung line, glitch flash on chorus drops
-const EMO: [RegExp, string][] = [[/শরম|shy/i, "🫣"], [/ধড়ফড়|racing/i, "💓"], [/জ্বল/, "🔥"], [/নিন্দ|রাইত/, "🌙"], [/Kiss|💋/, "💋"], [/চুপ/, "🤫"], [/বালা পাই|love/i, "💘"], [/miss|ফড়ের/i, "🥺"], [/How are you|খবর/, "👋"], [/হাত|hand/i, "🤝"], [/চান|চউখ/, "✨"], [/সহজ/, "😏"], [/^পান|লাল পান/, "🍃"], [/গান/, "🎶"], [/কান/, "👂"], [/টান/, "🧲"], [/মান/, "😤"], [/পরান/, "💗"], [/জান/, "😘"]];
+const EMO: [RegExp, string][] = [[/ব্যালন|ট্রফি/, "🏆"], [/পেনাল্টি|গোল/, "⚽"], [/হলুদ কার্ড/, "🟨"], [/রেড কার্ড/, "🟥"], [/অফসাইড/, "🚩"], [/ভিএআর|রিপ্লে/, "📺"], [/হুইসেল/, "📣"], [/রাজকীয়|Real/, "👑"], [/হাসি|হাসো/, "😊"], [/প্রেম|ভালোবাসা/, "💖"], [/শরম|shy/i, "🫣"], [/ধড়ফড়|racing/i, "💓"], [/জ্বল/, "🔥"], [/নিন্দ|রাইত/, "🌙"], [/Kiss|💋/, "💋"], [/চুপ/, "🤫"], [/বালা পাই|love/i, "💘"], [/miss|ফড়ের/i, "🥺"], [/How are you|খবর/, "👋"], [/হাত|hand/i, "🤝"], [/চান|চউখ/, "✨"], [/সহজ/, "😏"], [/^পান|লাল পান/, "🍃"], [/গান/, "🎶"], [/কান/, "👂"], [/টান/, "🧲"], [/মান/, "😤"], [/পরান/, "💗"], [/জান/, "😘"]];
 const emoOf = (t: string) => (EMO.find(([r]) => r.test(t)) || [null, ""])[1];
 
 const EmojiBurst: React.FC<{ now: number }> = ({ now }) => {
@@ -163,7 +207,7 @@ const Cta: React.FC<{ k: number }> = ({ k }) => {
       </div>
       <div style={{ marginTop: 56, opacity: b, transform: `scale(${0.7 + b * 0.3})`, background: C.ink, color: "#fff", borderRadius: 999, padding: "20px 60px 28px", fontFamily: HEAD, fontWeight: 800, fontSize: 88, border: "6px solid #fff", boxShadow: `0 0 0 ${10 + Math.sin(f / 5) * 6}px rgba(255,216,74,.35)` }}>ketumi.chat</div>
       <div style={{ marginTop: 44, opacity: b, fontFamily: HEAD, fontWeight: 800, fontSize: 54, color: "#fff", textAlign: "center", lineHeight: 1.35, textShadow: `5px 5px 0 ${C.ink}` }}>
-        অচেনা কারো সাথে কিতা খবর কও 😉
+        {SONG.cta || "অচেনা কারো সাথে কিতা খবর কও 😉"}
         <br />ফ্রি · নাম লাগে না
       </div>
     </AbsoluteFill>
@@ -190,13 +234,14 @@ export const KTSong: React.FC<{ song?: SongT }> = ({ song }) => {
     <AbsoluteFill style={{ background: C.bg2 }}>
       <Audio src={staticFile(SONG.audio)} />
       <div style={{ position: "absolute", inset: 0, transform: `scale(${1 + beat * 0.006})`, filter: SONG.tint }}>
-        <Sky />
+        {SONG.theme === "pitch" ? <Pitch /> : <Sky />}
       </div>
       <Hearts burst={burst} />
       <Sparkles />
       <div style={{ position: "absolute", inset: 0, transform: `translate(${drop * Math.sin(f * 3) * 14}px, ${drop * Math.cos(f * 2.3) * 10}px)` }}>
         <TopBrand />
         <ChatPanel now={now} />
+        {SONG.theme === "pitch" && <Score now={now} />}
       </div>
       <BigWord now={now} />
       <EmojiBurst now={now} />
@@ -207,7 +252,7 @@ export const KTSong: React.FC<{ song?: SongT }> = ({ song }) => {
         <Char who="f" size={420} t={30} talk={speaking === "f" || speaking === "b" ? mouth : 0} />
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1282, textAlign: "center", fontFamily: HEAD, fontWeight: 800, fontSize: 44, color: C.yel, textShadow: `4px 4px 0 ${C.ink}`, opacity: interpolate(f, [0, 10], [0, 1], clamp) }}>
-        ♪ সিলেটি তো সহজ, তাই না?
+        {SONG.title || "♪ সিলেটি তো সহজ, তাই না?"}
       </div>
       <Drop now={now} />
       {f >= ctaAt && <Cta k={f - ctaAt} />}
