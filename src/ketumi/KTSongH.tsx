@@ -6,7 +6,7 @@ import { C, HEAD, BODY, Sticker, clamp } from "./KeTumiReel";
 import SONG_ from "./song-lines4.json";
 
 type Ln = { t: number; spk: "m" | "f" | "b"; text: string; sung?: boolean };
-export type SongH = { audio: string; dur: number; title: string; cta: string; scenes: { t: number; img: string }[]; lines: Ln[]; accent?: string; vertical?: boolean };
+export type SongH = { audio: string; dur: number; title: string; cta: string; scenes: { t: number; img: string }[]; lines: Ln[]; accent?: string; vertical?: boolean; cards?: { t: number; end: number; say: string; mean: string }[]; tail?: number; ctaAt?: number };
 // one song per render tab: KTSongH sets these before its children render
 let SONG = SONG_ as SongH;
 let LINES = SONG.lines;
@@ -80,6 +80,38 @@ const WordCard: React.FC<{ now: number }> = ({ now }) => {
   );
 };
 
+// "what she says" → "what it means" decoder card (girls' song)
+const Decoder: React.FC<{ now: number }> = ({ now }) => {
+  const f = useCurrentFrame();
+  const c = (SONG.cards || []).find((x) => now >= x.t && now < x.end);
+  if (!c) return null;
+  const k = now - c.t;
+  const pop = (x: number) => interpolate(x, [0, 0.15, 0.3], [0.3, 1.1, 1], clamp);
+  const scan = interpolate(k, [0.35, 1.0], [0, 100], clamp);
+  const showMean = k > 1.0;
+  const out = interpolate(now, [c.end - 0.25, c.end], [1, 0], clamp);
+  const shake = showMean ? Math.sin(f * 2.2) * interpolate(k, [1.0, 1.4], [6, 0], clamp) : 0;
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: V ? 660 : 170, opacity: out }}>
+      <div style={{ transform: `scale(${pop(k)}) rotate(2deg)`, background: "#fff", color: C.ink, borderRadius: 40, padding: "10px 44px 18px", fontFamily: HEAD, fontWeight: 800, fontSize: V ? 64 : 56,
+        border: `6px solid ${C.ink}`, boxShadow: `10px 10px 0 ${PINK}` }}>
+        <span style={{ fontSize: V ? 34 : 30, color: "#b4236b", display: "block", marginBottom: -6 }}>সে বলে 💅</span>{c.say}
+      </div>
+      <div style={{ marginTop: 22, width: V ? 560 : 520, height: 16, borderRadius: 9, background: "rgba(255,255,255,.25)", overflow: "hidden", opacity: showMean ? 0 : 1 }}>
+        <div style={{ width: `${scan}%`, height: "100%", background: `linear-gradient(90deg, ${PINK}, ${GOLD})` }} />
+      </div>
+      <div style={{ marginTop: -4, fontFamily: HEAD, fontWeight: 800, fontSize: 30, color: "#fff", opacity: showMean ? 0 : 1, textShadow: "0 2px 8px #000" }}>অনুবাদ হচ্ছে... 🔍</div>
+      {showMean && (
+        <div style={{ marginTop: -40, transform: `scale(${pop(k - 1.0)}) rotate(-3deg) translateX(${shake}px)` }}>
+          <Sticker bg={GOLD} r={40} sh={12} style={{ padding: "6px 48px 20px", fontFamily: HEAD, fontWeight: 800, fontSize: V ? 76 : 64, lineHeight: 1.15, textAlign: "center" }}>
+            <span style={{ fontSize: V ? 34 : 30, display: "block", marginBottom: -4 }}>আসল মানে 👀</span>{c.mean}
+          </Sticker>
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};
+
 const Lyric: React.FC<{ now: number }> = ({ now }) => {
   const i = LINES.findIndex((l, k) => l.t <= now && (!LINES[k + 1] || LINES[k + 1].t > now));
   if (i < 0) return null;
@@ -135,7 +167,7 @@ export const KTSongH: React.FC<{ song?: SongH }> = ({ song }) => {
   const f = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const now = f / 30;
-  const ctaAt = durationInFrames - 6 * 30;
+  const ctaAt = SONG.ctaAt ? Math.round(SONG.ctaAt * 30) : durationInFrames - 6 * 30;
   return (
     <AbsoluteFill style={{ background: "#120826" }}>
       <Audio src={staticFile(SONG.audio)} />
@@ -145,6 +177,7 @@ export const KTSongH: React.FC<{ song?: SongH }> = ({ song }) => {
       <Brand />
       <div style={{ position: "absolute", right: V ? 0 : 56, left: V ? 0 : undefined, textAlign: "center", top: V ? 250 : 52, fontFamily: HEAD, fontWeight: 800, fontSize: 40, color: GOLD, textShadow: "0 3px 12px #000" }}>{SONG.title}</div>
       <WordCard now={now} />
+      <Decoder now={now} />
       <Lyric now={now} />
       {f >= ctaAt && <Cta k={f - ctaAt} />}
       <div style={{ position: "absolute", left: 0, bottom: 0, height: 6, width: `${(f / durationInFrames) * 100}%`, background: PINK }} />
