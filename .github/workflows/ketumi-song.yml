@@ -1,0 +1,22 @@
+# KeTumi song reel: renders comp KTSong (src/ketumi/KTSong.tsx + song-lines.json, audio public/ketumi/song/song.mp3).
+# Started by hand from video-studio; result is a 3-day artifact "ketumi-song".
+name: ketumi-song
+on:
+  workflow_dispatch:
+    inputs:
+      comp: { description: "composition id", default: "KTSong" }
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y fonts-noto-color-emoji >/dev/null && fc-cache -f >/dev/null
+      - run: npx remotion render src/ketumi/cloud.ts ${{ inputs.comp }} out/song.mp4 --concurrency=100% --crf=18 --log=error
+      - uses: actions/upload-artifact@v4
+        with: { name: ketumi-song, path: out/song.mp4, retention-days: 3 }
