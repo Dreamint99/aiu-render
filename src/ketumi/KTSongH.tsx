@@ -6,11 +6,13 @@ import { C, HEAD, BODY, Sticker, clamp } from "./KeTumiReel";
 import SONG_ from "./song-lines4.json";
 
 type Ln = { t: number; spk: "m" | "f" | "b"; text: string; sung?: boolean };
-type SongH = { audio: string; dur: number; title: string; cta: string; scenes: { t: number; img: string }[]; lines: Ln[] };
-const SONG = SONG_ as SongH;
-const LINES = SONG.lines;
-export const SONGH_FRAMES = Math.round(SONG.dur * 30);
-const PINK = "#ff9ccc", BLUE = "#bfe3ff", GOLD = "#ffd84a";
+export type SongH = { audio: string; dur: number; title: string; cta: string; scenes: { t: number; img: string }[]; lines: Ln[]; accent?: string; vertical?: boolean };
+// one song per render tab: KTSongH sets these before its children render
+let SONG = SONG_ as SongH;
+let LINES = SONG.lines;
+let V = false;
+export const SONGH_FRAMES = Math.round((SONG_ as SongH).dur * 30);
+let PINK = "#ff9ccc", BLUE = "#bfe3ff", GOLD = "#ffd84a";
 
 const Scenes: React.FC<{ now: number }> = ({ now }) => {
   const S = SONG.scenes;
@@ -40,8 +42,9 @@ const Floaters: React.FC = () => {
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       {Array.from({ length: 22 }).map((_, i) => {
         const speed = 0.55 + ((i * 37) % 10) / 14;
-        const y = 1120 - ((f * speed + i * 173) % 1300);
-        const x = ((i * 271) % 1920) + Math.sin((f + i * 40) / 40) * 40;
+        const H = V ? 1920 : 1080, W = V ? 1080 : 1920;
+        const y = H + 40 - ((f * speed + i * 173) % (H + 220));
+        const x = ((i * 271) % W) + Math.sin((f + i * 40) / 40) * 40;
         return <div key={i} style={{ position: "absolute", left: x, top: y, fontSize: 26 + ((i * 13) % 26), opacity: 0.55, transform: `rotate(${Math.sin((f + i * 9) / 30) * 25}deg)` }}>{items[i % items.length]}</div>;
       })}
     </AbsoluteFill>
@@ -64,13 +67,13 @@ const WordCard: React.FC<{ now: number }> = ({ now }) => {
   const out = interpolate(now, [end - 0.25, end], [1, 0], clamp);
   const pop = (x: number) => interpolate(x, [0, 0.15, 0.3], [0.4, 1.12, 1], clamp);
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", opacity: out, paddingBottom: a ? 40 : 150 }}>
-      <div style={{ transform: `scale(${pop(k)})`, background: "rgba(20,10,40,.72)", border: `4px solid ${PINK}`, borderRadius: 999, padding: "10px 54px 16px", fontFamily: HEAD, fontWeight: 800, fontSize: 70, color: "#fff" }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", opacity: out, paddingBottom: V ? (a ? 430 : 560) : a ? 40 : 150 }}>
+      <div style={{ transform: `scale(${pop(k)})`, background: "rgba(20,10,40,.72)", border: `4px solid ${PINK}`, borderRadius: 999, padding: "10px 54px 16px", fontFamily: HEAD, fontWeight: 800, fontSize: V ? 76 : 70, color: "#fff" }}>
         {q.text.replace(/[.…]/g, "")}
       </div>
       {a && (
         <div style={{ marginTop: 26, transform: `scale(${pop(ka)}) rotate(-3deg)` }}>
-          <Sticker bg={GOLD} r={46} sh={12} style={{ padding: "6px 70px 26px", fontFamily: HEAD, fontWeight: 800, fontSize: 120, lineHeight: 1.1 }}>{a.text.replace(/[।.…]/g, "")}</Sticker>
+          <Sticker bg={GOLD} r={46} sh={12} style={{ padding: "6px 70px 26px", fontFamily: HEAD, fontWeight: 800, fontSize: V ? 150 : 120, lineHeight: 1.1 }}>{a.text.replace(/[।.…]/g, "")}</Sticker>
         </div>
       )}
     </AbsoluteFill>
@@ -92,8 +95,8 @@ const Lyric: React.FC<{ now: number }> = ({ now }) => {
   const col = l.spk === "f" ? PINK : l.spk === "m" ? BLUE : GOLD;
   const fin = interpolate(now - l.t, [0, 0.25], [0, 1], clamp);
   return (
-    <div style={{ position: "absolute", left: 120, right: 120, bottom: 70, textAlign: "center", opacity: fin, transform: `translateY(${(1 - fin) * 20}px)` }}>
-      <div style={{ display: "inline-block", fontFamily: HEAD, fontWeight: 800, fontSize: l.sung ? 74 : 64, lineHeight: 1.3, color: "#fff",
+    <div style={{ position: "absolute", left: V ? 60 : 120, right: V ? 60 : 120, bottom: V ? 400 : 70, textAlign: "center", opacity: fin, transform: `translateY(${(1 - fin) * 20}px)` }}>
+      <div style={{ display: "inline-block", fontFamily: HEAD, fontWeight: 800, fontSize: V ? (l.sung ? 78 : 68) : l.sung ? 74 : 64, lineHeight: 1.3, color: "#fff",
         textShadow: "0 3px 18px rgba(0,0,0,.85), 0 0 2px #000" }}>
         <span style={{ color: col, marginRight: 14 }}>{l.sung ? "♪" : l.spk === "f" ? "💗" : l.spk === "m" ? "💙" : "💞"}</span>
         <span style={{ color: col }}>{chars.slice(0, shown).join("")}</span>
@@ -104,7 +107,7 @@ const Lyric: React.FC<{ now: number }> = ({ now }) => {
 };
 
 const Brand: React.FC = () => (
-  <div style={{ position: "absolute", left: 50, top: 40, display: "flex", alignItems: "center", gap: 18 }}>
+  <div style={{ position: "absolute", left: V ? 0 : 50, right: V ? 0 : undefined, top: V ? 150 : 40, display: "flex", alignItems: "center", justifyContent: "center", gap: 18 }}>
     <Sticker bg={C.yel} r={26} sh={7} style={{ padding: "2px 26px 10px", fontFamily: HEAD, fontWeight: 800, fontSize: 46, transform: "rotate(-4deg)", borderWidth: 5 }}>কে তুমি?</Sticker>
     <div style={{ background: C.ink, color: "#fff", borderRadius: 999, padding: "6px 26px 10px", fontFamily: HEAD, fontWeight: 800, fontSize: 36, border: "4px solid #fff" }}>ketumi.chat</div>
   </div>
@@ -126,7 +129,9 @@ const Cta: React.FC<{ k: number }> = ({ k }) => {
   );
 };
 
-export const KTSongH: React.FC = () => {
+export const KTSongH: React.FC<{ song?: SongH }> = ({ song }) => {
+  SONG = song || (SONG_ as SongH); LINES = SONG.lines; PINK = SONG.accent || "#ff9ccc";
+  V = useVideoConfig().height > useVideoConfig().width;
   const f = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const now = f / 30;
@@ -135,10 +140,10 @@ export const KTSongH: React.FC = () => {
     <AbsoluteFill style={{ background: "#120826" }}>
       <Audio src={staticFile(SONG.audio)} />
       <Scenes now={now} />
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,4,25,.35) 0%, transparent 22%, transparent 58%, rgba(10,4,25,.82) 100%)" }} />
+      <AbsoluteFill style={{ background: V ? "linear-gradient(180deg, rgba(10,4,25,.55) 0%, transparent 20%, transparent 50%, rgba(10,4,25,.85) 78%, rgba(10,4,25,.9) 100%)" : "linear-gradient(180deg, rgba(10,4,25,.35) 0%, transparent 22%, transparent 58%, rgba(10,4,25,.82) 100%)" }} />
       <Floaters />
       <Brand />
-      <div style={{ position: "absolute", right: 56, top: 52, fontFamily: HEAD, fontWeight: 800, fontSize: 40, color: GOLD, textShadow: "0 3px 12px #000" }}>{SONG.title}</div>
+      <div style={{ position: "absolute", right: V ? 0 : 56, left: V ? 0 : undefined, textAlign: "center", top: V ? 250 : 52, fontFamily: HEAD, fontWeight: 800, fontSize: 40, color: GOLD, textShadow: "0 3px 12px #000" }}>{SONG.title}</div>
       <WordCard now={now} />
       <Lyric now={now} />
       {f >= ctaAt && <Cta k={f - ctaAt} />}
