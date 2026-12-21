@@ -5,6 +5,8 @@ import { KTDaily, ktMeta } from "./KTDaily";
 import { KTPoster } from "./KTPoster";
 import { KTSongH, SONGH_FRAMES } from "./KTSongH";
 import SONG5 from "./song-lines5.json";
+import SONG13 from "./song-lines13.json";
+import SONG12 from "./song-lines12.json";
 import SONG11 from "./song-lines11.json";
 import SONG10 from "./song-lines10.json";
 import SONG9 from "./song-lines9.json";
@@ -23,6 +25,8 @@ const Root: React.FC = () =>
   React.createElement(Composition as any, { id: "KTSongV9", component: KTSongH, durationInFrames: Math.round(SONG9.dur * 30), fps: 30, width: 1080, height: 1920, defaultProps: { song: SONG9 } }),
   React.createElement(Composition as any, { id: "KTSongV10", component: KTSongH, durationInFrames: Math.round(SONG10.dur * 30), fps: 30, width: 1080, height: 1920, defaultProps: { song: SONG10 } }),
   React.createElement(Composition as any, { id: "KTSongV11", component: KTSongH, durationInFrames: Math.round(SONG11.dur * 30), fps: 30, width: 1080, height: 1920, defaultProps: { song: SONG11 } }),
+  React.createElement(Composition as any, { id: "KTSongV12", component: KTSongH, durationInFrames: Math.round(SONG12.dur * 30), fps: 30, width: 1080, height: 1920, defaultProps: { song: SONG12 } }),
+  React.createElement(Composition as any, { id: "KTSongV13", component: KTSongH, durationInFrames: Math.round(SONG13.dur * 30), fps: 30, width: 1080, height: 1920, defaultProps: { song: SONG13 } }),
   React.createElement(Composition as any, { id: "KTPoster", component: KTPoster, durationInFrames: 1, fps: 30, width: 1080, height: 1350, defaultProps: { kind: "quote", title: "Hi" } }),
   React.createElement(Composition as any, { id: "KTDaily", component: KTDaily, durationInFrames: 300, fps: 30, width: 1080, height: 1920, calculateMetadata: ktMeta, defaultProps: { id: "x", music: "ketumi/music.mp3", theme: 0, scenes: [] } }));
 registerRoot(Root);
