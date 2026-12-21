@@ -5,12 +5,18 @@ import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, HEAD, BODY, Sticker, Sky, clamp } from "./KeTumiReel";
 import { Char } from "./KTDaily";
-import SONG from "./song-lines.json";
+import SONG1 from "./song-lines.json";
+import SONG2_ from "./song-lines2.json";
 
 type Ln = { t: number; spk: "m" | "f" | "b"; text: string; sung?: boolean };
-const LINES = SONG.lines as Ln[];
-export const SONG_FRAMES = Math.round(SONG.dur * 30);
-const BEAT = 60 / (SONG.bpm || 100);
+type SongT = { audio: string; dur: number; bpm?: number; drops: number[]; tint?: string; lines: Ln[] };
+export const SONG2 = SONG2_ as SongT;
+// one song per render tab: the top component sets these before its children render
+let SONG = SONG1 as SongT;
+let LINES = SONG.lines;
+let BEAT = 60 / (SONG.bpm || 100);
+export const SONG_FRAMES = Math.round(SONG1.dur * 30);
+export const SONG2_FRAMES = Math.round(SONG2.dur * 30);
 
 const Hearts: React.FC<{ burst: number }> = ({ burst }) => {
   const f = useCurrentFrame();
@@ -26,7 +32,7 @@ const Hearts: React.FC<{ burst: number }> = ({ burst }) => {
 };
 
 // Gen-Z layer: emoji bursts per line, giant sticker word on every sung line, glitch flash on chorus drops
-const EMO: [RegExp, string][] = [[/শরম|shy/i, "🫣"], [/ধড়ফড়|racing/i, "💓"], [/জ্বল/, "🔥"], [/নিন্দ|রাইত/, "🌙"], [/Kiss|💋/, "💋"], [/চুপ/, "🤫"], [/বালা পাই|love/i, "💘"], [/miss|ফড়ের/i, "🥺"], [/How are you|খবর/, "👋"], [/হাত|hand/i, "🤝"], [/চান|চউখ/, "✨"], [/সহজ/, "😏"]];
+const EMO: [RegExp, string][] = [[/শরম|shy/i, "🫣"], [/ধড়ফড়|racing/i, "💓"], [/জ্বল/, "🔥"], [/নিন্দ|রাইত/, "🌙"], [/Kiss|💋/, "💋"], [/চুপ/, "🤫"], [/বালা পাই|love/i, "💘"], [/miss|ফড়ের/i, "🥺"], [/How are you|খবর/, "👋"], [/হাত|hand/i, "🤝"], [/চান|চউখ/, "✨"], [/সহজ/, "😏"], [/^পান|লাল পান/, "🍃"], [/গান/, "🎶"], [/কান/, "👂"], [/টান/, "🧲"], [/মান/, "😤"], [/পরান/, "💗"], [/জান/, "😘"]];
 const emoOf = (t: string) => (EMO.find(([r]) => r.test(t)) || [null, ""])[1];
 
 const EmojiBurst: React.FC<{ now: number }> = ({ now }) => {
@@ -164,7 +170,8 @@ const Cta: React.FC<{ k: number }> = ({ k }) => {
   );
 };
 
-export const KTSong: React.FC = () => {
+export const KTSong: React.FC<{ song?: SongT }> = ({ song }) => {
+  SONG = song || (SONG1 as SongT); LINES = SONG.lines; BEAT = 60 / (SONG.bpm || 100);
   const f = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const now = f / 30;
@@ -182,7 +189,7 @@ export const KTSong: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.bg2 }}>
       <Audio src={staticFile(SONG.audio)} />
-      <div style={{ position: "absolute", inset: 0, transform: `scale(${1 + beat * 0.006})` }}>
+      <div style={{ position: "absolute", inset: 0, transform: `scale(${1 + beat * 0.006})`, filter: SONG.tint }}>
         <Sky />
       </div>
       <Hearts burst={burst} />
