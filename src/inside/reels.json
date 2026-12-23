@@ -1,5 +1,8 @@
 {
  "heart": {
+  "title": "Your Heart Can Beat Outside Your Body 🫀",
+  "tags": ["heart", "how the heart works", "heart beating outside body", "human heart", "heart facts"],
+  "faq": "Can a heart beat outside the body? Yes, for a while, because it makes its own electrical signal.",
   "sets": ["blood"],
   "hide": ["flatbone"],
   "bg": ["#3a0d16", "#07060c"],
@@ -14,6 +17,9 @@
   ]
  },
  "bite": {
+  "title": "What Happens to One Bite of Food Inside You 🍔",
+  "tags": ["digestion", "digestive system", "how digestion works", "food journey", "stomach"],
+  "faq": "How long does food stay inside you? Usually more than a day from mouth to exit, most of it in the large intestine.",
   "sets": ["digestive", "airway"],
   "hide": ["nose", "larynx", "trachea", "bronchus", "tree", "diaphragm", "ribs"],
   "bg": ["#3b2110", "#080706"],
@@ -27,6 +33,9 @@
   ]
  },
  "breath": {
+  "title": "Hold Your Breath With This Video 😮‍💨",
+  "tags": ["hold your breath", "breath holding challenge", "lungs", "carbon dioxide", "why do we need to breathe"],
+  "faq": "Why do you feel the urge to breathe? Mostly because carbon dioxide builds up, not because oxygen runs out.",
   "sets": ["airway", "brain"],
   "hide": ["nose", "pituitary"],
   "bg": ["#0c2a3a", "#05070d"],
