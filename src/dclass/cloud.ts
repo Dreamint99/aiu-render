@@ -1,3 +1,3 @@
 import { registerRoot } from "remotion";
-import { DclassRoot } from "./Root";
-registerRoot(DclassRoot);
+import { DclassAll } from "./Root";
+registerRoot(DclassAll);

@@ -3,6 +3,7 @@
 // overlays (ink stamps, document ticker) on top. The usdoc engine itself is untouched.
 import React from "react";
 import { AbsoluteFill, Img, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { Crt, NetHops, Printer } from "./Hack";
 import { A, AMBER, FPS, Film, H, INK, MONO, PAPER, RED, SANS, SERIF, Shot, UsDoc, W, coverPlace, eo, io, kbAt, lerp, ramp } from "../usdoc/Engine";
 
 const TYPE = "DcType", STAMPF = "DcStamp";
@@ -445,6 +446,9 @@ const DcShot: React.FC<{ id: string; s: Shot; film: any }> = ({ id, s, film }) =
     case "dc_count": return <DcCount s={s} f={f} />;
     case "dc_files": return <DcFiles s={s} f={f} />;
     case "dc_bars": return <DcBars s={s} f={f} />;
+    case "dc_crt": return <Crt id={id} s={s} f={f} w={W} h={H} len={s.dur + (s.ovl || 0)} />;
+    case "dc_printer": return <Printer id={id} s={s} f={f} w={W} h={H} len={s.dur + (s.ovl || 0)} />;
+    case "dc_net": return <NetHops id={id} s={s} f={f} w={W} h={H} len={s.dur + (s.ovl || 0)} />;
     default: return null;
   }
 };
