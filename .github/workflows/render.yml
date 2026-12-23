@@ -53,7 +53,7 @@ jobs:
           gh release download "in-${{ inputs.id }}" -p "in-${{ inputs.id }}.tar.gz" -D /tmp -R "${{ github.repository }}"
           tar xzf "/tmp/in-${{ inputs.id }}.tar.gz" -C public
       - name: render frames ${{ matrix.a }}-${{ matrix.b }}
-        run: npx remotion render "src/${{ inputs.kind }}/cloud.ts" "${{ inputs.comp }}" "out/c${{ matrix.i }}.mp4" --props="public/${{ inputs.kind }}/${{ inputs.id }}/props.json" --frames=${{ matrix.a }}-${{ matrix.b }} --gl=swangle --concurrency=100% --crf=18 --log=error
+        run: npx remotion render "src/${{ inputs.kind }}/cloud.ts" "${{ inputs.comp }}" "out/c${{ matrix.i }}.mp4" --props="public/${{ inputs.kind }}/${{ inputs.id }}/props.json" --frames=${{ matrix.a }}-${{ matrix.b }} --gl=swangle --concurrency=100% --crf=18 --log=error ${{ inputs.kind == 'inside' && '--timeout=120000' || '' }}
       - uses: actions/upload-artifact@v4
         with: { name: "c-${{ inputs.id }}-${{ matrix.i }}", path: "out/c${{ matrix.i }}.mp4", retention-days: 1 }
 
