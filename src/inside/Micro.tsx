@@ -194,10 +194,10 @@ const Fiber: React.FC<{ f: number }> = ({ f }) => {
 /* ---------- gut wall ---------- */
 const VILLI = Array.from({ length: 96 }, (_, i) => ({ x: ((i % 12) - 5.5) * 1.15 + (R("vx" + i) - 0.5) * 0.45 + (Math.floor(i / 12) % 2) * 0.5, z: 2.4 - Math.floor(i / 12) * 1.15 + (R("vz" + i) - 0.5) * 0.4, h: 0.85 + R("vh" + i) * 0.35 }));
 const Villi: React.FC<{ f: number; stage: number }> = ({ f, stage }) => {
-  const g = useMemo(() => new THREE.CapsuleGeometry(0.42, 2.3, 10, 22).translate(0, 1.4, 0), []), m = useMemo(() => tissue("#c9665a", 0.05), []), floor = useMemo(() => tissue("#8e3a34", 0.03), []);
+  const g = useMemo(() => { const q = new THREE.LatheGeometry(smooth([[0.78, 0], [0.7, 0.5], [0.58, 1.2], [0.42, 2.0], [0.24, 2.6], [0.0001, 2.85]]), 30), v = q.getAttribute("position"); for (let i = 0; i < v.count; i++) { const y = v.getY(i), a = Math.atan2(v.getZ(i), v.getX(i)), w = 1 + 0.13 * Math.sin(a * 5 + y * 2.2) + 0.07 * Math.sin(y * 9); v.setXYZ(i, v.getX(i) * w, y, v.getZ(i) * w * 0.5); } q.computeVertexNormals(); return q; }, []), m = useMemo(() => tissue("#a8447e", 0.05, 1), []), floor = useMemo(() => tissue("#5a1f4a", 0.03, 1), []);
   return (<>
     <mesh material={floor} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -3]}><planeGeometry args={[26, 20]} /></mesh>
-    <Many geo={g} mat={m} items={VILLI.map((v, i) => ({ p: [v.x, -0.2, v.z] as P3, s: [1, v.h, 1] as P3, r: [Math.sin(f / 24 + v.z) * 0.09, i, Math.sin(f / 20 + v.x * 0.7 + v.z * 0.4) * 0.15] as P3 }))} />
+    <Many geo={g} mat={m} items={VILLI.map((v, i) => ({ p: [v.x, -0.2, v.z] as P3, s: [1, v.h, 1] as P3, r: [Math.sin(f / 24 + v.z) * 0.09, R("vt" + i) * 1.6 - 0.8, Math.sin(f / 20 + v.x * 0.7 + v.z * 0.4) * 0.15] as P3 }))} />
     {Array.from({ length: stage ? 64 : 34 }, (_, i) => { const u = (R("nu" + i) + f * 0.0045) % 1, v = VILLI[i % 96], sink = stage ? sm((u - 0.45) * 2.4) : 0, y = 3.6 + Math.sin(f / 16 + i) * 0.25 + R("ny" + i) * 1.4; return <Glow key={i} p={[THREE.MathUtils.lerp(-7 + u * 14, v.x, sink), THREE.MathUtils.lerp(y, 1.9 - Math.max(0, u - 0.86) * 9, sink), THREE.MathUtils.lerp(2 - R("nz" + i) * 7, v.z + 0.3, sink)]} s={0.36} c={i % 3 ? "#ffd566" : "#a8f07a"} o={0.9 * Math.min(1, (1 - u) * 6, u * 8)} />; })}
   </>);
 };

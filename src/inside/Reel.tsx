@@ -73,7 +73,7 @@ const usePaths = (gs: Group[] | null) => useMemo(() => {
   return o;
 }, [gs]);
 
-const MBG: Record<string, string> = { vessel: "#4d0d0e", neuron: "#0c0b33", kinesin: "#141c48", dna: "#082346", hunter: "#4a101a", clot: "#4a0f12", synapse: "#1a1140", hair: "#3b2c33", fiber: "#3c0f12", villi: "#4a1a16", alveoli: "#3a1220", filter: "#431611", acid: "#3e2a0a", joint: "#123044", flakes: "#33221c" };
+const MBG: Record<string, string> = { vessel: "#4d0d0e", neuron: "#0c0b33", kinesin: "#141c48", dna: "#082346", hunter: "#4a101a", clot: "#4a0f12", synapse: "#1a1140", hair: "#3b2c33", fiber: "#3c0f12", villi: "#2e1238", alveoli: "#3a1220", filter: "#431611", acid: "#3e2a0a", joint: "#123044", flakes: "#33221c" };
 const FOG: Record<string, [number, number]> = { vessel: [0.6, 6.5], neuron: [11, 24] };
 const isM = (l?: Line) => !!l && (!!l.micro || l.fx === "vessel");
 const mOf = (l: Line) => ({ kind: l.micro ?? "vessel", cam: l.cam ?? 0, stage: l.stage ?? 0, tint: l.tint ?? (l.co2 ? "co2" : ""), len: l.len });
