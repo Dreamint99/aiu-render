@@ -1,0 +1,45 @@
+{
+ "heart": {
+  "sets": ["blood"],
+  "hide": ["flatbone"],
+  "bg": ["#3a0d16", "#07060c"],
+  "beat": true,
+  "lines": [
+   {"t": "Your heart can keep beating... outside your body.", "at": [0.026, 1.3, 0.03], "r": 0.62, "az": -28, "el": 4, "on": ["heart", "artery", "vein"]},
+   {"t": "It doesn't need your brain to tell it to.", "at": [0, 1.36, 0], "r": 1.55, "az": 14, "el": 2, "on": ["heart", "artery", "vein"]},
+   {"t": "A tiny patch of cells fires its own electric spark.", "at": [0.012, 1.312, 0.03], "r": 0.44, "az": -34, "el": 10, "on": ["heart", "artery", "vein"], "fx": "spark"},
+   {"t": "Every squeeze pushes out about seventy milliliters of blood.", "at": [0.026, 1.3, 0.02], "r": 0.8, "az": 24, "el": 6, "on": ["heart", "artery", "vein"], "stat": ["70 ml", "every single beat"]},
+   {"t": "In just one minute, all of your blood goes around your entire body.", "fx": "vessel", "stat": ["60 sec", "one full lap"]},
+   {"t": "That's a hundred thousand beats a day. And the strangest part?", "at": [0.026, 1.3, 0.03], "r": 0.95, "az": -20, "el": 4, "on": ["heart", "artery", "vein"], "stat": ["100,000", "beats a day"]}
+  ]
+ },
+ "bite": {
+  "sets": ["digestive", "airway"],
+  "hide": ["nose", "larynx", "trachea", "bronchus", "tree", "diaphragm", "ribs"],
+  "bg": ["#3b2110", "#080706"],
+  "lines": [
+   {"t": "This one bite will spend more than a day inside you.", "at": [0, 1.515, 0.02], "r": 0.4, "az": 52, "el": 4, "on": ["mouth", "pharynx"], "path": "mouth"},
+   {"t": "In about ten seconds, muscles squeeze it down into your stomach.", "at": [0.01, 1.35, 0], "r": 0.78, "az": 34, "el": 4, "on": ["esophagus", "pharynx"], "path": "esophagus", "stat": ["10 sec", "mouth to stomach"]},
+   {"t": "For hours, acid churns it into a thick soup.", "at": [0.035, 1.165, 0.03], "r": 0.58, "az": 12, "el": 6, "on": ["stomach"], "path": "stomach", "stat": ["2-4 hours", "in the stomach"]},
+   {"t": "Then, meters of small intestine pull almost all the nutrition into your blood.", "at": [0.01, 1.02, 0.03], "r": 0.72, "az": -16, "el": 4, "on": ["small"], "path": "small", "stat": ["6 meters", "of small intestine"]},
+   {"t": "Your large intestine takes back the water. That can take over a day.", "at": [0, 0.99, 0], "r": 0.84, "az": 18, "el": 6, "on": ["large"], "path": "large", "stat": ["24+ hours", "in the colon"]},
+   {"t": "And what's left? Well... you know the rest.", "at": [0, 1.17, 0], "r": 1.5, "az": -24, "el": 3, "on": ["mouth", "esophagus", "stomach", "small", "large", "pharynx"]}
+  ]
+ },
+ "breath": {
+  "sets": ["airway", "brain"],
+  "hide": ["nose", "pituitary"],
+  "bg": ["#0c2a3a", "#05070d"],
+  "timer": 1,
+  "note": "Never try this in water",
+  "lines": [
+   {"t": "Hold your breath with me. Starting... now!", "at": [0, 1.31, 0.01], "r": 0.95, "az": -22, "el": 3, "on": ["tree", "trachea", "bronchus"], "fx": "inhale"},
+   {"t": "Right now, you still have plenty of oxygen.", "at": [0, 1.31, 0.01], "r": 0.72, "az": 18, "el": 5, "on": ["tree"], "fx": "o2", "hold": 24},
+   {"t": "But carbon dioxide is building up in your blood.", "fx": "vessel", "co2": true, "hold": 16},
+   {"t": "Your brain stem notices, and sounds the alarm.", "at": [0, 1.6, -0.02], "r": 0.6, "az": 62, "el": 0, "on": ["stem"], "fx": "alarm", "hold": 14},
+   {"t": "That burning urge to breathe isn't a lack of oxygen. It's the carbon dioxide.", "at": [0, 1.4, 0], "r": 1.4, "az": 20, "el": 3, "on": ["stem", "tree"], "fx": "alarm", "hold": 16},
+   {"t": "Now your diaphragm starts to jerk, trying to force a breath.", "at": [0, 1.19, 0.01], "r": 0.74, "az": -26, "el": 2, "on": ["diaphragm"], "fx": "spasm", "hold": 16},
+   {"t": "Okay... breathe! How many seconds did you last?", "at": [0, 1.31, 0.01], "r": 1.0, "az": 10, "el": 4, "on": ["tree", "trachea", "bronchus", "diaphragm"], "fx": "release", "hold": 20}
+  ]
+ }
+}
