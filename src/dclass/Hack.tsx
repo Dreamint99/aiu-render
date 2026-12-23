@@ -263,7 +263,10 @@ export const NetHops: React.FC<{ id: string; s: any; f: number; w: number; h: nu
   // camera holds on A0, then moves to B0 during the last `mv` seconds before B0.at (B0.at = arrival time)
   const mv = Math.max(0.01, Math.min(B0.at - A0.at, s.camMove || 2.4));
   const c = ci < cams.length - 1 ? io(cl((sec - (B0.at - mv)) / mv)) : 0;
-  const lon = lp(A0.ll[0], B0.ll[0], c), lat = lp(A0.ll[1], B0.ll[1], c), span = Math.max(s.minSpan ?? 9, Math.exp(lp(Math.log(A0.span), Math.log(B0.span), c)));
+  // big zooms: widen before panning (zoom out) or pan before zooming in, so the frame never sits on empty land mid-move
+  const big = Math.max(A0.span, B0.span) / Math.min(A0.span, B0.span) > 2.5, out = B0.span > A0.span;
+  const cs = big ? (out ? io(cl(c / 0.6)) : io(cl((c - 0.4) / 0.6))) : c, cp = big ? (out ? io(cl((c - 0.3) / 0.7)) : io(cl(c / 0.7))) : c;
+  const lon = lp(A0.ll[0], B0.ll[0], cp), lat = lp(A0.ll[1], B0.ll[1], cp), span = Math.max(s.minSpan ?? 9, Math.exp(lp(Math.log(A0.span), Math.log(B0.span), cs)));
   const drift = 0.0006 * span * Math.sin(f / 70);
   const ppd = (portrait ? h : w) / span, K = Math.cos((lat * Math.PI) / 180);
   const P = (a: number, b: number): [number, number] => [w / 2 + (a - lon - drift * 40) * ppd * K, h / 2 - (b - lat) * ppd];
