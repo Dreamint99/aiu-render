@@ -66,13 +66,13 @@ const PhotoTerminal: React.FC<{ id: string; s: any; f: number; fx: number; w: nu
   const SW = 1000, SH = 700, glowA = 0.5 + 0.06 * Math.sin(f / 9);
   const cx = (q[0][0] + q[2][0]) / 2, cy = (q[0][1] + q[2][1]) / 2, R = Math.hypot(q[2][0] - q[0][0], q[2][1] - q[0][1]);
   return <>
-    <Img src={staticFile(`usdoc/${id}/${s.src}`)} style={{ position: "absolute", left: ox, top: oy, width: pw, height: ph, filter: `brightness(${s.bright ?? 0.36}) contrast(1.15) saturate(0.7) sepia(0.15)` }} />
+    <Img src={staticFile(`usdoc/${id}/${s.src}`)} style={{ position: "absolute", left: ox, top: oy, width: pw, height: ph, filter: `brightness(${s.bright ?? 0.62}) contrast(1.1) saturate(0.75) sepia(0.12)` }} />
     {/* the screen's light falling on the bezel, case and keys */}
     <div style={{ position: "absolute", left: cx - R * 1.3, top: cy - R * 0.9, width: R * 2.6, height: R * 2.4, background: `radial-gradient(ellipse at 50% 40%, rgba(110,255,160,${0.20 * glowA}) 0%, rgba(110,255,160,${0.07 * glowA}) 35%, rgba(0,0,0,0) 65%)`, mixBlendMode: "screen" }} />
     <div style={{ position: "absolute", left: 0, top: 0, width: SW, height: SH, transformOrigin: "0 0", transform: quadMatrix(SW, SH, q) }}>
       <Screen lines={s.lines || []} hl={s.hl} f={fx} sw={SW} sh={SH} rows={s.rows || 15} phos={s.phos} />
     </div>
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 45% 40%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.75) 100%)" }} />
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 45% 40%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.5) 100%)" }} />
   </>;
 };
 
@@ -263,7 +263,7 @@ export const NetHops: React.FC<{ id: string; s: any; f: number; w: number; h: nu
   // camera holds on A0, then moves to B0 during the last `mv` seconds before B0.at (B0.at = arrival time)
   const mv = Math.max(0.01, Math.min(B0.at - A0.at, s.camMove || 2.4));
   const c = ci < cams.length - 1 ? io(cl((sec - (B0.at - mv)) / mv)) : 0;
-  const lon = lp(A0.ll[0], B0.ll[0], c), lat = lp(A0.ll[1], B0.ll[1], c), span = Math.exp(lp(Math.log(A0.span), Math.log(B0.span), c));
+  const lon = lp(A0.ll[0], B0.ll[0], c), lat = lp(A0.ll[1], B0.ll[1], c), span = Math.max(s.minSpan ?? 9, Math.exp(lp(Math.log(A0.span), Math.log(B0.span), c)));
   const drift = 0.0006 * span * Math.sin(f / 70);
   const ppd = (portrait ? h : w) / span, K = Math.cos((lat * Math.PI) / 180);
   const P = (a: number, b: number): [number, number] => [w / 2 + (a - lon - drift * 40) * ppd * K, h / 2 - (b - lat) * ppd];
@@ -273,18 +273,32 @@ export const NetHops: React.FC<{ id: string; s: any; f: number; w: number; h: nu
     ring.forEach(([a, b], i) => { const [x, y] = P(a, b); minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); d += (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); });
     if (maxx > -50 && minx < w + 50 && maxy > -50 && miny < h + 50) land.push(d + "Z");
   }
+  const gstep = span > 60 ? 15 : span > 20 ? 5 : 1, grid: any[] = [];
+  for (let g = Math.floor((lon - span) / gstep) * gstep; g <= lon + span; g += gstep) { const [x] = P(g, lat); grid.push(<line key={"gx" + g} x1={x} x2={x} y1={0} y2={h} stroke="rgba(150,190,210,0.10)" strokeWidth={1} />); }
+  for (let g = Math.floor((lat - span) / gstep) * gstep; g <= lat + span; g += gstep) { const [, y] = P(lon, g); grid.push(<line key={"gy" + g} x1={0} x2={w} y1={y} y2={y} stroke="rgba(150,190,210,0.10)" strokeWidth={1} />); }
   const pts = nodes.map((n) => P(n.ll[0], n.ll[1]));
+  // label de-clutter: a label that would sit on top of an earlier visible one moves up a line
+  const LH = portrait ? 80 : 70, lift: number[] = [];
+  nodes.forEach((n, i) => {
+    let dy = 0; const x = pts[i][0] + (n.dx || 0), y0 = pts[i][1] + (n.dy || 0);
+    for (let pass = 0; pass < 4; pass++) {
+      const hit = nodes.some((m, j) => j < i && sec >= m.at - 0.15 && m.name && Math.abs(pts[j][0] + (m.dx || 0) - x) < 260 && Math.abs(pts[j][1] + (m.dy || 0) + (lift[j] || 0) - (y0 + dy)) < LH);
+      if (!hit) break; dy -= LH;
+    }
+    lift[i] = dy;
+  });
   const arc = (a: [number, number], b: [number, number]) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dd = Math.hypot(b[0] - a[0], b[1] - a[1]); return { mx, my: my - dd * 0.18 }; };
   const qp = (a: [number, number], m: { mx: number; my: number }, b: [number, number], t: number): [number, number] => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * m.mx + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * m.my + t * t * b[1]];
   const D = s.draw || 1.1;
   const pulse = (f % 45) / 45;
-  const logOn = s.log !== false, logX = portrait ? w * 0.07 : w * 0.66, logY = portrait ? h * 0.74 : h * 0.66;
+  const logOn = s.log !== false, logX = portrait ? w * 0.06 : w * 0.6, logY = portrait ? (s.logY ?? h * 0.2) : h * 0.62;
   return (
-    <AbsoluteFill style={{ background: "#03080b", overflow: "hidden" }}>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #0b1a22 0%, #050b0f 70%, #020406 100%)" }} />
+    <AbsoluteFill style={{ background: "#0a1720", overflow: "hidden" }}>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #17303d 0%, #0d1d27 70%, #08121a 100%)" }} />
       <svg width={w} height={h} style={{ position: "absolute", inset: 0 }}>
         <defs><filter id="glw"><feGaussianBlur stdDeviation="3" /></filter></defs>
-        {land.map((d, i) => <path key={i} d={d} fill="#18232a" stroke="rgba(185,205,215,0.38)" strokeWidth={1} />)}
+        {grid}
+        {land.map((d, i) => <path key={i} d={d} fill="#3a4c55" stroke="rgba(225,235,240,0.7)" strokeWidth={1.4} />)}
         {nodes.map((n, i) => {
           if (!i) return null;
           const a = pts[i - 1], b = pts[i], m = arc(a, b), k = rp(sec, n.at - D, n.at, io);
@@ -300,19 +314,19 @@ export const NetHops: React.FC<{ id: string; s: any; f: number; w: number; h: nu
         })}
         {nodes.map((n, i) => {
           const k = rp(sec, n.at - 0.15, n.at + 0.35, eo); if (k <= 0) return null;
-          const [x0, y0] = pts[i], x = x0 + (n.dx || 0), y = y0 + (n.dy || 0), col = n.red ? REDC : AMB, isLast = i === nodes.filter((q) => sec >= q.at).length - 1;
+          const [x0, y0] = pts[i], x = x0 + (n.dx || 0), y = y0 + (n.dy || 0) + (lift[i] || 0), col = n.red ? REDC : AMB, isLast = i === nodes.filter((q) => sec >= q.at).length - 1;
           return <g key={"n" + i} opacity={k}>
-            <circle cx={x0} cy={y0} r={7} fill={col} />
+            <circle cx={x0} cy={y0} r={10} fill={col} stroke="#fff" strokeWidth={2} />
             {isLast ? <circle cx={x0} cy={y0} r={8 + 46 * pulse} fill="none" stroke={col} strokeWidth={2} opacity={1 - pulse} /> : null}
-            <text x={x + 16} y={y - 10} fill="#f3efe6" fontFamily={INTER} fontWeight={600} fontSize={portrait ? 34 : 24} letterSpacing={3} style={{ textTransform: "uppercase" } as any}>{n.name}</text>
-            {n.sub ? <text x={x + 16} y={y + (portrait ? 26 : 18)} fill="rgba(232,176,75,0.9)" fontFamily={PLEX} fontSize={portrait ? 22 : 16} letterSpacing={2}>{n.sub}</text> : null}
+            <text x={x + 16} y={y - 10} fill="#f3efe6" fontFamily={INTER} fontWeight={700} fontSize={portrait ? 44 : 38} letterSpacing={2} stroke="#06090c" strokeWidth={5} paintOrder="stroke" style={{ textTransform: "uppercase" } as any}>{n.name}</text>
+            {n.sub ? <text x={x + 16} y={y + (portrait ? 34 : 30)} fill="#ffc25e" fontFamily={PLEX} fontWeight={600} fontSize={portrait ? 30 : 26} letterSpacing={1} stroke="#06090c" strokeWidth={4} paintOrder="stroke">{n.sub}</text> : null}
           </g>;
         })}
       </svg>
-      <AbsoluteFill style={{ background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 1px, transparent 1px, transparent 3px)" }} />
-      {logOn ? <div style={{ position: "absolute", left: logX, top: logY, fontFamily: PLEX, fontSize: portrait ? 26 : 18, lineHeight: 1.55, color: "rgba(235,240,230,0.85)", textShadow: "0 1px 8px #000",
-        background: "rgba(3,8,11,0.6)", padding: portrait ? "18px 24px" : "12px 18px", borderLeft: `2px solid ${AMB}` }}>
-        <div style={{ color: AMB, letterSpacing: 4, fontSize: portrait ? 20 : 14, marginBottom: 6 }}>{s.title || "CONNECTION TRACE"}</div>
+      <AbsoluteFill style={{ background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 1px, transparent 3px)" }} />
+      {logOn ? <div style={{ position: "absolute", left: logX, top: logY, fontFamily: PLEX, fontWeight: 600, fontSize: portrait ? 32 : 28, lineHeight: 1.45, color: "#f1f3ee", textShadow: "0 1px 8px #000",
+        background: "rgba(3,8,11,0.82)", padding: portrait ? "20px 26px" : "18px 26px", borderLeft: `4px solid ${AMB}` }}>
+        <div style={{ color: AMB, letterSpacing: 3, fontSize: portrait ? 24 : 22, marginBottom: 8 }}>{s.title || "CONNECTION TRACE"}</div>
         {nodes.map((n, i) => {
           if (sec < n.at) return null;
           const txt = `${String(i + 1).padStart(2, "0")}  ${n.name.toUpperCase().padEnd(portrait ? 11 : 13)} ${n.sub || ""}`, k = Math.floor(rp(sec, n.at, n.at + 0.6) * txt.length);

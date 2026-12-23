@@ -496,7 +496,7 @@ export const Declass: React.FC<{ film: Film }> = ({ film }) => {
   let lastCnt = 0;
   const prevCnts = shots.map((s) => { const p = lastCnt; if (s.cnt !== undefined) lastCnt = s.cnt; return p; });
   return (
-    <AbsoluteFill style={{ background: "#000" }}>
+    <AbsoluteFill style={{ background: "#000", filter: (film as any).lift || undefined }}>
       <UsDoc film={film} />
       {shots.map((s, i) => {
         if (!isDc(s)) return null;

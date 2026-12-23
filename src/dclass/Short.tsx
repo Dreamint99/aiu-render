@@ -32,7 +32,14 @@ const Photo: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => {
   const sc = Math.max(W / s.iw, H / s.ih) * z, pw = s.iw * sc, ph = s.ih * sc;
   let x = W / 2 - cx * pw, y = H / 2 - cy * ph; x = Math.min(0, Math.max(W - pw, x)); y = Math.min(0, Math.max(H - ph, y));
   const dx = 2.5 * Math.sin(f / 51), dy = 2 * Math.sin(f / 63 + 1);
-  const grade = s.grade === "bw" ? "grayscale(1) contrast(1.12) brightness(0.92)" : s.grade === "warm" ? "sepia(0.18) saturate(0.85) contrast(1.06) brightness(0.95)" : "saturate(0.82) contrast(1.06) brightness(0.93)";
+  const grade = s.grade === "bw" ? "grayscale(1) contrast(1.12) brightness(0.92)" : s.grade === "warm" ? "sepia(0.18) saturate(0.85) contrast(1.06) brightness(0.95)" : typeof s.grade === "string" && s.grade.includes("(") ? s.grade : "saturate(0.82) contrast(1.06) brightness(0.98)";
+  if (s.fit === "print") { // whole photo as a framed print on a blurred copy of itself: no tight crop of faces
+    const pw2 = W * 0.8 * z, ph2 = pw2 * s.ih / s.iw, top = (s.ptop ?? 330) - (ph2 - W * 0.8 * s.ih / s.iw) * cy;
+    return <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
+      <Img src={S(id, s.img)} style={{ position: "absolute", inset: -60, width: W + 120, height: H + 120, objectFit: "cover", filter: "blur(44px) brightness(0.4) saturate(0.6)" }} />
+      <Img src={S(id, s.img)} style={{ position: "absolute", left: (W - pw2) / 2 + dx, top: top + dy, width: pw2, height: ph2, filter: grade, boxShadow: "0 30px 80px rgba(0,0,0,0.7)", border: "10px solid #ece6da" }} />
+    </AbsoluteFill>;
+  }
   return <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
     {s.blurfill ? <Img src={S(id, s.img)} style={{ position: "absolute", inset: -60, width: W + 120, height: H + 120, objectFit: "cover", filter: "blur(40px) brightness(0.45)" }} /> : null}
     <Img src={S(id, s.img)} style={{ position: "absolute", left: x + dx, top: y + dy, width: pw, height: ph, filter: grade }} />
@@ -62,7 +69,7 @@ const Body: React.FC<{ id: string; s: Shot }> = ({ id, s }) => {
 };
 
 /** big word captions: groups of up to 3 words (or ~16 chars), current word in amber, inside the Shorts safe area */
-const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
+const Captions: React.FC<{ words: Word[]; y?: number }> = ({ words, y = 1180 }) => {
   const f = useCurrentFrame();
   const groups: Word[][] = []; let g: Word[] = [];
   words.forEach((w, i) => {
@@ -75,7 +82,7 @@ const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
   const cur = groups.find((gr, i) => f >= gr[0].s - 2 && f < (groups[i + 1] ? Math.min(groups[i + 1][0].s - 2, gr[gr.length - 1].e + 18) : gr[gr.length - 1].e + 18));
   if (!cur) return null;
   const pop = rp(f, cur[0].s - 2, cur[0].s + 4);
-  return <div style={{ position: "absolute", left: 70, right: 130, top: 1180, textAlign: "center", transform: `scale(${lp(0.9, 1, io(pop))})`, opacity: pop }}>
+  return <div style={{ position: "absolute", left: 70, right: 130, top: y, textAlign: "center", transform: `scale(${lp(0.9, 1, io(pop))})`, opacity: pop }}>
     {cur.map((w, i) => <span key={i} style={{ fontFamily: "DcStamp", fontSize: 104, lineHeight: 1.08, letterSpacing: 1.5, textTransform: "uppercase",
       color: f >= w.s && f < w.e + 4 ? AMB : "#fff", WebkitTextStroke: "3px rgba(0,0,0,0.85)", paintOrder: "stroke fill",
       textShadow: "0 6px 26px rgba(0,0,0,0.9)", marginRight: 22 } as any}>{w.w.replace(/[",]/g, "")}</span>)}
@@ -106,7 +113,7 @@ export const DcShort: React.FC<{ film: ShortFilm }> = ({ film }) => {
         {cur?.credit ? <div style={{ position: "absolute", left: 72, top: lab ? 340 : 300, fontFamily: "InterV", fontSize: 21, color: "rgba(255,255,255,0.6)", textShadow: "0 1px 8px #000", maxWidth: 820 }}>{cur.credit}</div> : null}
         {cur?.loc ? <div style={{ position: "absolute", left: 72, top: 1060, fontFamily: "InterV", fontSize: 30, letterSpacing: 6, color: "rgba(255,255,255,0.9)", textTransform: "uppercase", textShadow: "0 2px 14px #000", opacity: rp(f - cur.from, 6, 20) }}>
           <span style={{ display: "inline-block", width: 12, height: 12, background: AMB, borderRadius: 9, marginRight: 16, verticalAlign: "middle" }} />{cur.loc}</div> : null}
-        <Captions words={film.words} />
+        <Captions words={film.words} y={cur?.capY ?? (cur?.k === "printer" ? 1470 : cur?.k === "crt" ? 1390 : cur?.fit === "print" ? 1500 : 1180)} />
       </> : null}
       {film.vo.map((v, i) => <Sequence key={"v" + i} from={v.from} layout="none"><Audio src={S(id, v.src)} /></Sequence>)}
       {film.sfx.map((x, i) => <Sequence key={"s" + i} from={x.from} durationInFrames={x.dur || 600} layout="none"><Audio src={S(id, x.src)} startFrom={x.ss || 0} volume={x.vol ?? 0.4} /></Sequence>)}
