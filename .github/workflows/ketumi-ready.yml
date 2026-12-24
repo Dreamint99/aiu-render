@@ -1,0 +1,30 @@
+# Posts ready-made reels (ketumi/ready/*.json + release "ketumi-pending") at the time written in each. Started by hand only.
+name: ketumi-ready-reels
+on:
+  workflow_dispatch:
+concurrency:
+  group: ketumi
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests msgpack numpy google-api-python-client google-auth
+      - name: post
+        env:
+          PAGE_TOKEN: ${{ secrets.KT_PAGE_TOKEN }}
+          KT_YT_TOKEN: ${{ secrets.KT_YT_TOKEN }}
+          KT_ROOT: ${{ github.workspace }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ketumi/ready.py
+      - name: remember what was posted
+        if: always()
+        run: |
+          git config user.name "ketumi-reels"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A ketumi/ready ketumi/schedule.json ketumi/ig_queue.json
+          git diff --cached --quiet || (git commit -qm "ketumi: ready reels $(date -u +%F)" && git pull -q --rebase && git push -q)
