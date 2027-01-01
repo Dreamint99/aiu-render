@@ -210,6 +210,8 @@ const DcPrint: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => 
   const mw = 1080, mh = 660, ps = Math.min(mw / s.w!, mh / s.h!), iw = s.w! * ps, ih = s.h! * ps;
   const cw = iw + 90, ch = ih + 90 + (s.cap ? 90 : 0);
   const k = ramp(f, 0, 16, eo), stamps: any[] = s.stamps || [];
+  // the whole caption must fit the paper strip: smaller type first, two lines if that is not enough
+  const capFit = (cw - 104) / (0.61 * Math.max(1, (s.cap || "").length)), capPx = Math.max(20, Math.min(30, capFit)), capWrap = capFit < 20;
   return (
     <AbsoluteFill style={{ background: "#0d0f11", overflow: "hidden" }}>
       <Img src={A(id, s.src!)} style={{ position: "absolute", inset: -80, width: W + 160, height: H + 160, objectFit: "cover", filter: "blur(40px) brightness(0.28) saturate(0.5)" }} />
@@ -221,7 +223,7 @@ const DcPrint: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => 
             <Img src={A(id, s.src!)} style={{ width: iw, height: ih, display: "block", filter: s.grade === "none" ? "none" : "contrast(1.06) saturate(0.82) sepia(0.12) brightness(0.96)" }} />
           </div>
           <PaperClip x={70} y={10} />
-          {s.cap ? <div style={{ position: "absolute", left: 60, bottom: 30, right: 60, background: "#efe9dc", padding: "10px 20px 8px", fontFamily: TYPE, fontSize: 30, color: "#22201c", boxShadow: "0 3px 8px rgba(0,0,0,0.3)", whiteSpace: "nowrap", overflow: "hidden" }}>
+          {s.cap ? <div style={{ position: "absolute", left: 32, bottom: capWrap ? 16 : 30, right: 32, background: "#efe9dc", padding: "10px 20px 8px", fontFamily: TYPE, fontSize: capPx, lineHeight: 1.25, color: "#22201c", boxShadow: "0 3px 8px rgba(0,0,0,0.3)", whiteSpace: capWrap ? "normal" : "nowrap", overflow: "hidden" }}>
             {(s.cap as string).slice(0, Math.floor(Math.max(0, (f - 14) / 1.2)))}</div> : null}
           {stamps.map((st: any, i: number) => (
             <div key={i} style={{ position: "absolute", left: st.x * cw, top: st.y * ch }}><InkStamp text={st.text} f={f} at={st.at * len} size={st.size || 70} rot={st.rot ?? -8} col={st.col} /></div>))}
