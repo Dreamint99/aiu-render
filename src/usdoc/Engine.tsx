@@ -328,7 +328,7 @@ const Quote: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
       <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: s.size || 64, lineHeight: 1.32, color: "#f3efe6", textAlign: "center", fontWeight: 300 }}>
         <span style={{ color: AMBER }}>“</span>{words.map((w, i) => <span key={i} style={{ opacity: 0.12 + 0.88 * ramp(f, 8 + i * per, 8 + i * per + 10) }}>{w}{i < words.length - 1 ? " " : ""}{i === words.length - 1 ? <span style={{ color: AMBER }}>”</span> : null}</span>)}
       </div>
-      <div style={{ fontFamily: SANS, fontSize: 22, letterSpacing: 5, color: "rgba(243,239,230,0.55)", marginTop: 46, textTransform: "uppercase", opacity: ramp(f, 30, 60) }}>{s.who}</div>
+      <div style={{ fontFamily: SANS, fontSize: 22, letterSpacing: 5, lineHeight: 1.5, textAlign: "center", color: "rgba(243,239,230,0.55)", marginTop: 46, textTransform: "uppercase", opacity: ramp(f, 30, 60) }}>{s.who}</div>
     </AbsoluteFill>
   );
 };
@@ -340,7 +340,7 @@ const Type: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
       {lines.map((l, i) => {
         const st = at; at += l.length * 1.6 + 14;
         const n = Math.floor(Math.max(0, Math.min(l.length, (f - st) / 1.6)));
-        return <div key={i} style={{ fontFamily: i === 0 ? MONO : MONO, fontSize: i === 0 ? 46 : 30, color: i === 0 ? "#f3efe6" : "rgba(243,239,230,0.6)", letterSpacing: 3, marginBottom: 18, minHeight: 50 }}>
+        return <div key={i} style={{ fontFamily: i === 0 ? MONO : MONO, fontSize: i === 0 ? Math.min(46, 1640 / (0.6 * l.length + 3 * l.length / 46)) : 30, whiteSpace: "nowrap", color: i === 0 ? "#f3efe6" : "rgba(243,239,230,0.6)", letterSpacing: 3, marginBottom: 18, minHeight: 50 }}>
           {l.slice(0, n)}<span style={{ opacity: n < l.length && f >= st && Math.floor(f / 8) % 2 === 0 ? 1 : 0, color: AMBER }}>▌</span></div>;
       })}
     </AbsoluteFill>
@@ -351,12 +351,12 @@ const Timeline: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
   const fi = s.focus ?? items.length - 1, x0 = W / 2 - fi * gap * io(Math.min(1, f / (len * 0.8)));
   return (
     <AbsoluteFill style={{ background: INK, overflow: "hidden" }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 600, height: 1, background: "rgba(243,239,230,0.25)" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 540, height: 1, background: "rgba(243,239,230,0.25)" }} />
       {items.map(([y, t], i) => {
         const a = ramp(f, 6 + i * 10, 26 + i * 10), on = i === fi;
         return <div key={i} style={{ position: "absolute", left: x0 + i * gap - 160, top: 420, width: 320, textAlign: "center", opacity: a * (on ? 1 : 0.5) }}>
-          <div style={{ fontFamily: MONO, fontSize: on ? 54 : 40, color: on ? AMBER : "#f3efe6", marginBottom: 40 }}>{y}</div>
-          <div style={{ width: on ? 16 : 10, height: on ? 16 : 10, borderRadius: 99, background: on ? AMBER : "#f3efe6", margin: "0 auto" }} />
+          <div style={{ fontFamily: MONO, fontSize: on ? 54 : 40, color: on ? AMBER : "#f3efe6", height: 72, lineHeight: "72px", marginBottom: 40 }}>{y}</div>
+          <div style={{ width: on ? 16 : 10, height: on ? 16 : 10, borderRadius: 99, background: on ? AMBER : "#f3efe6", margin: on ? "0 auto" : "3px auto" }} />
           <div style={{ fontFamily: SANS, fontSize: 24, color: "#f3efe6", marginTop: 34, lineHeight: 1.35 }}>{t}</div>
         </div>;
       })}

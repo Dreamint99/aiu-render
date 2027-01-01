@@ -219,7 +219,7 @@ const Compare: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
     <Chrome s={s} f={f}>
       <div style={{ position: "absolute", left: 300, width: 1320, top: base, height: 1, background: "rgba(243,239,230,0.3)" }} />
       {side(a, 640, 10)}{side(b, 1280, 34)}
-      {s.verdict ? <div style={{ position: "absolute", left: 0, right: 0, top: 330, textAlign: "center", fontFamily: MONO, fontWeight: 500, fontSize: 44, color: s.vc ? col(s.vc) : AMBER, opacity: ramp(f, 70, 90), transform: `scale(${1.15 - 0.15 * ramp(f, 70, 88, eo)})` }}>{s.verdict}</div> : null}
+      {s.verdict ? <div style={{ position: "absolute", left: 0, right: 0, top: 218, textAlign: "center", fontFamily: MONO, fontWeight: 500, fontSize: 40, color: s.vc ? col(s.vc) : AMBER, opacity: ramp(f, 70, 90), transform: `scale(${1.15 - 0.15 * ramp(f, 70, 88, eo)})` }}>{s.verdict}</div> : null}
     </Chrome>
   );
 };
