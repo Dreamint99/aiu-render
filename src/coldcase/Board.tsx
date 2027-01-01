@@ -101,7 +101,7 @@ const ItemBody: React.FC<{ id: string; it: Item; f: number; len: number }> = ({ 
       </div>;
     }
     case "note":
-      return <div style={{ ...base, background: "linear-gradient(160deg, #f3dc5e 0%, #e9c943 100%)", padding: w * 0.09, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
+      return <div style={{ ...base, background: "linear-gradient(160deg, #f3dc5e 0%, #e9c943 100%)", padding: w * 0.09, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center",
         fontFamily: MARKER, fontSize: w * (it.size || 0.12), color: "#1a1a1a", lineHeight: 1.15 }}>{(it.lines || [it.title]).map((l, i) => <div key={i}>{l}</div>)}</div>;
     case "tag":
       return <div style={{ ...base, background: "#121212", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SANS, fontWeight: 700, fontSize: h * 0.52, letterSpacing: h * 0.12, color: "#f2f2f2", borderRadius: 4,
