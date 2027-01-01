@@ -429,7 +429,7 @@ const DcBars: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
 
 // ---------------- overlays (any shot) ----------------
 const Ticker: React.FC<{ v: number; prev: number; total: number; f: number }> = ({ v, prev, total, f }) => {
-  const p = ramp(f, 6, 22, io), cur = Math.round(lerp(prev, v, p)), pad = (x: number) => String(x).padStart(3, "0");
+  const p = ramp(f, 6, 22, io), cur = Math.round(lerp(+prev, +v, p)), pad = (x: number) => String(x).padStart(3, "0");
   return <div style={{ position: "absolute", right: 90, top: 46, fontFamily: MONO, fontSize: 19, letterSpacing: 3, color: "rgba(243,239,230,0.85)", textShadow: "0 1px 8px #000", opacity: ramp(f, 0, 12),
     background: "rgba(10,10,10,0.45)", padding: "7px 14px", border: "1px solid rgba(232,176,75,0.35)" }}>
     <span style={{ color: AMBER }}>■</span> DOCUMENTS {pad(cur)}{total ? ` / ${pad(total)}` : ""}</div>;
