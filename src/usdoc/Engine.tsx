@@ -299,11 +299,11 @@ const Card: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
 };
 const Title: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
   const d = s.dur, out = 1 - ramp(f, d - 30, d - 2, io);
-  const letters = (s.title as string).split("");
+  const letters = (s.title as string).split(""), z = Math.min(1, 15.5 / letters.length);
   return (
     <AbsoluteFill style={{ background: INK, alignItems: "center", justifyContent: "center", opacity: out }}>
       <div style={{ display: "flex", gap: 0 }}>
-        {letters.map((c, i) => <span key={i} style={{ fontFamily: SERIF, fontSize: 150, fontWeight: 300, color: "#f3efe6", letterSpacing: 34, opacity: ramp(f, 10 + i * 3, 50 + i * 3), filter: `blur(${(1 - ramp(f, 10 + i * 3, 50 + i * 3)) * 8}px)` }}>{c === " " ? " " : c}</span>)}
+        {letters.map((c, i) => <span key={i} style={{ fontFamily: SERIF, fontSize: 150 * z, fontWeight: 300, color: "#f3efe6", letterSpacing: 34 * z, opacity: ramp(f, 10 + i * 3, 50 + i * 3), filter: `blur(${(1 - ramp(f, 10 + i * 3, 50 + i * 3)) * 8}px)` }}>{c === " " ? " " : c}</span>)}
       </div>
       <div style={{ fontFamily: SANS, fontSize: 24, letterSpacing: 7, color: "rgba(243,239,230,0.6)", marginTop: 30, textTransform: "uppercase", opacity: ramp(f, 60, 100) }}>{s.sub}</div>
     </AbsoluteFill>
@@ -365,7 +365,7 @@ const Timeline: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
 };
 const End: React.FC<{ s: Shot; f: number }> = ({ s, f }) => (
   <AbsoluteFill style={{ background: INK, alignItems: "center", justifyContent: "center", opacity: ramp(f, 0, 30) * (1 - ramp(f, s.dur - 40, s.dur - 4, io)) }}>
-    {(s.lines as string[]).map((l, i) => <div key={i} style={{ fontFamily: i === 0 ? SERIF : SANS, fontSize: i === 0 ? 44 : 24, color: i === 0 ? "#f3efe6" : "rgba(243,239,230,0.55)", marginBottom: i === 0 ? 34 : 12, letterSpacing: i === 0 ? 0 : 2, opacity: ramp(f, 10 + i * 12, 40 + i * 12) }}>{l}</div>)}
+    {(s.lines as string[]).map((l, i) => <div key={i} style={{ maxWidth: 1480, textAlign: "center", lineHeight: 1.45, fontFamily: i === 0 ? SERIF : SANS, fontSize: i === 0 ? 44 : 24, color: i === 0 ? "#f3efe6" : "rgba(243,239,230,0.55)", marginBottom: i === 0 ? 34 : 12, letterSpacing: i === 0 ? 0 : 2, opacity: ramp(f, 10 + i * 12, 40 + i * 12) }}>{l}</div>)}
   </AbsoluteFill>
 );
 
