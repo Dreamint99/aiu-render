@@ -245,7 +245,7 @@ const Profile: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => 
             </defs>
             {(s.bands || []).map((b: any, i: number) => { const [bx0, by] = P(vx0 - 1e6, b.y), [bx1] = P(vx1 + 1e6, b.y);
               return <g key={"b" + i} opacity={ramp(f, 4, 20) * 0.9}><line x1={Math.max(-50, bx0)} y1={by} x2={Math.min(W + 50, bx1)} y2={by} stroke="rgba(243,239,230,0.12)" strokeDasharray="6 10" />
-                <text x={120} y={by - 8} fontFamily={MONO} fontSize={15} fill="rgba(243,239,230,0.45)">{b.label}</text></g>; })}
+                <text x={120} y={by + ((s.bands as any[]).some((o) => o.y > b.y && Math.abs(P(0, o.y)[1] - by) < 26) ? 20 : -8)} fontFamily={MONO} fontSize={15} fill="rgba(243,239,230,0.45)">{b.label}</text></g>; })}
             {(s.polys || []).map((pg: any, i: number) => {
               const o = ramp(f, (pg.at ?? 0) * len, ((pg.at ?? 0) + (pg.d ?? 0.08)) * len) * (pg.op ?? 1);
               const clip = pg.rise ? `cl${i}` : undefined;
