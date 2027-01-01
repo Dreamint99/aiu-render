@@ -201,7 +201,7 @@ const Chart: React.FC<{ s: Shot; f: number }> = ({ s, f }) => {
 // ---------------- profile: 2.5D cross-section / diagram in data coordinates ----------------
 // view:[x0,y0,x1,y1] (y up) · cam:[[cx,cy,zoom],...] · tilt (deg) · bg: rock|space|sky|sea|dark
 // polys:[{pts, fill: rock|water|metal|hot|sky|#hex, at, d, rise:[y0,y1], op}] · paths:[{pts, col, w, at, d, dash, glow}]
-// circles:[{c, r, kind: earth|moon|plain|core, name, at}] · pins:[{p, name, sub, at, col, side}] · marker:{path, at, d, label, col}
+// circles:[{c, r, kind: earth|moon|plain|core, name, at}] · pins:[{p, name, sub, at, col, side, up, below: data-y for a label under the drawing with a leader line}] · marker:{path, at, d, label, col}
 // scale:{len, label} · bands:[{y, label}] (depth/altitude reference lines)
 const Profile: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => {
   const len = s.dur + (s.ovl || 0), t = Math.min(1, Math.max(0, f / len));
@@ -275,7 +275,8 @@ const Profile: React.FC<{ id: string; s: Shot; f: number }> = ({ id, s, f }) => 
           {(s.pins || []).map((pn: any, i: number) => { const [x, y] = P(pn.p[0], pn.p[1]), o = ramp(f, (pn.at ?? 0.2) * len, ((pn.at ?? 0.2) + 0.06) * len), c = col(pn.col), left = pn.side === "l";
             return <div key={"n" + i} style={{ position: "absolute", left: x, top: y, opacity: o }}>
               <div style={{ position: "absolute", left: -7, top: -7, width: 14, height: 14, borderRadius: 99, background: c, boxShadow: `0 0 16px ${c}` }} />
-              <div style={{ position: "absolute", [left ? "right" : "left"]: 22, top: pn.up ? -64 : -16, whiteSpace: "nowrap", textAlign: left ? "right" : "left", textShadow: "0 2px 12px rgba(0,0,0,0.95)" } as any}>
+              {pn.below != null ? <div style={{ position: "absolute", left: -1, top: 10, width: 2, height: Math.max(0, P(0, pn.below)[1] - y), background: c, opacity: 0.55 }} /> : null}
+              <div style={{ position: "absolute", [left ? "right" : "left"]: pn.below != null ? -2 : 22, top: pn.below != null ? P(0, pn.below)[1] - y + 16 : pn.up ? -64 : -16, whiteSpace: "nowrap", textAlign: left ? "right" : "left", textShadow: "0 2px 12px rgba(0,0,0,0.95)" } as any}>
                 <div style={{ fontFamily: SANS, fontSize: pn.size || 22, letterSpacing: 4, color: WHITE, fontWeight: 600, textTransform: "uppercase" }}>{pn.name}</div>
                 {pn.sub ? <div style={{ fontFamily: MONO, fontSize: 17, color: pn.col === "red" ? RED : AMBER, marginTop: 4, letterSpacing: 1 }}>{pn.sub}</div> : null}
               </div></div>; })}
